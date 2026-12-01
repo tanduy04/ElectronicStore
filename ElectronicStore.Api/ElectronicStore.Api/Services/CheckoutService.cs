@@ -269,9 +269,10 @@ namespace ElectronicStore.Api.Services
 
         public async Task<(bool Success, string Message, object? Data)> CheckoutVNPayAsync(CheckoutCartDto dto, int accountId, string ipAddress)
         {
-            try { await _unitOfWork.BeginTransactionAsync();
             try
             {
+                await _unitOfWork.BeginTransactionAsync();
+
                 var today = DateOnly.FromDateTime(DateTime.Now);
                 var now = TimeOnly.FromDateTime(DateTime.Now);
 
