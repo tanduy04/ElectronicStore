@@ -272,8 +272,7 @@ namespace ElectronicStore.Api.Controllers
                     // Xóa avatar cũ
                     if (!string.IsNullOrEmpty(account.Avatar) && account.Avatar != "default-avatar.jpg")
                     {
-                        var oldPath = Path.Combine(folder, account.Avatar);
-                        ImageHelper.DeleteFileIfExists(oldPath, account.Avatar);
+                        ImageHelper.DeleteFileIfExists(folder, account.Avatar);
                     }
 
                     // Lưu avatar mới
