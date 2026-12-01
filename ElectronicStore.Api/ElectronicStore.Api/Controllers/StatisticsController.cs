@@ -44,14 +44,3 @@ namespace ElectronicStore.Api.Controllers
         }
     }
 }
-                Type = "Year",
-                Period = targetYear.ToString(),
-                TotalRevenue = totalRevenue,
-                TotalExpense = totalExpense,
-                Profit = totalRevenue - totalExpense
-            };
-
-            return Ok(result);
-        }
-    }
-}
