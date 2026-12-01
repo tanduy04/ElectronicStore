@@ -20,8 +20,6 @@ namespace ElectronicStore.Api.Services
         private readonly ILogger<HybridRagChatbotService> _logger;
         private readonly ElectronicStoreContext _dbContext;
 
-        // Giả định có DB context - thay bằng context thực của bạn
-        // private readonly YourDbContext _dbContext;
 
         public HybridRagChatbotService(
             GeminiService geminiService,
@@ -228,17 +226,6 @@ CÂU HỎI: {question}
                 query = query.OrderByDescending(p => p.SellPrice);
 
             var limit = filter.Limit ?? 3;
-
-            //var products = await query
-            //    .Select(p => new ProductInfo
-            //    {
-            //        Id = p.ProductId,
-            //        Name = p.ProductName,
-            //        Price = p.SellPrice,
-            //        ImageUrl = string.IsNullOrEmpty(p.ProductImages.) ? null : $"{baseUrl}{imagePath}{r.MainImage}"
-            //    })
-            //    .Take(limit)
-            //    .ToListAsync();
 
             var products = await query.Select(p => new
             {
