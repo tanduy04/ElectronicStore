@@ -4,7 +4,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 
 ## Tiến độ
 
-- [ ] Phase 0: Chuẩn bị (CI, quy ước code)
+- [ ] Phase 0: Chuẩn bị (CI, quy ước code). CI và `.editorconfig` đã xong, còn bật branch protection trên GitHub
 - [ ] Phase 1: Lưới an toàn (integration test ghi lại hành vi hiện tại)
 - [ ] Phase 2: Code-first + enum
 - [ ] Phase 3: Dựng khung solution 4 layer
