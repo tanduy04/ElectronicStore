@@ -1,6 +1,8 @@
 using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Repositories.Interfaces;
+using ElectronicStore.Api.Service;
+using ElectronicStore.Api.Service.MailService;
 using ElectronicStore.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
