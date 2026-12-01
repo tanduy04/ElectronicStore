@@ -1,0 +1,219 @@
+# Lộ trình refactor sang Clean Architecture
+
+Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mềm và audit log, đạt chuẩn dự án thực tế, **giữ nguyên nghiệp vụ và API contract**.
+
+## Tiến độ
+
+- [ ] Phase 0: Chuẩn bị (CI, quy ước code)
+- [ ] Phase 1: Lưới an toàn (integration test ghi lại hành vi hiện tại)
+- [ ] Phase 2: Code-first + enum
+- [ ] Phase 3: Dựng khung solution 4 layer
+- [ ] Phase 4: Xoá mềm + audit log
+- [ ] Phase 5: Chuyển từng module
+- [ ] Phase 6: Domain event + Outbox
+- [ ] Phase 7: Hardening cho production
+
+## Hiện trạng (12/2026)
+
+- 21 controller (khoảng 5.400 dòng), 19 controller dùng thẳng `DbContext`. Logic nghiệp vụ nằm trong controller.
+- Database-first: entity scaffold từ DB, không có migration, schema chỉ tồn tại trong file `.bak`.
+- Không có enum: khoảng 36 chuỗi trạng thái gõ tay (`"Delivered"`, `"Pending"`, `"UnPaid"`, `"percent"`, `"COD"`…).
+- 22 chỗ xoá cứng. `IsActive` được dùng lẫn cho cả nghĩa "ẩn" và "xoá".
+- Trả về tuple `(bool Success, string Message, object? Data)` và có 114 chỗ `catch (Exception)`.
+- `DateTime.Now` ở khắp nơi, múi giờ Việt Nam được xử lý bằng cách đặt `TZ` trong Dockerfile.
+- Không có test.
+
+## Nguyên tắc
+
+1. **Giữ nguyên nghiệp vụ và API contract.** Route, request và response giữ nguyên. Viết test ghi lại hành vi hiện tại trước khi sửa code.
+2. **Chuyển dần từng phần (strangler), không viết lại từ đầu.** Mỗi lần một module, mỗi module một PR. Sau mỗi commit app vẫn build được, vẫn chạy được, test vẫn pass.
+3. **Thực dụng.** Không tự viết generic Repository/UnitOfWork bọc EF Core (`DbContext` vốn đã là Unit of Work). Không dùng CQRS với hai database riêng. Không chia microservice.
+
+## Kiến trúc đích
+
+```
+src/
+├── ElectronicStore.Domain/          # Không phụ thuộc gì
+│   ├── Common/        Entity, AggregateRoot, IAuditable, ISoftDeletable, IDomainEvent
+│   ├── Enums/         OrderStatus, PaymentStatus, PaymentMethod, DiscountType, ImportStatus
+│   ├── Catalog/       Product, ProductImage, Category, Brand
+│   ├── Ordering/      Order, OrderDetail, Payment, Voucher, FlashSale…
+│   ├── Customers/  Inventory/  Identity/
+│   └── Exceptions/    DomainException
+├── ElectronicStore.Application/     # Use case: chỉ phụ thuộc Domain
+│   ├── Common/        Result<T>, PagedList, ValidationBehavior, TransactionBehavior
+│   ├── Abstractions/  IAppDbContext, ICurrentUser, IDateTimeProvider, IEmailSender,
+│   │                  IPaymentGateway, IFileStorage, IChatModel, IVectorStore
+│   └── Features/      Products/Commands/CreateProduct/{Command, Handler, Validator}
+│                      Products/Queries/GetProducts/…
+├── ElectronicStore.Infrastructure/  # EF Core, VNPay, SMTP, Gemini, Qdrant, JWT, BCrypt
+│   ├── Persistence/   AppDbContext, Configurations/, Migrations/, Interceptors/
+│   ├── Outbox/        OutboxMessage, OutboxProcessor (BackgroundService)
+│   └── Services/
+└── ElectronicStore.Api/             # Controller mỏng, auth, exception handler, Swagger
+tests/
+├── Domain.UnitTests/  Application.UnitTests/
+└── Api.IntegrationTests/            # WebApplicationFactory + Testcontainers (SQL Server)
+```
+
+- **Truy cập dữ liệu:** Application dùng `IAppDbContext` (expose `DbSet`), Infrastructure implement.
+- **Thư viện:** MediatR, FluentValidation, Serilog, Testcontainers. Mapping viết tay hoặc dùng Mapster.
+
+---
+
+## Phase 0: Chuẩn bị (1–2 ngày)
+
+- CI chạy `build` + `test` cho mọi PR vào `develop` và `production`.
+- Bật branch protection cho `production` và `develop` (bắt buộc qua PR, CI phải xanh). Cài đặt trên GitHub.
+- Thêm `.editorconfig`.
+
+**Xong khi:** PR mở ra thì CI tự chạy.
+
+## Phase 1: Lưới an toàn (4–5 ngày)
+
+Dựng DB test bằng Testcontainers (SQL Server) có seed dữ liệu. Viết integration test ghi lại **hành vi hiện tại** (kể cả chỗ hơi lạ) cho các luồng:
+
+| Luồng | Điểm cần kiểm tra |
+|---|---|
+| Auth | Đăng nhập, refresh token, quên mật khẩu, phân quyền theo role |
+| Product | Lọc, phân trang, chi tiết, giá flash sale |
+| Cart | Thêm, sửa, xoá |
+| Checkout COD | Trừ kho, trừ điểm, áp voucher, xoá giỏ hàng |
+| Checkout VNPay | Tạo URL, callback đúng/sai chữ ký, không xử lý đơn hai lần |
+| Order | Chuyển trạng thái, huỷ, hoàn tiền |
+| Import | Nhập hàng làm tăng tồn kho |
+| Statistics | Doanh thu, chi phí theo ngày, tháng, năm |
+
+**Xong khi:** khoảng 40–60 test xanh trên code hiện tại.
+
+## Phase 2: Code-first + enum (2–3 ngày)
+
+- Chuyển cấu hình từ `OnModelCreating` sang `IEntityTypeConfiguration<T>`, mỗi entity một file.
+- Tạo migration `InitialCreate` khớp schema hiện tại, đánh dấu đã áp dụng cho DB đang có (không chạy lại). Không mất dữ liệu.
+- Thêm enum, map bằng `HasConversion<string>()`. Database vẫn lưu chuỗi như cũ:
+  - `OrderStatus`: Pending, Processing, Shipping, Delivered, Cancelled, Refunded
+  - `PaymentStatus`: UnPaid, Paid, Refunded
+  - `PaymentMethod`: COD, VNPay
+  - `DiscountType`: Percent, Amount
+  - `ImportStatus`
+  - `RoleName`: thay chuỗi `"Admin,Employee"` trong các `[Authorize]`
+
+**Xong khi:** DB dựng được từ migration (không cần `.bak`), không còn chuỗi trạng thái gõ tay, test Phase 1 vẫn xanh.
+
+## Phase 3: Dựng khung solution (2–3 ngày)
+
+- Tạo 4 project, chuyển entity sang `Domain`, `DbContext` sang `Infrastructure`. Controller cũ tạm thời vẫn gọi thẳng `DbContext`.
+- Dời `Dockerfile` ra gốc repo (build context = gốc repo), rồi thêm `Directory.Build.props` cho các thiết lập chung (Nullable, analyzers…).
+- Building blocks:
+  - `Result<T>`: thay tuple `(bool, string, object?)`.
+  - Exception handler toàn cục trả về `ProblemDetails`: bỏ các `catch (Exception)`.
+  - Pipeline MediatR: `ValidationBehavior`, `LoggingBehavior`, `TransactionBehavior`.
+  - `ICurrentUser`: thay `int.Parse(User.FindFirst("AccountID").Value)`.
+  - `IDateTimeProvider`: thay `DateTime.Now`.
+  - Options pattern có `ValidateOnStart`.
+
+**Xong khi:** solution có 4 layer, app chạy như cũ, test xanh.
+
+## Phase 4: Xoá mềm + audit log (3–4 ngày)
+
+### Xoá mềm
+
+```csharp
+public interface ISoftDeletable
+{
+    bool IsDeleted { get; }
+    DateTime? DeletedAt { get; }
+    int? DeletedBy { get; }
+}
+```
+
+- `SoftDeleteInterceptor`: entity ở trạng thái `Deleted` được đổi thành `Modified` và gán `IsDeleted`, `DeletedAt`, `DeletedBy`. Code nghiệp vụ vẫn gọi `Remove()`.
+- Query filter toàn cục `HasQueryFilter(e => !e.IsDeleted)` cho mọi `ISoftDeletable`. Admin xem thùng rác bằng `IgnoreQueryFilters()`.
+- Unique index có filter `[IsDeleted] = 0` cho Email, Phone, VoucherCode, tên Brand/Category.
+- Không tự xoá dây chuyền: chỉ định rõ (ví dụ xoá Product thì xoá mềm ProductImage). Product đã xoá vẫn hiển thị đúng trong đơn hàng cũ.
+- Có API khôi phục (Restore) cho Admin.
+- `IsActive` (ẩn/hiện theo nghiệp vụ) giữ nguyên, tách khỏi `IsDeleted`.
+
+| Xoá mềm | Không bao giờ xoá (dùng trạng thái) | Xoá cứng |
+|---|---|---|
+| Product, Category, Brand, Supplier, Voucher, Banner, FlashSale, Customer, Employee, Account, ProductReview, QuestionAndAnswer | Order, OrderDetail, Payment, Import, ImportDetail | Cart, AccountToken, FavoriteProduct |
+
+### Audit log
+
+**Tầng 1: cột audit trên entity.** `CreatedAt`, `CreatedBy`, `UpdatedAt`, `UpdatedBy` qua `IAuditable`, gán tự động bằng `AuditableInterceptor`.
+
+**Tầng 2: bảng `AuditLogs`.**
+
+```
+Id, UserId, UserName, Action (Create/Update/SoftDelete/Restore/Delete),
+EntityName, EntityId, OldValues (json), NewValues (json), ChangedColumns,
+TimestampUtc, IpAddress, TraceId
+```
+
+- `AuditLogInterceptor` đọc `ChangeTracker` trước `SaveChanges`. Với bản ghi mới thêm, lấy Id sau khi lưu.
+- Không ghi field nhạy cảm (`PasswordHash`, token, OTP), đánh dấu bằng `[AuditIgnore]`.
+- Index `(EntityName, EntityId)` và `TimestampUtc`. Có API cho Admin xem lịch sử thay đổi của một bản ghi.
+
+**Lịch sử nghiệp vụ tách riêng:**
+- `OrderStatusHistory`: ai đổi trạng thái đơn, lúc nào, lý do gì.
+- `SecurityLog`: đăng nhập thành công/thất bại, đổi mật khẩu.
+
+**Xong khi:** xoá bất kỳ bản ghi nào đều là xoá mềm, mọi thay đổi đều có log, test xanh.
+
+## Phase 5: Chuyển từng module (3–4 tuần, mỗi module một PR)
+
+| # | Module | Ghi chú |
+|---|---|---|
+| 1 | Brand, Category, Banner, Supplier | CRUD đơn giản, chốt cách làm chung |
+| 2 | Product + ProductImage | Tách `IFileStorage` (hiện ghi thẳng vào `wwwroot`) |
+| 3 | Account/Auth, Customer, Employee | JWT, BCrypt nằm sau interface |
+| 4 | ProductReview, QuestionAndAnswer | |
+| 5 | Voucher, FlashSale | Quy tắc giảm giá nằm trong Domain |
+| 6 | Cart | |
+| 7 | Import | Tăng tồn kho |
+| 8 | Order | State machine: `order.Ship()`, `order.Cancel()` tự kiểm tra trạng thái hợp lệ |
+| 9 | Checkout + VNPay | `IPaymentGateway`, callback idempotent |
+| 10 | Statistics | Query chỉ đọc, `AsNoTracking` + projection |
+| 11 | Chatbot | Gemini, Qdrant sau `IChatModel`, `IVectorStore` |
+
+**Mỗi PR xong khi:** controller chỉ gọi MediatR, có validator, test Phase 1 vẫn xanh, thêm unit test cho Domain, route không đổi.
+
+## Phase 6: Domain event + Outbox (3–4 ngày)
+
+- **Việc phải đúng cùng lúc thì làm trong transaction**, ngay trong aggregate: trừ kho, trừ điểm, đánh dấu voucher đã dùng.
+- **Tác dụng phụ thì làm sau khi commit**, qua outbox: lưu event vào `OutboxMessages` trong cùng transaction, `BackgroundService` xử lý và retry.
+
+| Event | Việc cần xử lý |
+|---|---|
+| `OrderPlaced` | Gửi mail xác nhận (outbox) |
+| `OrderCancelled` | Hoàn kho, hoàn điểm (trong transaction), gửi mail (outbox) |
+| `OrderDelivered` | Cộng điểm thưởng |
+| `PaymentSucceeded` | Chuyển đơn sang Paid, gửi mail |
+| `ImportReceived` | Tăng tồn kho |
+| `ProductChanged` | Index lại vector Qdrant (outbox) |
+
+## Phase 7: Hardening cho production (4–5 ngày)
+
+- `rowversion` cho tồn kho Product và FlashSaleItem để tránh bán vượt số lượng khi flash sale.
+- Lưu thời gian dạng UTC thay vì `DateTime.Now` (cần migration chuyển dữ liệu cũ).
+- Serilog log có cấu trúc kèm TraceId; health check `/health` cho DB và Qdrant.
+- Rate limiting cho đăng nhập và OTP; CORS chỉ cho phép domain frontend; bỏ mount `docker.sock`.
+- Giảm warning về 0 (hiện khoảng 210), rồi bật `TreatWarningsAsErrors`.
+
+---
+
+## Quy tắc mỗi PR
+
+- Nhỏ (dưới khoảng 400 dòng thay đổi), đúng một việc, commit theo `type(scope): mô tả` (xem `AGENTS.MD`).
+- CI xanh, test Phase 1 vẫn pass. Nếu buộc phải sửa test thì giải thích lý do trong PR.
+- Không đổi API contract. Nếu bắt buộc phải đổi thì làm `/api/v2`.
+
+## Rủi ro
+
+| Rủi ro | Cách giảm |
+|---|---|
+| Sai nghiệp vụ tiền (voucher, điểm, flash sale) | Test Phase 1, chuyển Checkout gần cuối |
+| Migration code-first lệch với DB thật | Tạo baseline migration rồi so schema hai bên |
+| Bỏ dở giữa chừng như lần trước | Chuyển từng module, `develop` luôn chạy được |
+
+Ước tính tổng: khoảng 8–10 tuần nếu làm bán thời gian.
