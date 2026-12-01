@@ -120,7 +120,6 @@ builder.Services.AddTransient<EmailService>();
 builder.Services.AddSingleton<GeminiService>();
 builder.Services.AddSingleton<QdrantService>();
 builder.Services.AddSingleton<QADataService>();
-builder.Services.AddScoped<RagChatbotService>();
 builder.Services.AddScoped<HybridRagChatbotService>();
 
 
