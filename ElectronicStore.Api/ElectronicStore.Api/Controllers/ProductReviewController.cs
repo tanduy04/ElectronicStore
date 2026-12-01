@@ -195,7 +195,14 @@ namespace ElectronicStore.Api.Controllers
                 int accountID = int.Parse(User.FindFirst("AccountID").Value);
                 var review = await _context.ProductReviews.FirstOrDefaultAsync(r => r.ReviewId == id);
                 if (review == null) return NotFound();
-                //if (review.AccountId != accountID) return Unauthorized();
+                // Reviews are not linked to accounts, so a customer may only edit
+                // reviews left with the phone number on their own profile.
+                if (!User.IsInRole("Admin") && !User.IsInRole("Employee"))
+                {
+                    var customer = await _context.Customers.FirstOrDefaultAsync(c => c.AccountId == accountID);
+                    if (customer == null || string.IsNullOrEmpty(customer.Phone) || customer.Phone != review.Phone)
+                        return Forbid();
+                }
                 review.Content = content;
                 _context.Update(review);
                 await _context.SaveChangesAsync();

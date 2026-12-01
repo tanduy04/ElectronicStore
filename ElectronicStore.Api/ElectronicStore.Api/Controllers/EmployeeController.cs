@@ -232,54 +232,6 @@ namespace ElectronicStore.Api.Controllers
             }
 
         }
-        //[HttpGet]
-        //[Route("CreateAdmin")]
-        //public async Task<IActionResult> CreateAdmin()
-        //{
-        //    try
-        //    {
-                
-                
-        //        var account = new Account
-        //        {
-        //            Username = "admin",
-        //            Email = "admin@gmail.com",
-        //            PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin"),
-        //            PhoneNumber = "091199888",
-        //            RoleId = 1,
-        //            IsActive = true,
-        //            Avatar = "default-avatar.jpg",
-        //            CreatedAt = DateTime.Now,
-        //            UpdatedAt = DateTime.Now
-        //        };
-
-        //        _context.Accounts.Add(account);
-        //        await _context.SaveChangesAsync();
-
-
-        //        var employee = new Employee
-        //        {
-        //            AccountId = account.AccountId,
-        //            FullName = "Admin",
-        //            BirthDate = DateOnly.Parse("1990-12-09"),
-        //            Address = "TPHCM",
-        //            Position = "Admin",
-        //            Salary = 0,
-        //            HireDate = DateOnly.Parse("2000-01-01"),
-        //            CreatedAt = DateTime.Now
-        //        };
-
-        //        _context.Employees.Add(employee);
-        //        await _context.SaveChangesAsync();
-
-        //        return Ok(new { message = "Add new employee success", EmployeeID = employee.EmployeeId });
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return StatusCode(500, "Internal server error: " + ex.Message);
-        //    }
-
-        //}
         [HttpPut]
         [Route("EditMyProfile")]
         [Authorize(Roles = "Employee,Admin")]
@@ -320,8 +272,7 @@ namespace ElectronicStore.Api.Controllers
                     // Xóa avatar cũ
                     if (!string.IsNullOrEmpty(account.Avatar) && account.Avatar != "default-avatar.jpg")
                     {
-                        var oldPath = Path.Combine(folder, account.Avatar);
-                        ImageHelper.DeleteFileIfExists(oldPath, account.Avatar);
+                        ImageHelper.DeleteFileIfExists(folder, account.Avatar);
                     }
 
                     // Lưu avatar mới

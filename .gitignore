@@ -416,3 +416,14 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Secrets: never commit real values (see .env.example)
+.env
+rclone.conf
+
+# Database dumps and backups
+*.bak
+*.sql
+
+# Local Qdrant vector storage
+qdrant_storage/

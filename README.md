@@ -1,0 +1,68 @@
+# ElectronicStore API
+
+Backend cho website bán đồ điện máy: ASP.NET Core 8 Web API, SQL Server, JWT, thanh toán VNPay và chatbot RAG (Gemini + Qdrant).
+
+## Cấu trúc
+
+```
+ElectronicStore.Api/
+├── ElectronicStore.Api.sln
+└── ElectronicStore.Api/
+    ├── Controllers/        # API endpoints
+    ├── Data/               # Entity + DbContext (EF Core)
+    ├── Dto/                # Request/response models
+    ├── Service/            # Token, email, vector search
+    ├── Services/           # Chatbot (Gemini, Qdrant, RAG)
+    ├── Helper/             # VNPay, ảnh, session
+    ├── docker-assets/      # Script khôi phục / sao lưu database
+    ├── docker-compose.yml
+    └── .env.example        # Danh sách biến môi trường cần khai báo
+```
+
+## Cấu hình
+
+Secrets **không** nằm trong `appsettings.json`. Các giá trị trong file đó để trống và được nạp từ biến môi trường hoặc user-secrets.
+
+| Biến môi trường (Docker) | Key cấu hình |
+|---|---|
+| `SA_PASSWORD` | Mật khẩu SQL Server (dùng để ghép `ConnectionStrings:ElectronicStoreConnection`) |
+| `JWT_SECRET_KEY` | `JwtSettings:SecretKey` |
+| `MAIL_PASSWORD` | `EmailSettings:Password` (Gmail app password) |
+| `GEMINI_API_KEY` | `Gemini:ApiKey` |
+| `VNPAY_TMN_CODE` | `VNPay:TmnCode` |
+| `VNPAY_HASH_SECRET` | `VNPay:HashSecret` |
+
+## Chạy local
+
+Yêu cầu: .NET 8 SDK, SQL Server.
+
+```bash
+cd ElectronicStore.Api/ElectronicStore.Api
+
+dotnet user-secrets set "JwtSettings:SecretKey" "<chuỗi ngẫu nhiên, tối thiểu 32 ký tự>"
+dotnet user-secrets set "EmailSettings:Password" "<gmail app password>"
+dotnet user-secrets set "Gemini:ApiKey" "<gemini api key>"
+dotnet user-secrets set "VNPay:TmnCode" "<tmn code>"
+dotnet user-secrets set "VNPay:HashSecret" "<hash secret>"
+
+dotnet run
+```
+
+Ở môi trường Development, connection string mặc định trỏ tới SQL Server local (`Data Source=.`, Windows Authentication), xem `appsettings.Development.json`. Swagger: http://localhost:5111/swagger
+
+## Chạy bằng Docker
+
+```bash
+cd ElectronicStore.Api/ElectronicStore.Api
+cp .env.example .env      # rồi điền giá trị thật
+docker compose up -d --build
+```
+
+- `sqlserver-init` khôi phục database từ `docker-assets/data.bak`. File này không nằm trong git, cần chép vào thủ công.
+- `sqlserver-backup-scheduler` sao lưu định kỳ, `uploader-rclone` đẩy bản sao lưu lên Google Drive (cần `rclone.conf`, cũng không nằm trong git).
+
+## Deploy
+
+Push lên branch `production` sẽ kích hoạt GitHub Actions (`.github/workflows/main.yml`): SSH vào VPS, `git pull` rồi `docker compose up -d --build --no-deps api`.
+
+`.env`, `rclone.conf` và `docker-assets/data.bak` phải có sẵn trên VPS.

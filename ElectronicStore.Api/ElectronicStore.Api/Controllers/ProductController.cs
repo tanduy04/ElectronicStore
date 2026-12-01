@@ -224,36 +224,6 @@ namespace ElectronicStore.Api.Controllers
                 return StatusCode(500, "Internal server error: " + ex.Message);
             }
         }
-        //[HttpPatch("{id}/description")]
-        //public async Task<IActionResult> UpdateDescription(int id, [FromBody] UpdateDescriptionDto dto)
-        //{
-        //    try
-        //    {
-        //        var product = await _context.Products.FirstOrDefaultAsync(p => p.ProductId == id);
-        //        if (product == null) return NotFound("Product not found.");
-
-        //        // Parse description text to JSON
-        //        string? descriptionJson = ParseDescriptionToJson(dto.Description);
-
-        //        product.Description = descriptionJson;
-        //        product.UpdatedAt = DateTime.Now;
-
-        //        await _context.SaveChangesAsync();
-
-        //        return Ok(new
-        //        {
-        //            message = "Description updated successfully",
-        //            productId = id,
-        //            description = descriptionJson != null
-        //                ? JsonSerializer.Deserialize<Dictionary<string, string>>(descriptionJson)
-        //                : null
-        //        });
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return StatusCode(500, "Internal server error: " + ex.Message);
-        //    }
-        //}
         // PUT: api/products/{id}
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin,Employee")]
