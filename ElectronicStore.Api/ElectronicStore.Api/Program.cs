@@ -56,7 +56,7 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddDbContext<ElectronicStoreContext>(options =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("ElectronicStortConnection"));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("ElectronicStoreConnection"));
 });
 builder.Services.AddAuthentication(options =>
 {
