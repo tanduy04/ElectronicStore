@@ -109,7 +109,6 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod();
     });
 });
-builder.Services.AddTransient<EmailService>();
 
 
 
