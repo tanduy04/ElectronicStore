@@ -50,6 +50,16 @@ dotnet run
 
 Ở môi trường Development, connection string mặc định trỏ tới SQL Server local (`Data Source=.`, Windows Authentication), xem `appsettings.Development.json`. Swagger: http://localhost:5111/swagger
 
+## Chạy test
+
+Integration test dựng app thật trên một SQL Server tạm chạy trong Docker (Testcontainers). Cần có Docker và runtime .NET 8.
+
+```bash
+dotnet test ElectronicStore.Api/ElectronicStore.Api.sln
+```
+
+Test nằm trong `tests/ElectronicStore.Api.IntegrationTests` và ghi lại hành vi hiện tại của API. Xem danh sách bug đã biết trong [docs/refactor-roadmap.md](docs/refactor-roadmap.md).
+
 ## Chạy bằng Docker
 
 ```bash
