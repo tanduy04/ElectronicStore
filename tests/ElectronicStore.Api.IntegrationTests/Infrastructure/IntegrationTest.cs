@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -20,7 +21,7 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
     protected HttpClient Client { get; } = factory.CreateClient();
     protected TestData Data { get; } = new(factory);
 
-    public Task InitializeAsync() => Factory.ResetDatabaseAsync();
+    public Task InitializeAsync() => Factory.ResetAsync();
 
     public Task DisposeAsync() => Task.CompletedTask;
 
@@ -45,4 +46,26 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
 
     protected static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<JsonElement>(Json);
+
+    /// <summary>Asserts an error in the ProblemDetails shape and returns its body.</summary>
+    protected static async Task<JsonElement> AssertProblemAsync(
+        HttpResponseMessage response, HttpStatusCode status, string code)
+    {
+        Assert.Equal(status, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+
+        var problem = await ReadJsonAsync(response);
+        Assert.Equal(code, problem.GetProperty("code").GetString());
+
+        return problem;
+    }
+
+    /// <summary>Asserts a 400 from request validation that names every invalid field.</summary>
+    protected static async Task AssertValidationErrorAsync(HttpResponseMessage response, params string[] fields)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var errors = (await ReadJsonAsync(response)).GetProperty("errors");
+        Assert.All(fields, field => Assert.True(errors.TryGetProperty(field, out _), $"No error for '{field}'."));
+    }
 }

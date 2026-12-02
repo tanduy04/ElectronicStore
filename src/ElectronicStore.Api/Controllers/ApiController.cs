@@ -18,6 +18,10 @@ public abstract class ApiController(ISender sender) : ControllerBase
     protected IActionResult FromResult(Result result) =>
         result.IsSuccess ? NoContent() : Problem(result.Error);
 
+    /// <summary>For endpoints whose clients expect a confirmation text rather than an empty response.</summary>
+    protected IActionResult FromResult(Result result, string successMessage) =>
+        result.IsSuccess ? Ok(successMessage) : Problem(result.Error);
+
     protected IActionResult Problem(Error error)
     {
         var problem = ProblemDetailsFactory.CreateProblemDetails(

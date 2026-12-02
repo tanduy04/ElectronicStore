@@ -1,12 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿namespace ElectronicStore.Api.Dto;
 
-namespace ElectronicStore.Api.Dto
+/// <summary>Multipart form for creating or updating a banner; the image is optional on update.</summary>
+public sealed class BannerDto
 {
-    public class BannerDto
-    {
-        [Required(ErrorMessage = "BannerName ís required")]
-        public string? BannerName { get; set; }
-        public IFormFile? ImageFile { get; set; }  // Có thể null khi update
-    }
+    public string? BannerName { get; set; }
 
+    public IFormFile? ImageFile { get; set; }
 }

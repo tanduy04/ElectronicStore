@@ -1,17 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿namespace ElectronicStore.Api.Dto;
 
-namespace ElectronicStore.Api.Dto
+/// <summary>Form for creating or updating a supplier; validated by the use case.</summary>
+public sealed class SupplierDto
 {
-    //
-    public class SupplierDto
-    {
-        [Required]
-        public string SupplierName { get; set; }
-        [Required]
+    public string? SupplierName { get; set; }
 
-        public string SupplierPhone { get; set; }
-        [Required]
+    public string? SupplierPhone { get; set; }
 
-        public string SupplierAddress { get; set; }
-    }
+    public string? SupplierAddress { get; set; }
 }

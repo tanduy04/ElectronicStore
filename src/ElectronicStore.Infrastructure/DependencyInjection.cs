@@ -1,7 +1,9 @@
 using ElectronicStore.Application.Abstractions.Data;
+using ElectronicStore.Application.Abstractions.Storage;
 using ElectronicStore.Infrastructure.Options;
 using ElectronicStore.Infrastructure.Persistence;
 using ElectronicStore.Infrastructure.Persistence.Interceptors;
+using ElectronicStore.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
@@ -18,6 +20,7 @@ public static class DependencyInjection
         services
             .AddSettings()
             .AddPersistence(configuration)
+            .AddSingleton<IImageStorage, LocalImageStorage>()
             .AddSingleton(TimeProvider.System);
 
         return services;

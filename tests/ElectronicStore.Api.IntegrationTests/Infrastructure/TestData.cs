@@ -95,7 +95,8 @@ public sealed class TestData(ApiFactory factory)
 
     public Task<Category> CategoryAsync(string? name = null, bool isActive = true) => factory.WithDbAsync(async db =>
     {
-        var category = new Category { CategoryName = name ?? $"Category {Next()}", CategoryImage = "category.png", IsActive = isActive };
+        var category = Category.Create(name ?? $"Category {Next()}", isActive);
+        category.ChangeImage("category.png");
         db.Categories.Add(category);
         await db.SaveChangesAsync();
         return category;
@@ -103,7 +104,8 @@ public sealed class TestData(ApiFactory factory)
 
     public Task<Brand> BrandAsync(string? name = null, bool isActive = true) => factory.WithDbAsync(async db =>
     {
-        var brand = new Brand { BrandName = name ?? $"Brand {Next()}", BrandImage = "brand.png", IsActive = isActive };
+        var brand = Brand.Create(name ?? $"Brand {Next()}", isActive);
+        brand.ChangeImage("brand.png");
         db.Brands.Add(brand);
         await db.SaveChangesAsync();
         return brand;
@@ -111,7 +113,7 @@ public sealed class TestData(ApiFactory factory)
 
     public Task<Supplier> SupplierAsync(string? name = null) => factory.WithDbAsync(async db =>
     {
-        var supplier = new Supplier { SupplierName = name ?? $"Supplier {Next()}", SupplierPhone = "0281234567", SupplierAddress = "HCMC" };
+        var supplier = Supplier.Create(name ?? $"Supplier {Next()}", "0281234567", "HCMC");
         db.Suppliers.Add(supplier);
         await db.SaveChangesAsync();
         return supplier;

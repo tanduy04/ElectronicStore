@@ -58,10 +58,11 @@ public class SoftDeleteTests(ApiFactory factory) : IntegrationTest(factory)
     {
         var supplier = await Data.SupplierAsync();
         await Data.ProductAsync(supplierId: supplier.SupplierId);
+        var client = await LoginAsync((await Data.EmployeeAsync()).Account);
 
-        var response = await Client.DeleteAsync($"api/Supplier/{supplier.SupplierId}");
+        var response = await client.DeleteAsync($"api/Supplier/{supplier.SupplierId}");
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Supplier.HasProducts");
         Assert.True(await WithDbAsync(db => db.Suppliers.AnyAsync()));
     }
 
@@ -71,8 +72,8 @@ public class SoftDeleteTests(ApiFactory factory) : IntegrationTest(factory)
         var supplier = await Data.SupplierAsync("Old Supplier");
         var (staff, employee) = await Data.EmployeeAsync();
         var import = await Data.ImportAsync(supplier.SupplierId, employee.EmployeeId, totalAmount: 1_000_000);
-        await Client.DeleteAsync($"api/Supplier/{supplier.SupplierId}");
         var client = await LoginAsync(staff);
+        await client.DeleteAsync($"api/Supplier/{supplier.SupplierId}");
 
         var response = await client.GetAsync($"api/Import/{import.ImportCode}");
         var body = await ReadJsonAsync(response);

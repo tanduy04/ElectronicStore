@@ -1,14 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿namespace ElectronicStore.Api.Dto;
 
-namespace ElectronicStore.Api.Dto
+/// <summary>Multipart form for creating or updating a brand; validated by the use case.</summary>
+public sealed class BrandDto
 {
-    public class BrandDto
-    {
-        [Required(ErrorMessage ="BrandName is required")]
-        public string BrandName { get; set; }
+    public string? BrandName { get; set; }
 
-        public IFormFile? BrandImage { get; set; }
-        public bool IsActive { get; set; } = true;
-    }
+    public IFormFile? BrandImage { get; set; }
 
+    public bool IsActive { get; set; } = true;
 }

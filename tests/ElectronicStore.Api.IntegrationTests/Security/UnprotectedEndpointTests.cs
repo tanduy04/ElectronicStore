@@ -13,24 +13,6 @@ namespace ElectronicStore.Api.IntegrationTests.Security;
 public class UnprotectedEndpointTests(ApiFactory factory) : IntegrationTest(factory)
 {
     [Fact]
-    public async Task Anonymous_can_create_and_delete_suppliers()
-    {
-        var created = await Client.PostAsync("api/Supplier", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["supplierName"] = "Anonymous Supplier",
-            ["supplierPhone"] = "0280000000",
-            ["supplierAddress"] = "Nowhere"
-        }));
-        var supplierId = await WithDbAsync(db => db.Suppliers.Select(s => s.SupplierId).SingleAsync());
-        var deleted = await Client.DeleteAsync($"api/Supplier/{supplierId}");
-
-        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
-        Assert.Equal(0, await WithDbAsync(db => db.Suppliers.CountAsync()));
-        Assert.True(await WithDbAsync(db => db.Suppliers.IgnoreQueryFilters().AnyAsync(s => s.SupplierId == supplierId && s.IsDeleted)));
-    }
-
-    [Fact]
     public async Task Anonymous_can_delete_a_flash_sale()
     {
         var product = await Data.ProductAsync();

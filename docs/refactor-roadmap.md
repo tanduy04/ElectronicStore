@@ -9,7 +9,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
-- [ ] Phase 5: Chuyển từng module
+- [ ] Phase 5: Chuyển từng module. Xong module 1 (Brand, Category, Banner, Supplier), 180 test
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
 
@@ -92,7 +92,7 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 
 | # | Bug | Mức độ | Test |
 |---|---|---|---|
-| 1 | Endpoint quản trị không cần đăng nhập: CRUD Supplier, xoá FlashSale và FlashSaleItem, tạo Employee, AdminController (Qdrant), hoàn tiền đơn (`Order/Refund`) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
+| 1 | Endpoint quản trị không cần đăng nhập: ~~CRUD Supplier~~ (đã sửa ở Phase 5), xoá FlashSale và FlashSaleItem, tạo Employee, AdminController (Qdrant), hoàn tiền đơn (`Order/Refund`) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
 | 2 | Chi tiết và danh sách sản phẩm trả về `CostPrice` (giá vốn) cho khách không đăng nhập | Cao | `ProductTests.Detail_…_exposes_cost_price` |
 | 3 | Callback VNPay không idempotent: gọi lại thì tạo thêm Payment | Cao | `VnPayTests.Repeated_callback_…` |
 | 4 | Quy đổi điểm không thống nhất: COD 1 điểm = 10.000đ, VNPay 1 điểm = 1.000đ | Trung bình | `CheckoutCodTests`, `VnPayTests` |
@@ -244,8 +244,8 @@ TimestampUtc, IpAddress, TraceId
 
 | # | Module | Ghi chú |
 |---|---|---|
-| 1 | Brand, Category, Banner, Supplier | CRUD đơn giản, chốt cách làm chung |
-| 2 | Product + ProductImage | Tách `IFileStorage` (hiện ghi thẳng vào `wwwroot`) |
+| 1 ✅ | Brand, Category, Banner, Supplier | CRUD đơn giản, chốt cách làm chung |
+| 2 | Product + ProductImage | Dùng `IImageStorage` đã có từ module 1 |
 | 3 | Account/Auth, Customer, Employee | JWT, BCrypt nằm sau interface |
 | 4 | ProductReview, QuestionAndAnswer | |
 | 5 | Voucher, FlashSale | Quy tắc giảm giá nằm trong Domain |
@@ -257,6 +257,28 @@ TimestampUtc, IpAddress, TraceId
 | 11 | Chatbot | Gemini, Qdrant sau `IChatModel`, `IVectorStore` |
 
 **Mỗi PR xong khi:** controller chỉ gọi MediatR, có validator, test Phase 1 vẫn xanh, thêm unit test cho Domain, route không đổi.
+
+### Cách làm chung (chốt ở module 1)
+
+- Mỗi use case một file trong `Application/Features/<Module>/`: record request, validator và handler. Lỗi nghiệp vụ khai báo một chỗ trong `<Module>Errors`.
+- Entity không còn setter public: tạo bằng `Create(...)`, sửa bằng method (`Update`, `Rename`, `ChangeImage`), giá trị rỗng bị chặn ngay trong Domain.
+- Ảnh đi qua `IImageStorage` (`LocalImageStorage` ghi vào `wwwroot`). Tên file là GUID nên không trùng, không lấy tên do người dùng gửi, trình duyệt không bị cache ảnh cũ. Ảnh được kiểm tra cả đuôi file lẫn chữ ký nhị phân (JPEG, PNG, GIF, WebP) và tối đa 10 MB. File mới bị xoá nếu lưu DB lỗi; file cũ chỉ bị xoá sau khi lưu DB thành công.
+- Controller kế thừa `ApiController`, chỉ gửi request qua `ISender`. Endpoint cũ trả chuỗi thông báo vẫn trả đúng chuỗi đó.
+
+### Kết quả module 1
+
+- Route và body khi thành công giữ nguyên, trừ các thay đổi dưới đây.
+- **Thay đổi hành vi (có chủ ý):**
+  - Lỗi trả về dạng `ProblemDetails` có `code` (ví dụ `Brand.NotFound`). Lỗi dữ liệu đầu vào trả `ValidationProblemDetails` liệt kê từng trường.
+  - Thêm, sửa, xoá Supplier cần đăng nhập Staff (sửa bug #1 phần Supplier). Xem Supplier vẫn công khai vì trang sản phẩm đang lọc theo nhà cung cấp.
+  - Supplier trả về đúng 4 trường (`supplierId`, `supplierName`, `supplierPhone`, `supplierAddress`), không còn trả cả entity. Số điện thoại chỉ nhận chữ số, tối đa 10 ký tự.
+  - Thêm và sửa Banner trả `imageUrl` là URL đầy đủ, giống API danh sách (trước đây trả nguyên entity với tên file).
+- **Bug đã sửa thêm:**
+  - Tìm Category trả link ảnh trỏ vào thư mục Brand.
+  - Sửa ảnh Banner lưu file mới nhưng không cập nhật `ImageUrl`, nên vẫn hiện ảnh cũ.
+  - Tên file ảnh Banner lấy từ tên banner do người dùng nhập; hai banner trùng tên ghi đè ảnh của nhau.
+  - Upload chỉ kiểm tra đuôi file, nên file script đổi đuôi `.png` vẫn được lưu.
+  - Thêm Brand/Category lưu DB hai lần; nếu ghi ảnh lỗi thì còn bản ghi không có ảnh.
 
 ## Phase 6: Domain event + Outbox (3–4 ngày)
 

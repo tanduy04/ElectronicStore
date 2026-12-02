@@ -1,13 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿namespace ElectronicStore.Api.Dto;
 
-namespace ElectronicStore.Api.Dto
+/// <summary>Multipart form for creating or updating a category; validated by the use case.</summary>
+public sealed class CategoryDto
 {
-    public class CategoryDto
-    {
-        [Required(ErrorMessage = "Category name is required")]
-        public string CategoryName { get; set; }
-        public IFormFile? CategoryImage { get; set; }
-        [Required(ErrorMessage = "IsActive is required")]
-        public bool IsActive { get; set; } = true;
-    }
+    public string? CategoryName { get; set; }
+
+    public IFormFile? CategoryImage { get; set; }
+
+    public bool IsActive { get; set; } = true;
 }

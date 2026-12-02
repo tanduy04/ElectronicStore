@@ -28,6 +28,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public string ConnectionString { get; private set; } = string.Empty;
 
+    /// <summary>Uploaded images land here instead of the tracked wwwroot.</summary>
+    public string WebRoot { get; } = Directory.CreateTempSubdirectory("electronicstore-tests-").FullName;
+
     public async Task InitializeAsync()
     {
         await _sql.StartAsync();
@@ -50,12 +53,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         });
     }
 
-    public async Task ResetDatabaseAsync()
+    /// <summary>Gives the next test an empty database, outbox and upload folder.</summary>
+    public async Task ResetAsync()
     {
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync();
         await _respawner.ResetAsync(connection);
         Emails.Clear();
+
+        foreach (var directory in Directory.EnumerateDirectories(WebRoot))
+            Directory.Delete(directory, recursive: true);
     }
 
     public async Task WithDbAsync(Func<AppDbContext, Task> action)
@@ -73,6 +80,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.UseSetting(WebHostDefaults.WebRootKey, WebRoot);
 
         builder.UseSetting("ConnectionStrings:ElectronicStoreConnection", ConnectionString);
         builder.UseSetting("JwtSettings:SecretKey", JwtSecret);
@@ -101,6 +109,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await base.DisposeAsync();
         await _sql.DisposeAsync();
+        Directory.Delete(WebRoot, recursive: true);
     }
 }
 

@@ -15,7 +15,7 @@ namespace ElectronicStore.Api.Helper
         }
 
         // Bỏ dấu và chuẩn hóa tên file
-        public static string NormalizeFileName(string name)
+        private static string NormalizeFileName(string name)
         {
             name = RemoveDiacritics(name);
 
