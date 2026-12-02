@@ -1,3 +1,5 @@
+using ElectronicStore.Application.Abstractions.Data;
+using ElectronicStore.Infrastructure.Options;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -7,10 +9,44 @@ namespace ElectronicStore.Infrastructure;
 
 public static class DependencyInjection
 {
+    public const string ConnectionStringName = "ElectronicStoreConnection";
+
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        services
+            .AddSettings()
+            .AddPersistence(configuration)
+            .AddSingleton(TimeProvider.System);
+
+        return services;
+    }
+
+    private static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
+    {
         services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("ElectronicStoreConnection")));
+            options.UseSqlServer(configuration.GetConnectionString(ConnectionStringName)));
+        services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
+
+        return services;
+    }
+
+    /// <summary>Binds every settings section and fails at startup when one is missing or invalid.</summary>
+    private static IServiceCollection AddSettings(this IServiceCollection services) => services
+        .AddValidatedOptions<AppSettings>(AppSettings.SectionName)
+        .AddValidatedOptions<JwtSettings>(JwtSettings.SectionName)
+        .AddValidatedOptions<EmailSettings>(EmailSettings.SectionName)
+        .AddValidatedOptions<VnPaySettings>(VnPaySettings.SectionName)
+        .AddValidatedOptions<GeminiSettings>(GeminiSettings.SectionName)
+        .AddValidatedOptions<QdrantSettings>(QdrantSettings.SectionName)
+        .AddValidatedOptions<ImageSettings>(ImageSettings.SectionName);
+
+    private static IServiceCollection AddValidatedOptions<TOptions>(this IServiceCollection services, string sectionName)
+        where TOptions : class
+    {
+        services.AddOptions<TOptions>()
+            .BindConfiguration(sectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         return services;
     }

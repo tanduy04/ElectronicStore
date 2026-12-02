@@ -1,9 +1,10 @@
+using ElectronicStore.Application.Abstractions.Data;
 using ElectronicStore.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Infrastructure.Persistence;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IAppDbContext
 {
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<AccountLoginProvider> AccountLoginProviders => Set<AccountLoginProvider>();

@@ -1,13 +1,9 @@
-using System.Buffers.Text;
 using System.Text;
 using System.Text.Json;
 using ElectronicStore.Api.Models;
-using ElectronicStore.Api.Services;
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Qdrant.Client;
-using Qdrant.Client.Grpc;
 
 namespace ElectronicStore.Api.Services
 {

@@ -2,10 +2,12 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ElectronicStore.Domain\ElectronicStore.Domain.csproj" />
+    <ProjectReference Include="..\ElectronicStore.Application\ElectronicStore.Application.csproj" />
   </ItemGroup>
 
 </Project>

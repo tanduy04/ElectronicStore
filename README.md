@@ -4,20 +4,25 @@ Backend cho website bán đồ điện máy: ASP.NET Core 8 Web API, SQL Server,
 
 ## Cấu trúc
 
+Clean Architecture, phụ thuộc chỉ đi vào trong: `Api → Infrastructure → Application → Domain`.
+
 ```
-ElectronicStore.Api/
-├── ElectronicStore.Api.sln
-└── ElectronicStore.Api/
-    ├── Controllers/        # API endpoints
-    ├── Data/               # Entity + DbContext (EF Core)
-    ├── Dto/                # Request/response models
-    ├── Service/            # Token, email, vector search
-    ├── Services/           # Chatbot (Gemini, Qdrant, RAG)
-    ├── Helper/             # VNPay, ảnh, session
-    ├── docker-assets/      # Script khôi phục / sao lưu database
-    ├── docker-compose.yml
-    └── .env.example        # Danh sách biến môi trường cần khai báo
+ElectronicStore.sln
+├── src/
+│   ├── ElectronicStore.Domain/          # Entity, enum, hằng số (không phụ thuộc gì)
+│   ├── ElectronicStore.Application/     # Use case: abstraction (IAppDbContext, ICurrentUser),
+│   │                                    #   Result/Error, pipeline MediatR (logging, validation)
+│   ├── ElectronicStore.Infrastructure/  # EF Core (DbContext, cấu hình, migration), settings có validate
+│   └── ElectronicStore.Api/             # Controller, DTO, xử lý lỗi (ProblemDetails), JWT, Swagger
+├── tests/
+│   ├── ElectronicStore.Application.UnitTests/
+│   └── ElectronicStore.Api.IntegrationTests/
+├── docker-assets/                       # Script khôi phục / sao lưu database
+├── docker-compose.yml
+└── .env.example                         # Danh sách biến môi trường cần khai báo
 ```
+
+Mỗi tầng tự đăng ký service qua `AddApplication()`, `AddInfrastructure()`, `AddPresentation()`. Thiếu hoặc sai một mục cấu hình (ví dụ `JwtSettings:SecretKey` ngắn hơn 32 ký tự) thì app dừng ngay khi khởi động, trước khi chạm vào database.
 
 ## Cấu hình
 

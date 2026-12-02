@@ -3,7 +3,6 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using ElectronicStore.Domain.Entities;
-using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.IdentityModel.Tokens;
 
 namespace ElectronicStore.Api.Service

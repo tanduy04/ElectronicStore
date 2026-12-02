@@ -1,4 +1,3 @@
-using ElectronicStore.Domain.Entities;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;

@@ -1,19 +1,13 @@
-using System.Net;
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using ElectronicStore.Api.Common;
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Api.Helper;
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 
 namespace ElectronicStore.Api.Controllers
 {

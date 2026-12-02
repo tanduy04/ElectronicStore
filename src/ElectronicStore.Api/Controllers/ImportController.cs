@@ -5,10 +5,8 @@ using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Query.Internal;
 
 namespace ElectronicStore.Api.Controllers
 {

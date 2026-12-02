@@ -1,15 +1,12 @@
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Text;
 using System.Text.Json;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Helper;
-using ElectronicStore.Api.Service;
-using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Options;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace ElectronicStore.Api.Controllers
 {
@@ -20,15 +17,15 @@ namespace ElectronicStore.Api.Controllers
         private const string ChatHistoryKey = "ChatHistory"; // Khóa Session
 
         private readonly IHttpClientFactory _httpClientFactory;
-        private readonly GeminiConfig _Geminiconfig;
+        private readonly GeminiSettings _Geminiconfig;
         private readonly AppDbContext _context;
         private readonly IWebHostEnvironment _env;
         private readonly IConfiguration _config;
 
-        public ChatbotBaseController(IHttpClientFactory httpClientFactory, GeminiConfig GeminiConfig, IWebHostEnvironment env, IConfiguration config, AppDbContext context)
+        public ChatbotBaseController(IHttpClientFactory httpClientFactory, IOptions<GeminiSettings> geminiSettings, IWebHostEnvironment env, IConfiguration config, AppDbContext context)
         {
             _httpClientFactory = httpClientFactory;
-            _Geminiconfig = GeminiConfig;
+            _Geminiconfig = geminiSettings.Value;
             _context = context;
             _env = env;
             _config = config;

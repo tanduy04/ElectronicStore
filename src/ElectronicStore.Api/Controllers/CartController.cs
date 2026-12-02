@@ -2,7 +2,6 @@ using ElectronicStore.Api.Dto;
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

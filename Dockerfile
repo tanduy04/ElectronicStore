@@ -5,6 +5,7 @@ WORKDIR /repo
 # Restore first so the package layer is cached until a project file changes.
 COPY Directory.Build.props ./
 COPY src/ElectronicStore.Domain/ElectronicStore.Domain.csproj src/ElectronicStore.Domain/
+COPY src/ElectronicStore.Application/ElectronicStore.Application.csproj src/ElectronicStore.Application/
 COPY src/ElectronicStore.Infrastructure/ElectronicStore.Infrastructure.csproj src/ElectronicStore.Infrastructure/
 COPY src/ElectronicStore.Api/ElectronicStore.Api.csproj src/ElectronicStore.Api/
 RUN dotnet restore src/ElectronicStore.Api/ElectronicStore.Api.csproj

@@ -36,7 +36,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ElectronicStore.Domain\ElectronicStore.Domain.csproj" />
     <ProjectReference Include="..\ElectronicStore.Infrastructure\ElectronicStore.Infrastructure.csproj" />
+    <ProjectReference Include="..\ElectronicStore.Application\ElectronicStore.Application.csproj" />
   </ItemGroup>
 </Project>

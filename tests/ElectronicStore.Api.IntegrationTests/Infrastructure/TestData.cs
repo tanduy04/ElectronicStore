@@ -1,7 +1,6 @@
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
-using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Api.IntegrationTests.Infrastructure;

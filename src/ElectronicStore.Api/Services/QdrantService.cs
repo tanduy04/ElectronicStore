@@ -1,8 +1,6 @@
-﻿using ElectronicStore.Api.Models;
-using ElectronicStore.Api.Services;
+using ElectronicStore.Api.Models;
 using Qdrant.Client;
 using Qdrant.Client.Grpc;
-using ElectronicStore.Api.Models;
 
 namespace ElectronicStore.Api.Services
 {

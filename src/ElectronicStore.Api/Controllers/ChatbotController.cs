@@ -1,8 +1,6 @@
 using ElectronicStore.Api.Models;
 using ElectronicStore.Api.Services;
-using ElectronicStore.Domain.Entities;
 using ElectronicStore.Infrastructure.Persistence;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ElectronicStore.Api.Controllers

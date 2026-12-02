@@ -1,4 +1,3 @@
-using System.Diagnostics.Contracts;
 using ElectronicStore.Domain.Enums;
 
 namespace ElectronicStore.Api.Dto

@@ -1,23 +1,23 @@
-using System.Linq;
 using System.Text;
 using System.Text.Json;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Service;
-using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Options;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 // Đặt trong thư mục Services
 public class VectorSearchService : IVectorSearchService
 {
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly GeminiConfig _config;
+    private readonly GeminiSettings _config;
     private readonly AppDbContext _context;
 
-    public VectorSearchService(AppDbContext context,IHttpClientFactory httpClientFactory, GeminiConfig config)
+    public VectorSearchService(AppDbContext context, IHttpClientFactory httpClientFactory, IOptions<GeminiSettings> geminiSettings)
     {
         _httpClientFactory = httpClientFactory;
-        _config = config;
+        _config = geminiSettings.Value;
         _context = context;
     }
 

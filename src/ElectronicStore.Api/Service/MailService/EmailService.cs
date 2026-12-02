@@ -1,12 +1,8 @@
 using System.Net;
 using System.Net.Mail;
 using System.Text;
-using ElectronicStore.Api.Service.MailService;
-using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
 using ElectronicStore.Infrastructure.Persistence;
-using Microsoft.Extensions.Options;
-using SendGrid.Helpers.Mail;
 
 public class EmailService
 {
