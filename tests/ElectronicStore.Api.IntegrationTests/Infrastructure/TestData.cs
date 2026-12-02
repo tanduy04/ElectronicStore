@@ -1,0 +1,239 @@
+using ElectronicStore.Api.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace ElectronicStore.Api.IntegrationTests.Infrastructure;
+
+/// <summary>Seeds entities straight into the database for test arrangement.</summary>
+public sealed class TestData(ApiFactory factory)
+{
+    public const string Password = "P@ssw0rd123";
+
+    // Hashing once keeps the suite fast; BCrypt is deliberately slow.
+    private static readonly string PasswordHash = BCrypt.Net.BCrypt.HashPassword(Password);
+
+    private int _sequence;
+
+    private int Next() => Interlocked.Increment(ref _sequence);
+
+    public async Task<Account> AccountAsync(string role, string? username = null, bool isActive = true)
+    {
+        var n = Next();
+        username ??= $"{role.ToLowerInvariant()}{n:000}";
+        return await factory.WithDbAsync(async db =>
+        {
+            var roleId = await db.Roles.Where(r => r.RoleName == role).Select(r => r.RoleId).SingleAsync();
+            var account = new Account
+            {
+                Username = username,
+                Email = $"{username}@test.local",
+                PasswordHash = PasswordHash,
+                LoginType = "Local",
+                RoleId = roleId,
+                Avatar = "default-avatar.jpg",
+                IsActive = isActive,
+                CreatedAt = DateTime.Now
+            };
+            db.Accounts.Add(account);
+            await db.SaveChangesAsync();
+            return account;
+        });
+    }
+
+    public async Task<(Account Account, Customer Customer)> CustomerAsync(
+        string? username = null, string? phone = null, int point = 0, bool isActive = true)
+    {
+        var account = await AccountAsync(Roles.Customer, username, isActive);
+        var customer = await factory.WithDbAsync(async db =>
+        {
+            var customer = new Customer
+            {
+                AccountId = account.AccountId,
+                FullName = $"Customer {account.Username}",
+                Phone = phone ?? $"09{Next():00000000}",
+                Address = "1 Test Street",
+                Point = point,
+                CreatedAt = DateTime.Now
+            };
+            db.Customers.Add(customer);
+            await db.SaveChangesAsync();
+            return customer;
+        });
+        return (account, customer);
+    }
+
+    /// <summary>A customer without an account, as created by guest checkout.</summary>
+    public Task<Customer> GuestCustomerAsync(string phone) => factory.WithDbAsync(async db =>
+    {
+        var customer = new Customer { FullName = "Guest", Phone = phone, CreatedAt = DateTime.Now };
+        db.Customers.Add(customer);
+        await db.SaveChangesAsync();
+        return customer;
+    });
+
+    public async Task<(Account Account, Employee Employee)> EmployeeAsync(string role = Roles.Employee)
+    {
+        var account = await AccountAsync(role);
+        var employee = await factory.WithDbAsync(async db =>
+        {
+            var employee = new Employee
+            {
+                AccountId = account.AccountId,
+                FullName = $"Staff {account.Username}",
+                Phone = $"08{Next():00000000}",
+                Position = role,
+                Salary = 10_000_000,
+                HireDate = new DateOnly(2024, 1, 1),
+                CreatedAt = DateTime.Now
+            };
+            db.Employees.Add(employee);
+            await db.SaveChangesAsync();
+            return employee;
+        });
+        return (account, employee);
+    }
+
+    public Task<(Account Account, Employee Employee)> AdminAsync() => EmployeeAsync(Roles.Admin);
+
+    public Task<Category> CategoryAsync(string? name = null, bool isActive = true) => factory.WithDbAsync(async db =>
+    {
+        var category = new Category { CategoryName = name ?? $"Category {Next()}", CategoryImage = "category.png", IsActive = isActive };
+        db.Categories.Add(category);
+        await db.SaveChangesAsync();
+        return category;
+    });
+
+    public Task<Brand> BrandAsync(string? name = null, bool isActive = true) => factory.WithDbAsync(async db =>
+    {
+        var brand = new Brand { BrandName = name ?? $"Brand {Next()}", BrandImage = "brand.png", IsActive = isActive };
+        db.Brands.Add(brand);
+        await db.SaveChangesAsync();
+        return brand;
+    });
+
+    public Task<Supplier> SupplierAsync(string? name = null) => factory.WithDbAsync(async db =>
+    {
+        var supplier = new Supplier { SupplierName = name ?? $"Supplier {Next()}", SupplierPhone = "0281234567", SupplierAddress = "HCMC" };
+        db.Suppliers.Add(supplier);
+        await db.SaveChangesAsync();
+        return supplier;
+    });
+
+    public async Task<Product> ProductAsync(
+        string? name = null,
+        decimal sellPrice = 1_000_000,
+        decimal costPrice = 700_000,
+        int stock = 10,
+        bool isActive = true,
+        int? categoryId = null,
+        int? brandId = null,
+        int? supplierId = null)
+    {
+        categoryId ??= (await CategoryAsync()).CategoryId;
+        brandId ??= (await BrandAsync()).BrandId;
+        var n = Next();
+        return await factory.WithDbAsync(async db =>
+        {
+            var product = new Product
+            {
+                ProductName = name ?? $"Product {n}",
+                Description = "{\"Công suất\":\"1000W\"}",
+                Maintenance = 12,
+                CostPrice = costPrice,
+                OriginalPrice = sellPrice,
+                SellPrice = sellPrice,
+                StockQuantity = stock,
+                CategoryId = categoryId.Value,
+                BrandId = brandId.Value,
+                SupplierId = supplierId,
+                ManufactureYear = 2025,
+                IsActive = isActive,
+                CreatedAt = DateTime.Now
+            };
+            product.ProductImages.Add(new ProductImage { UrlProductImage = $"product-{n}.jpg", ImageMain = true });
+            db.Products.Add(product);
+            await db.SaveChangesAsync();
+            return product;
+        });
+    }
+
+    public Task<Voucher> VoucherAsync(
+        string code,
+        string discountType = "amount",
+        decimal discountValue = 100_000,
+        int quantity = 10,
+        DateTime? start = null,
+        DateTime? end = null,
+        bool isActive = true) => factory.WithDbAsync(async db =>
+    {
+        var voucher = new Voucher
+        {
+            VoucherCode = code,
+            VoucherName = $"Voucher {code}",
+            DiscountType = discountType,
+            DiscountValue = discountValue,
+            Quantity = quantity,
+            StartDate = start ?? DateTime.Now.AddDays(-1),
+            EndDate = end ?? DateTime.Now.AddDays(1),
+            IsActive = isActive
+        };
+        db.Vouchers.Add(voucher);
+        await db.SaveChangesAsync();
+        return voucher;
+    });
+
+    /// <summary>A flash sale running today, around the current time.</summary>
+    public Task<FlashSaleItem> FlashSaleAsync(int productId, decimal salePrice, int quantity = 5) => factory.WithDbAsync(async db =>
+    {
+        var now = DateTime.Now;
+        var flashSale = new FlashSale
+        {
+            FlashSaleName = "Flash sale",
+            DateSale = DateOnly.FromDateTime(now),
+            StartTime = new TimeOnly(0, 0),
+            EndTime = new TimeOnly(23, 59, 59)
+        };
+        var item = new FlashSaleItem { ProductId = productId, SellPrice = salePrice, Quantity = quantity };
+        flashSale.FlashSaleItems.Add(item);
+        db.FlashSales.Add(flashSale);
+        await db.SaveChangesAsync();
+        return item;
+    });
+
+    public Task CartItemAsync(int accountId, int productId, int quantity) => factory.WithDbAsync(async db =>
+    {
+        db.Carts.Add(new Cart { CartId = accountId, ProductId = productId, Quantity = quantity });
+        await db.SaveChangesAsync();
+    });
+
+    public Task<Order> OrderAsync(
+        int customerId,
+        Product product,
+        int quantity = 1,
+        string status = "Pending",
+        string paymentMethod = "COD",
+        DateTime? orderDate = null) => factory.WithDbAsync(async db =>
+    {
+        var order = new Order
+        {
+            OrderCode = $"OD{Next():000000}",
+            CustomerId = customerId,
+            FullName = "Order Owner",
+            PhoneNumber = "0900000000",
+            ShippingAddress = "1 Test Street",
+            OrderDate = orderDate ?? DateTime.Now,
+            TotalAmount = product.SellPrice * quantity,
+            Status = status,
+            PaymentMethod = paymentMethod
+        };
+        order.OrderDetails.Add(new OrderDetail
+        {
+            ProductId = product.ProductId,
+            Quantity = quantity,
+            UnitPrice = product.SellPrice,
+            TotalPrice = product.SellPrice * quantity
+        });
+        db.Orders.Add(order);
+        await db.SaveChangesAsync();
+        return order;
+    });
+}
