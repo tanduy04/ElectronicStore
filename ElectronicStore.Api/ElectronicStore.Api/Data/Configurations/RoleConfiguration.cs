@@ -12,5 +12,11 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
         builder.Property(e => e.RoleId).HasColumnName("RoleID");
         builder.Property(e => e.Description).HasMaxLength(255);
         builder.Property(e => e.RoleName).HasMaxLength(50);
+
+        // Accounts.RoleID defaults to 3, so the ids are part of the schema contract.
+        builder.HasData(
+            new Role { RoleId = 1, RoleName = "Admin" },
+            new Role { RoleId = 2, RoleName = "Employee" },
+            new Role { RoleId = 3, RoleName = "Customer" });
     }
 }
