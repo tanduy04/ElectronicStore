@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Web;
+using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,7 +35,7 @@ public class GuestCheckoutTests(ApiFactory factory) : IntegrationTest(factory)
             var order = await db.Orders.SingleAsync(o => o.OrderCode == orderCode);
             Assert.Equal(customer.CustomerId, order.CustomerId);
             Assert.Equal(4_000_000, order.TotalAmount);
-            Assert.Equal("UnPaid", (await db.Payments.SingleAsync(p => p.OrderCode == orderCode)).Status);
+            Assert.Equal(PaymentStatus.UnPaid, (await db.Payments.SingleAsync(p => p.OrderCode == orderCode)).Status);
             Assert.Equal(1, (await db.Products.FindAsync(product.ProductId))!.StockQuantity);
         });
         Assert.Empty(Factory.Emails.Sent);

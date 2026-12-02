@@ -20,7 +20,8 @@ public class ImportConfiguration : IEntityTypeConfiguration<Import>
         builder.Property(e => e.Note).HasMaxLength(1000);
         builder.Property(e => e.PaymentStatus)
             .HasMaxLength(20)
-            .IsUnicode(false);
+            .IsUnicode(false)
+            .HasConversion<string>();
         builder.Property(e => e.Status).HasMaxLength(50);
         builder.Property(e => e.SupplierId).HasColumnName("SupplierID");
         builder.Property(e => e.TotalAmount).HasColumnType("decimal(18, 2)");

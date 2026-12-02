@@ -45,7 +45,7 @@ public class CheckoutCodTests(ApiFactory factory) : IntegrationTest(factory)
             Assert.Equal(2, order.OrderDetails.Count);
 
             var payment = await db.Payments.SingleAsync(p => p.OrderCode == orderCode);
-            Assert.Equal("UnPaid", payment.Status);
+            Assert.Equal(PaymentStatus.UnPaid, payment.Status);
             Assert.Equal("COD", payment.Method);
             Assert.Equal(11_000_000, payment.Amount);
 

@@ -14,7 +14,9 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(e => e.CustomerId).HasColumnName("CustomerID");
         builder.Property(e => e.Method).HasMaxLength(100);
         builder.Property(e => e.OrderCode).HasMaxLength(50);
-        builder.Property(e => e.Status).HasMaxLength(50);
+        builder.Property(e => e.Status)
+            .HasMaxLength(50)
+            .HasConversion<string>();
         builder.Property(e => e.TransactionCode).HasMaxLength(200);
 
         builder.HasOne(d => d.Customer).WithMany(p => p.Payments)

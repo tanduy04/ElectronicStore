@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using ElectronicStore.Api.Data.Enums;
 
 namespace ElectronicStore.Api.Data;
 
@@ -21,7 +22,7 @@ public partial class Import
 
     public string? Note { get; set; }
 
-    public string? PaymentStatus { get; set; }
+    public PaymentStatus? PaymentStatus { get; set; }
 
     public virtual Employee Employee { get; set; } = null!;
 

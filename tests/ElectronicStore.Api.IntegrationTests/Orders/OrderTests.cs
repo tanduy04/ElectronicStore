@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -59,7 +60,7 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
 
         await WithDbAsync(async db =>
         {
-            Assert.Equal("Paid", (await db.Payments.SingleAsync(p => p.OrderCode == order.OrderCode)).Status);
+            Assert.Equal(PaymentStatus.Paid, (await db.Payments.SingleAsync(p => p.OrderCode == order.OrderCode)).Status);
             Assert.Equal(3, (await db.Customers.FindAsync(customer.CustomerId))!.Point);
         });
     }
@@ -154,7 +155,7 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
         var notCancelled = await Client.PutAsync($"api/Order/Refund?OrderCode={active.OrderCode}", null);
 
         Assert.Equal(HttpStatusCode.OK, refunded.StatusCode);
-        Assert.Equal("Refunded", await WithDbAsync(db => db.Payments.Where(p => p.OrderCode == paid.OrderCode).Select(p => p.Status).SingleAsync()));
+        Assert.Equal(PaymentStatus.Refunded, await WithDbAsync(db => db.Payments.Where(p => p.OrderCode == paid.OrderCode).Select(p => p.Status).SingleAsync()));
         Assert.Equal(HttpStatusCode.BadRequest, notPaid.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, notCancelled.StatusCode);
     }

@@ -129,7 +129,7 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
         await WithDbAsync(async db =>
         {
             var payment = await db.Payments.SingleAsync(p => p.OrderCode == orderCode);
-            Assert.Equal("Paid", payment.Status);
+            Assert.Equal(PaymentStatus.Paid, payment.Status);
             Assert.Equal("VNPay", payment.Method);
             Assert.Equal("14000001", payment.TransactionCode);
             Assert.Equal(OrderStatus.Pending, (await db.Orders.SingleAsync(o => o.OrderCode == orderCode)).Status);

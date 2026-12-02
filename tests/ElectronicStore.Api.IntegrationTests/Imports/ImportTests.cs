@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,7 +43,7 @@ public class ImportTests(ApiFactory factory) : IntegrationTest(factory)
             var import = await db.Imports.Include(i => i.ImportDetails).SingleAsync();
             Assert.Equal(DateTime.Now.ToString("ddMMyyyy") + "1001", import.ImportCode);
             Assert.Equal("Pending", import.Status);
-            Assert.Equal("UnPaid", import.PaymentStatus);
+            Assert.Equal(PaymentStatus.UnPaid, import.PaymentStatus);
             Assert.Equal(staff.EmployeeId, import.EmployeeId);
             Assert.Equal(21_000_000, import.TotalAmount);
             Assert.Equal(2, import.ImportDetails.Count);
@@ -91,7 +92,7 @@ public class ImportTests(ApiFactory factory) : IntegrationTest(factory)
         Assert.Equal(HttpStatusCode.OK, delivered.StatusCode);
         Assert.Equal(HttpStatusCode.OK, paid.StatusCode);
         Assert.Equal(5, await StockOfAsync(product.ProductId));
-        Assert.Equal("Paid", await WithDbAsync(db => db.Imports.Select(i => i.PaymentStatus).SingleAsync()));
+        Assert.Equal(PaymentStatus.Paid, await WithDbAsync(db => db.Imports.Select(i => i.PaymentStatus).SingleAsync()));
     }
 
     [Fact]

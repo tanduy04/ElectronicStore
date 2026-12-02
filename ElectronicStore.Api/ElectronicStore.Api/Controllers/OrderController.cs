@@ -64,7 +64,7 @@ namespace ElectronicStore.Api.Controllers
                     shippingAddress = o.ShippingAddress,
                     PhoneNumber = o.PhoneNumber,
                     paymentMethod = o.PaymentMethod,
-                    PaymentStatus= o.Payments.FirstOrDefault().Status,
+                    PaymentStatus = o.Payments.Select(p => (PaymentStatus?)p.Status).FirstOrDefault(),
                     CustomerName = o.FullName,
                     DiscountByVoucher= o.DiscountVoucher,
                     DiscountByPoint = o.DiscountPoint,
@@ -134,7 +134,7 @@ namespace ElectronicStore.Api.Controllers
                     CustomerName = o.FullName,
                     DiscountByVoucher = o.DiscountVoucher,
                     DiscountByPoint = o.DiscountPoint,
-                    PaymentStatus = o.Payments.FirstOrDefault().Status,
+                    PaymentStatus = o.Payments.Select(p => (PaymentStatus?)p.Status).FirstOrDefault(),
 
                     OrderDetails = o.OrderDetails.Select(d => new OrderDetailDto
                     {
@@ -239,7 +239,7 @@ namespace ElectronicStore.Api.Controllers
                     paymentMethod = o.PaymentMethod,
                     DiscountByVoucher = o.DiscountVoucher,
                     DiscountByPoint = o.DiscountPoint,
-                    PaymentStatus = o.Payments.FirstOrDefault().Status,
+                    PaymentStatus = o.Payments.Select(p => (PaymentStatus?)p.Status).FirstOrDefault(),
 
                     CustomerName = o.FullName,  
                     OrderDetails = o.OrderDetails.Select(d => new OrderDetailDto
@@ -287,7 +287,7 @@ namespace ElectronicStore.Api.Controllers
                         var payment = await _context.Payments.FirstOrDefaultAsync(p => p.OrderCode == order.OrderCode);
                         if (payment != null)
                         {
-                            payment.Status = "Paid";
+                            payment.Status = PaymentStatus.Paid;
                             _context.Payments.Update(payment);
                         }
                     }
@@ -368,9 +368,9 @@ namespace ElectronicStore.Api.Controllers
                 if (order == null) return NotFound("Order not found");
                 var payment = await _context.Payments.FirstOrDefaultAsync(p => p.OrderCode == order.OrderCode);
                 if (payment == null) return NotFound("Payment not found");
-                if (payment.Status != "Paid")
+                if (payment.Status != PaymentStatus.Paid)
                     return BadRequest("Only paid orders can be refunded");
-                payment.Status = "Refunded";
+                payment.Status = PaymentStatus.Refunded;
                 _context.Payments.Update(payment);
                 await _context.SaveChangesAsync();
                 return Ok(new { Message = "Order refunded successfully", OrderCode = order.OrderCode });

@@ -1,4 +1,5 @@
 ﻿using ElectronicStore.Api.Data;
+using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -151,7 +152,7 @@ namespace ElectronicStore.Api.Controllers
                     ImportDate = DateTime.Now,
                     TotalAmount = 0,
                     Status = "Pending",
-                    PaymentStatus = "UnPaid",
+                    PaymentStatus = PaymentStatus.UnPaid,
                     Note = dto.Note,
                 };
                 _context.Imports.Add(import);
@@ -221,12 +222,12 @@ namespace ElectronicStore.Api.Controllers
         [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> UpdateStatusPayment(int importId)
         {
-            var import = await _context.Imports.FirstOrDefaultAsync(i => i.ImportId == importId && i.Status == "Delivered" && i.PaymentStatus =="UnPaid");
+            var import = await _context.Imports.FirstOrDefaultAsync(i => i.ImportId == importId && i.Status == "Delivered" && i.PaymentStatus == PaymentStatus.UnPaid);
             if (import == null)
             {
                 return NotFound("Import not found");
             }
-            import.PaymentStatus = "Paid";
+            import.PaymentStatus = PaymentStatus.Paid;
             _context.Imports.Update(import);
             await _context.SaveChangesAsync();
             

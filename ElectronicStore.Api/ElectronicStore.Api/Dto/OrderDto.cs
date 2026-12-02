@@ -17,7 +17,7 @@ namespace ElectronicStore.Api.Dto
         public DateTime OrderDate { get; set; }
         public decimal? DiscountByVoucher { get; set; }  
         public decimal? DiscountByPoint { get; set; }
-        public string PaymentStatus { get; set; }
+        public PaymentStatus? PaymentStatus { get; set; }
         public decimal TotalAmount { get; set; }
         public OrderStatus Status { get; set; }
         public string shippingAddress { get; set; }

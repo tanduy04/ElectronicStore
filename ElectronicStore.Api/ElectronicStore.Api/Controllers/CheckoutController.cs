@@ -203,7 +203,7 @@ namespace ElectronicStore.Api.Controllers
                     OrderCode = order.OrderCode,
                     CustomerId = order.CustomerId,
                     Amount = totalAmount,
-                    Status = "UnPaid",
+                    Status = PaymentStatus.UnPaid,
                     Method = "COD",
                     TransactionCode = null,
                     PaymentDate = null
@@ -589,7 +589,7 @@ namespace ElectronicStore.Api.Controllers
                         OrderCode = order.OrderCode,
                         CustomerId = order.CustomerId,
                         Amount = totalAmount,
-                        Status = "UnPaid",
+                        Status = PaymentStatus.UnPaid,
                         Method = "COD",
                         TransactionCode = null,
                         PaymentDate = null
@@ -737,7 +737,7 @@ namespace ElectronicStore.Api.Controllers
                     CustomerId = order.CustomerId,
                     Amount = order.TotalAmount,
                     Method = "VNPay",
-                    Status = "Paid",
+                    Status = PaymentStatus.Paid,
                     TransactionCode = vnp.GetResponseData("vnp_TransactionNo"),
                     PaymentDate = DateTime.Now
                 });

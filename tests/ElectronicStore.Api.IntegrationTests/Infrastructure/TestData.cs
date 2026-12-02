@@ -253,7 +253,7 @@ public sealed class TestData(ApiFactory factory)
             ImportDate = importDate ?? DateTime.Now,
             TotalAmount = totalAmount,
             Status = status,
-            PaymentStatus = "UnPaid"
+            PaymentStatus = PaymentStatus.UnPaid
         };
         db.Imports.Add(import);
         await db.SaveChangesAsync();
@@ -267,7 +267,7 @@ public sealed class TestData(ApiFactory factory)
             OrderCode = order.OrderCode,
             CustomerId = order.CustomerId,
             Amount = order.TotalAmount,
-            Status = status,
+            Status = Enum.Parse<PaymentStatus>(status),
             Method = method ?? order.PaymentMethod
         };
         db.Payments.Add(payment);
