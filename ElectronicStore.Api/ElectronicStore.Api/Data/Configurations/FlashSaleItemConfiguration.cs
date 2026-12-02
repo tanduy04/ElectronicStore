@@ -1,0 +1,29 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace ElectronicStore.Api.Data.Configurations;
+
+public class FlashSaleItemConfiguration : IEntityTypeConfiguration<FlashSaleItem>
+{
+    public void Configure(EntityTypeBuilder<FlashSaleItem> builder)
+    {
+        builder.HasKey(e => e.ItemId);
+
+        builder.ToTable("FlashSaleItem");
+
+        builder.Property(e => e.ItemId).HasColumnName("ItemID");
+        builder.Property(e => e.FlashSaleId).HasColumnName("FlashSaleID");
+        builder.Property(e => e.ProductId).HasColumnName("ProductID");
+        builder.Property(e => e.SellPrice).HasColumnType("decimal(18, 0)");
+
+        builder.HasOne(d => d.FlashSale).WithMany(p => p.FlashSaleItems)
+            .HasForeignKey(d => d.FlashSaleId)
+            .OnDelete(DeleteBehavior.ClientSetNull)
+            .HasConstraintName("FK_FlashSaleItem_FlashSale");
+
+        builder.HasOne(d => d.Product).WithMany(p => p.FlashSaleItems)
+            .HasForeignKey(d => d.ProductId)
+            .OnDelete(DeleteBehavior.ClientSetNull)
+            .HasConstraintName("FK_FlashSaleItem_Product");
+    }
+}
