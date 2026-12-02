@@ -1,8 +1,10 @@
 using ElectronicStore.Api.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Respawn;
 using Testcontainers.MsSql;
 
@@ -60,6 +62,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync();
         await _respawner.ResetAsync(connection);
+        Emails.Clear();
     }
 
     public async Task WithDbAsync(Func<ElectronicStoreContext, Task> action)
@@ -90,7 +93,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("EmailSettings:Password", "unused");
         builder.UseSetting("Qdrant:Host", "127.0.0.1");
         builder.UseSetting("Qdrant:Port", "1");
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<EmailService>();
+            services.AddSingleton<FakeEmailService>();
+            services.AddSingleton<EmailService>(sp => sp.GetRequiredService<FakeEmailService>());
+        });
     }
+
+    public FakeEmailService Emails => Services.GetRequiredService<FakeEmailService>();
 
     public new async Task DisposeAsync()
     {
