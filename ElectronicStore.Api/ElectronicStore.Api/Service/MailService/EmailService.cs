@@ -17,7 +17,7 @@ public class EmailService
     }
 
 
-    public async Task SendForgotPasswordEmail(string email,string username, string newPassword)
+    public virtual async Task SendForgotPasswordEmail(string email,string username, string newPassword)
     {
         var fromAddress = new MailAddress(_config["EmailSettings:SenderEmail"], _config["EmailSettings:SenderName"]);
         var toAddress = new MailAddress(email);
@@ -60,7 +60,7 @@ public class EmailService
             await smtp.SendMailAsync(message);
         }
     }
-    public async Task UpdateOrderStatus(string email, string orderCode, string newStatus)
+    public virtual async Task UpdateOrderStatus(string email, string orderCode, string newStatus)
     {
         var fromAddress = new MailAddress(_config["EmailSettings:SenderEmail"], _config["EmailSettings:SenderName"]);
         var toAddress = new MailAddress(email);
@@ -104,7 +104,7 @@ public class EmailService
             await smtp.SendMailAsync(message);
         }
     }
-    public async Task CreateOrderSuccess(string email, string orderCode)
+    public virtual async Task CreateOrderSuccess(string email, string orderCode)
     {
         var fromAddress = new MailAddress(_config["EmailSettings:SenderEmail"], _config["EmailSettings:SenderName"]);
         var toAddress = new MailAddress(email);
