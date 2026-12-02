@@ -31,5 +31,11 @@ jobs:
       - name: Build
         run: dotnet build "$SOLUTION" --no-restore --configuration Release
 
+      - name: Check migrations are up to date
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes \
+            --project ElectronicStore.Api/ElectronicStore.Api --no-build --configuration Release
+
       - name: Test
         run: dotnet test "$SOLUTION" --no-build --configuration Release --verbosity normal
