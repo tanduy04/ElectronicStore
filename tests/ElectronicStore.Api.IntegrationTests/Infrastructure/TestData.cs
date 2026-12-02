@@ -33,7 +33,6 @@ public sealed class TestData(ApiFactory factory)
                 RoleId = roleId,
                 Avatar = "default-avatar.jpg",
                 IsActive = isActive,
-                CreatedAt = DateTime.Now
             };
             db.Accounts.Add(account);
             await db.SaveChangesAsync();
@@ -54,7 +53,6 @@ public sealed class TestData(ApiFactory factory)
                 Phone = phone ?? $"09{Next():00000000}",
                 Address = "1 Test Street",
                 Point = point,
-                CreatedAt = DateTime.Now
             };
             db.Customers.Add(customer);
             await db.SaveChangesAsync();
@@ -66,7 +64,7 @@ public sealed class TestData(ApiFactory factory)
     /// <summary>A customer without an account, as created by guest checkout.</summary>
     public Task<Customer> GuestCustomerAsync(string phone) => factory.WithDbAsync(async db =>
     {
-        var customer = new Customer { FullName = "Guest", Phone = phone, CreatedAt = DateTime.Now };
+        var customer = new Customer { FullName = "Guest", Phone = phone };
         db.Customers.Add(customer);
         await db.SaveChangesAsync();
         return customer;
@@ -85,7 +83,6 @@ public sealed class TestData(ApiFactory factory)
                 Position = role,
                 Salary = 10_000_000,
                 HireDate = new DateOnly(2024, 1, 1),
-                CreatedAt = DateTime.Now
             };
             db.Employees.Add(employee);
             await db.SaveChangesAsync();
@@ -149,7 +146,6 @@ public sealed class TestData(ApiFactory factory)
                 SupplierId = supplierId,
                 ManufactureYear = 2025,
                 IsActive = isActive,
-                CreatedAt = DateTime.Now
             };
             product.ProductImages.Add(new ProductImage { UrlProductImage = $"product-{n}.jpg", ImageMain = true });
             db.Products.Add(product);

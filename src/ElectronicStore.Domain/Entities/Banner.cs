@@ -1,7 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Banner
+public class Banner : SoftDeletableEntity
 {
     public int BannerId { get; set; }
 

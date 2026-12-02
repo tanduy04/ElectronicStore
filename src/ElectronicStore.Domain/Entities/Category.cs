@@ -1,7 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Category
+public class Category : SoftDeletableEntity
 {
     public int CategoryId { get; set; }
 

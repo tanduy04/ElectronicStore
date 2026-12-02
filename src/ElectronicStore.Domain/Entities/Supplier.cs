@@ -1,7 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Supplier
+public class Supplier : SoftDeletableEntity
 {
     public int SupplierId { get; set; }
 

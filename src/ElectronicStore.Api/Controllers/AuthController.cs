@@ -48,7 +48,6 @@ namespace ElectronicStore.Api.Controllers
                     IsActive = true,
                     LoginType= "Local",
                    Avatar = "default-avatar.jpg",
-                    CreatedAt = DateTime.Now,
                 };
                 _db.Accounts.Add(newAccount);
                 await _db.SaveChangesAsync();
@@ -66,7 +65,6 @@ namespace ElectronicStore.Api.Controllers
                     FullName = dto.FullName,
                     AccountId = account.AccountId,
                     Phone = dto.PhoneNumber,
-                    CreatedAt = DateTime.Now,
                     Point = 0
                 };
 

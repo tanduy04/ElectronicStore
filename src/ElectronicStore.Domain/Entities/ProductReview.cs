@@ -1,7 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class ProductReview
+public class ProductReview : SoftDeletableEntity
 {
     public int ReviewId { get; set; }
 
@@ -16,8 +17,6 @@ public class ProductReview
     public int? ParentId { get; set; }
 
     public string? Content { get; set; }
-
-    public DateTime CreatedAt { get; set; }
 
     public bool IsActive { get; set; }
 

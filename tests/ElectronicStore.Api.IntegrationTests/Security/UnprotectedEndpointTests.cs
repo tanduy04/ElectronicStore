@@ -27,6 +27,7 @@ public class UnprotectedEndpointTests(ApiFactory factory) : IntegrationTest(fact
         Assert.Equal(HttpStatusCode.OK, created.StatusCode);
         Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
         Assert.Equal(0, await WithDbAsync(db => db.Suppliers.CountAsync()));
+        Assert.True(await WithDbAsync(db => db.Suppliers.IgnoreQueryFilters().AnyAsync(s => s.SupplierId == supplierId && s.IsDeleted)));
     }
 
     [Fact]
@@ -40,6 +41,7 @@ public class UnprotectedEndpointTests(ApiFactory factory) : IntegrationTest(fact
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(0, await WithDbAsync(db => db.FlashSales.CountAsync()));
+        Assert.True(await WithDbAsync(db => db.FlashSales.IgnoreQueryFilters().AnyAsync(f => f.IsDeleted)));
     }
 
     [Theory]

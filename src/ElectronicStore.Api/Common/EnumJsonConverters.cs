@@ -13,6 +13,7 @@ public static class EnumJsonConverters
         options.Converters.Add(new JsonStringEnumConverter<PaymentStatus>());
         options.Converters.Add(new JsonStringEnumConverter<PaymentMethod>());
         options.Converters.Add(new JsonStringEnumConverter<ImportStatus>());
+        options.Converters.Add(new JsonStringEnumConverter<AuditAction>());
         options.Converters.Add(new JsonStringEnumConverter<DiscountType>(JsonNamingPolicy.CamelCase));
     }
 }

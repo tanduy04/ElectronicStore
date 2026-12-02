@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Swashbuckle.AspNetCore.Swagger;
 
 namespace ElectronicStore.Api.IntegrationTests.Hosting;
 
@@ -45,5 +47,14 @@ public class StartupTests(ApiFactory factory) : IntegrationTest(factory)
         Assert.Contains("traceId", body);
         Assert.DoesNotContain("Voucher", body);
         Assert.DoesNotContain("duplicate key", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Swagger_document_builds_for_every_endpoint()
+    {
+        var document = Factory.Services.GetRequiredService<ISwaggerProvider>().GetSwagger("v1");
+
+        Assert.Contains("/api/recycle-bin/{bin}/{id}/restore", document.Paths.Keys);
+        Assert.Contains("/api/audit-logs", document.Paths.Keys);
     }
 }

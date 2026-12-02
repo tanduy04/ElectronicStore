@@ -1,7 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class FlashSale
+public class FlashSale : SoftDeletableEntity
 {
     public int FlashSaleId { get; set; }
 

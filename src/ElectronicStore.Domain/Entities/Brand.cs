@@ -1,7 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Brand
+public class Brand : SoftDeletableEntity
 {
     public int BrandId { get; set; }
 

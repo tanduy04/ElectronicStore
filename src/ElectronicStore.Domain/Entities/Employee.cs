@@ -1,7 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Employee
+public class Employee : AuditableEntity
 {
     public int EmployeeId { get; set; }
 
@@ -20,8 +21,6 @@ public class Employee
     public decimal Salary { get; set; }
 
     public DateOnly HireDate { get; set; }
-
-    public DateTime CreatedAt { get; set; }
 
     public virtual Account Account { get; set; } = null!;
 

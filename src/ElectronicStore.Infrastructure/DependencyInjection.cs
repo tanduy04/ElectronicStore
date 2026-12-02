@@ -1,7 +1,9 @@
 using ElectronicStore.Application.Abstractions.Data;
 using ElectronicStore.Infrastructure.Options;
 using ElectronicStore.Infrastructure.Persistence;
+using ElectronicStore.Infrastructure.Persistence.Interceptors;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -23,8 +25,17 @@ public static class DependencyInjection
 
     private static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString(ConnectionStringName)));
+        // Run in this order: soft deletes become updates, then get stamped, then get logged.
+        services.AddScoped<ISaveChangesInterceptor, SoftDeleteInterceptor>();
+        services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
+        services.AddScoped<ISaveChangesInterceptor, AuditLogInterceptor>();
+
+        services.AddDbContext<AppDbContext>((provider, options) => options
+            .UseSqlServer(configuration.GetConnectionString(ConnectionStringName))
+            .AddInterceptors(provider.GetServices<ISaveChangesInterceptor>())
+            // Order and import history keeps pointing at products and suppliers deleted later on purpose.
+            .ConfigureWarnings(warnings => warnings.Ignore(
+                CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning)));
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
 
         return services;

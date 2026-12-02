@@ -1,6 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
+[AuditIgnore]
 public class Cart
 {
     public int CartId { get; set; }

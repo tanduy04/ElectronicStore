@@ -1,7 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Account
+public class Account : AuditableEntity
 {
     public int AccountId { get; set; }
 
@@ -9,6 +10,7 @@ public class Account
 
     public string Email { get; set; } = null!;
 
+    [AuditIgnore]
     public string PasswordHash { get; set; } = null!;
 
     public string LoginType { get; set; } = null!;
@@ -18,10 +20,6 @@ public class Account
     public string? Avatar { get; set; }
 
     public bool IsActive { get; set; }
-
-    public DateTime CreatedAt { get; set; }
-
-    public DateTime? UpdatedAt { get; set; }
 
     public virtual ICollection<AccountLoginProvider> AccountLoginProviders { get; set; } = new List<AccountLoginProvider>();
 

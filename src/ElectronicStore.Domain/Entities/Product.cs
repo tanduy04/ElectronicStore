@@ -1,7 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Product
+public class Product : SoftDeletableEntity
 {
     public int ProductId { get; set; }
 
@@ -28,10 +29,6 @@ public class Product
     public int BrandId { get; set; }
 
     public bool IsActive { get; set; }
-
-    public DateTime CreatedAt { get; set; }
-
-    public DateTime? UpdatedAt { get; set; }
 
     public virtual Brand Brand { get; set; } = null!;
 

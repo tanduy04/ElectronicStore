@@ -425,7 +425,6 @@ namespace ElectronicStore.Api.Controllers
                     newcustomer.Address = dto.Address;
                     newcustomer.Point = 0;
                     newcustomer.Address = dto.Address;
-                    newcustomer.CreatedAt = DateTime.Now;
                     _context.Customers.Add(newcustomer);
                     await _context.SaveChangesAsync();
                 }

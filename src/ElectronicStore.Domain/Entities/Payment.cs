@@ -1,8 +1,9 @@
+using ElectronicStore.Domain.Common;
 using ElectronicStore.Domain.Enums;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Payment
+public class Payment : AuditableEntity
 {
     public int PaymentId { get; set; }
 

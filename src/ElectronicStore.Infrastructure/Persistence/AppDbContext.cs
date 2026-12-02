@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<AccountLoginProvider> AccountLoginProviders => Set<AccountLoginProvider>();
     public DbSet<AccountToken> AccountTokens => Set<AccountToken>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<Banner> Banners => Set<Banner>();
     public DbSet<Brand> Brands => Set<Brand>();
     public DbSet<Cart> Carts => Set<Cart>();
@@ -31,6 +32,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<Voucher> Vouchers => Set<Voucher>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-        => modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder
+        .ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly)
+        .ApplySoftDeleteQueryFilters()
+        .ApplyAuditableDefaults();
 }

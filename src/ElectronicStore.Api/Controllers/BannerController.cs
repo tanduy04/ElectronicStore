@@ -179,13 +179,7 @@ namespace ElectronicStore.Api.Controllers
                 if (banner == null)
                     return NotFound("Banner not found.");
 
-                if (!string.IsNullOrEmpty(banner.ImageUrl))
-                {
-                    string folderPath = GetBannerFolderPath();
-                    string fileName = Path.GetFileName(banner.ImageUrl);
-                    ImageHelper.DeleteFileIfExists(folderPath, fileName);
-                }
-
+                // Soft delete: the image stays so the banner can be restored.
                 _context.Banners.Remove(banner);
                 await _context.SaveChangesAsync();
 

@@ -105,7 +105,6 @@ namespace ElectronicStore.Api.Controllers
                 replyReview.ParentId = dto.ParentID;
                 replyReview.Content = dto.Content;
                 replyReview.Rating = reviewParent.Rating;
-                replyReview.CreatedAt = DateTime.Now;
                 replyReview.IsActive = true;
                 _context.ProductReviews.Add(replyReview);
                 reviewParent.IsActive = true;
@@ -172,7 +171,6 @@ namespace ElectronicStore.Api.Controllers
                 productReview.ParentId = null;
                 productReview.Content = dto.Content;
                 productReview.Rating = dto.Rating;
-                productReview.CreatedAt = DateTime.Now;
                 productReview.IsActive = false;
                 _context.ProductReviews.Add(productReview);
                 await _context.SaveChangesAsync();

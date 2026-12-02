@@ -1,8 +1,9 @@
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
-using ElectronicStore.Domain.Entities;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ElectronicStore.Api.IntegrationTests.Persistence;
@@ -11,7 +12,7 @@ namespace ElectronicStore.Api.IntegrationTests.Persistence;
 public class DatabaseMigratorTests(ApiFactory factory)
 {
     [Fact]
-    public async Task Database_restored_from_an_old_backup_is_baselined_and_keeps_its_data()
+    public async Task Database_restored_from_an_old_backup_is_baselined_upgraded_and_keeps_its_data()
     {
         var connectionString = new SqlConnectionStringBuilder(factory.ConnectionString)
         {
@@ -22,22 +23,25 @@ public class DatabaseMigratorTests(ApiFactory factory)
             .AddDbContext<AppDbContext>(o => o.UseSqlServer(connectionString))
             .BuildServiceProvider();
 
-        // EnsureCreated builds the same schema as the old backup, without a migration history.
+        // Same schema as the old backup: the baseline tables, data, and no migration history.
         await WithDbAsync(services, async db =>
         {
             await db.Database.EnsureDeletedAsync();
-            await db.Database.EnsureCreatedAsync();
-            db.Brands.Add(new Brand { BrandName = "Legacy" });
-            await db.SaveChangesAsync();
+            await db.GetService<IMigrator>().MigrateAsync(DatabaseMigrator.BaselineMigration);
+            await db.Database.ExecuteSqlRawAsync("DROP TABLE [__EFMigrationsHistory]");
+            await db.Database.ExecuteSqlRawAsync("INSERT INTO [Brands] ([BrandName], [IsActive]) VALUES (N'Legacy', 1)");
         });
 
         await services.MigrateDatabaseAsync();
 
         await WithDbAsync(services, async db =>
         {
-            Assert.Contains("20261202100011_InitialCreate", await db.Database.GetAppliedMigrationsAsync());
+            Assert.Contains(DatabaseMigrator.BaselineMigration, await db.Database.GetAppliedMigrationsAsync());
             Assert.Empty(await db.Database.GetPendingMigrationsAsync());
-            Assert.Equal("Legacy", await db.Brands.Select(b => b.BrandName).SingleAsync());
+            var brand = await db.Brands.SingleAsync();
+            Assert.Equal("Legacy", brand.BrandName);
+            Assert.False(brand.IsDeleted);
+            Assert.NotEqual(default, brand.CreatedAt);
             await db.Database.EnsureDeletedAsync();
         });
     }

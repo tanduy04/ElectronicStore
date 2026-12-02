@@ -1,8 +1,9 @@
+using ElectronicStore.Domain.Common;
 using ElectronicStore.Domain.Enums;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Import
+public class Import : AuditableEntity
 {
     public int ImportId { get; set; }
 

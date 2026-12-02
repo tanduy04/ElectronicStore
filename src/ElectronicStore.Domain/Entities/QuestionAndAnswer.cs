@@ -1,7 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class QuestionAndAnswer
+public class QuestionAndAnswer : SoftDeletableEntity
 {
     public int Id { get; set; }
 

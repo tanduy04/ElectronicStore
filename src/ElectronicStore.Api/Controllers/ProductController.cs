@@ -194,7 +194,6 @@ namespace ElectronicStore.Api.Controllers
                     SupplierId = dto.SupplierID,
                     IsActive = dto.IsActive,
                     ManufactureYear = dto.ManufactureYear,
-                    CreatedAt = DateTime.Now
                 };
 
                 _context.Products.Add(product);
@@ -253,7 +252,6 @@ namespace ElectronicStore.Api.Controllers
                 product.SupplierId = dto.SupplierID;
                 product.ManufactureYear = dto.ManufactureYear;
                 product.IsActive = dto.IsActive;
-                product.UpdatedAt = DateTime.Now;
 
                 string folder = GetProductFolder();
 
@@ -310,18 +308,14 @@ namespace ElectronicStore.Api.Controllers
         {
             try
             {
-                var product = await _context.Products.Include(p => p.ProductImages).FirstOrDefaultAsync(p => p.ProductId == id);
+                var product = await _context.Products.FirstOrDefaultAsync(p => p.ProductId == id);
                 if (product == null) return NotFound("Product not found.");
                 var productInCart = await _context.Carts.FirstOrDefaultAsync(p => p.ProductId == id);
                 var productInOrder = await _context.OrderDetails.FirstOrDefaultAsync(p => p.ProductId == id);
                 if (productInCart != null || productInOrder != null)
                     return BadRequest("This product has been purchased and cannot be deleted.");
-                string folder = GetProductFolder();
 
-                foreach (var img in product.ProductImages)
-                    ImageHelper.DeleteFileIfExists(folder, img.UrlProductImage);
-
-                _context.ProductImages.RemoveRange(product.ProductImages);
+                // Soft delete: images and their files stay so the product can be restored.
                 _context.Products.Remove(product);
 
                 await _context.SaveChangesAsync();

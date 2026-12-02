@@ -26,7 +26,8 @@ namespace ElectronicStore.Api.Controllers
         {
 
             var imports = await _context.Imports
-
+                // History: show imports of suppliers deleted later.
+                .IgnoreQueryFilters()
                 .Include(i => i.Employee)
                 .Include(i => i.ImportDetails)
                 .Include(i => i.Supplier)
@@ -62,6 +63,8 @@ namespace ElectronicStore.Api.Controllers
         public async Task<IActionResult> GetByImportCode(string ImportCode)
         {
             var imports = await _context.Imports
+                // History: show imports of suppliers deleted later.
+                .IgnoreQueryFilters()
                 .Include(i => i.Employee)
                 .Include(i => i.ImportDetails)
                 .Include(i => i.Supplier)

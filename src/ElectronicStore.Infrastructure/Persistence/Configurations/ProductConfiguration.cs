@@ -16,7 +16,6 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(e => e.BrandId).HasColumnName("BrandID");
         builder.Property(e => e.CategoryId).HasColumnName("CategoryID");
         builder.Property(e => e.CostPrice).HasColumnType("decimal(18, 2)");
-        builder.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
         builder.Property(e => e.IsActive).HasDefaultValue(true);
         builder.Property(e => e.OriginalPrice).HasColumnType("decimal(18, 2)");
         builder.Property(e => e.ProductName).HasMaxLength(300);

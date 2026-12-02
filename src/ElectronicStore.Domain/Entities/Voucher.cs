@@ -1,8 +1,9 @@
+using ElectronicStore.Domain.Common;
 using ElectronicStore.Domain.Enums;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Voucher
+public class Voucher : SoftDeletableEntity
 {
     public int VoucherId { get; set; }
 

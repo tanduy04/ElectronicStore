@@ -11,7 +11,6 @@ public class ProductReviewConfiguration : IEntityTypeConfiguration<ProductReview
         builder.HasKey(e => e.ReviewId).HasName("PK__ProductR__74BC79AE15776CF2");
 
         builder.Property(e => e.ReviewId).HasColumnName("ReviewID");
-        builder.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
         builder.Property(e => e.FullName).HasMaxLength(100);
         builder.Property(e => e.IsActive).HasDefaultValue(true);
         builder.Property(e => e.ParentId).HasColumnName("ParentID");

@@ -194,9 +194,8 @@ public class CategoriesController : ControllerBase
             {
                 return BadRequest("Cannot delete category because there are products associated with it.");
             }
-            string folderPath = Path.Combine(_env.WebRootPath, _config["ImageSettings:CategoryPath"]);
-            ImageHelper.DeleteFileIfExists(folderPath, category.CategoryImage);
 
+            // Soft delete: the image stays so the category can be restored.
             _context.Categories.Remove(category);
             await _context.SaveChangesAsync();
 

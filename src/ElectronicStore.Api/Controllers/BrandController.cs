@@ -241,9 +241,7 @@ namespace ElectronicStore.Api.Controllers
                     return BadRequest("Cannot delete brand because there are products associated with it.");
                 }
 
-                string folderPath = Path.Combine(_env.WebRootPath, _config["ImageSettings:BrandPath"]);
-                ImageHelper.DeleteFileIfExists(folderPath, brand.BrandImage);
-
+                // Soft delete: the image stays so the brand can be restored.
                 _context.Brands.Remove(brand);
                 await _context.SaveChangesAsync();
 

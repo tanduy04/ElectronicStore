@@ -18,7 +18,6 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
 
         builder.Property(e => e.AccountId).HasColumnName("AccountID");
         builder.Property(e => e.Avatar).HasMaxLength(256);
-        builder.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
         builder.Property(e => e.Email).HasMaxLength(256);
         builder.Property(e => e.IsActive).HasDefaultValue(true);
         builder.Property(e => e.LoginType)

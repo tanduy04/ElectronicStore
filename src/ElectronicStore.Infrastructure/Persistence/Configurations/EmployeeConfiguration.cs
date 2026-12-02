@@ -15,7 +15,6 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
         builder.Property(e => e.EmployeeId).HasColumnName("EmployeeID");
         builder.Property(e => e.AccountId).HasColumnName("AccountID");
         builder.Property(e => e.Address).HasMaxLength(500);
-        builder.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
         builder.Property(e => e.FullName).HasMaxLength(200);
         builder.Property(e => e.Phone)
             .HasMaxLength(10)

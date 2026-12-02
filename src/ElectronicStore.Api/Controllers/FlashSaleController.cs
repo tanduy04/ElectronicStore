@@ -380,8 +380,7 @@ namespace ElectronicStore.Api.Controllers
                 {
                     return NotFound("Flash sale not found.");
                 }
-                var flashSaleItems = _context.FlashSaleItems.Where(f => f.FlashSaleId == id).ToList();
-                _context.FlashSaleItems.RemoveRange(flashSaleItems);
+                // Soft delete: the items stay, hidden with the sale, so a restore brings them back.
                 _context.FlashSales.Remove(flashSale);
                 _context.SaveChanges();
                 return Ok("Delete Success");

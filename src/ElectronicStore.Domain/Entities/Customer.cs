@@ -1,7 +1,8 @@
+using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Customer
+public class Customer : AuditableEntity
 {
     public int CustomerId { get; set; }
 
@@ -18,8 +19,6 @@ public class Customer
     public DateOnly? BirthDate { get; set; }
 
     public byte? Gender { get; set; }
-
-    public DateTime CreatedAt { get; set; }
 
     public virtual Account? Account { get; set; }
 

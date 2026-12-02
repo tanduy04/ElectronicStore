@@ -11,6 +11,7 @@ public interface IAppDbContext
     DbSet<Account> Accounts { get; }
     DbSet<AccountLoginProvider> AccountLoginProviders { get; }
     DbSet<AccountToken> AccountTokens { get; }
+    DbSet<AuditLog> AuditLogs { get; }
     DbSet<Banner> Banners { get; }
     DbSet<Brand> Brands { get; }
     DbSet<Cart> Carts { get; }
@@ -32,6 +33,8 @@ public interface IAppDbContext
     DbSet<Role> Roles { get; }
     DbSet<Supplier> Suppliers { get; }
     DbSet<Voucher> Vouchers { get; }
+
+    DbSet<TEntity> Set<TEntity>() where TEntity : class;
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

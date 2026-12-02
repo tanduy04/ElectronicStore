@@ -7,8 +7,8 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [ ] Phase 0: Chuẩn bị (CI, quy ước code). CI và `.editorconfig` đã xong, còn bật branch protection trên GitHub
 - [x] Phase 1: Lưới an toàn: 83 integration test trong `tests/ElectronicStore.Api.IntegrationTests`
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
-- [ ] Phase 3: Dựng khung solution 4 layer
-- [ ] Phase 4: Xoá mềm + audit log
+- [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
+- [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
 - [ ] Phase 5: Chuyển từng module
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
@@ -106,13 +106,14 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 | 12 | Đăng ký bằng số điện thoại của khách vãng lai tạo ra 2 bản ghi Customer | Thấp | `AuthTests.Register_with_guest_phone_…` |
 | 13 | Thêm vào giỏ không kiểm tra sản phẩm đã ẩn (`IsActive = false`) | Thấp | `CartTests.Add_inactive_product_is_currently_allowed` |
 | 14 | Checkout COD gửi mail sau khi commit; nếu SMTP lỗi thì trả 500 dù đơn đã tạo | Thấp | (chưa có test: cần SMTP lỗi) |
+| 15 | Tạo nhân viên đặt mật khẩu mặc định bằng chính username | Cao | (chưa có test, sửa ở module Account) |
 
 ### Chạy test
 
 Cần Docker và runtime .NET 8 (SDK mới hơn vẫn build được, nhưng test host phải chạy trên .NET 8):
 
 ```bash
-dotnet test ElectronicStore.Api/ElectronicStore.Api.sln
+dotnet test
 ```
 
 ## Phase 2: Code-first + enum (2–3 ngày)
@@ -170,6 +171,14 @@ Kết quả phải rỗng (đã kiểm chứng: EF báo lỗi `Cannot convert st
 
 **Xong khi:** solution có 4 layer, app chạy như cũ, test xanh.
 
+### Kết quả
+
+- `src/` có 4 project, phụ thuộc một chiều `Api → Infrastructure → Application → Domain`. Mỗi tầng tự đăng ký service: `AddApplication()`, `AddInfrastructure()`, `AddPresentation()`.
+- Application: `IAppDbContext`, `ICurrentUser`, `Result`/`Error`, pipeline MediatR (logging, validation). MediatR giữ bản 12.4.1 vì từ bản 13 phải mua license.
+- Dùng `TimeProvider` có sẵn của .NET thay cho `IDateTimeProvider` tự viết. `TransactionBehavior` để sang Phase 5, khi có handler đầu tiên cần nó.
+- Mọi mục cấu hình là options có validate, app dừng ngay khi khởi động nếu thiếu hoặc sai.
+- Lỗi không bắt được trả về 500 `ProblemDetails` kèm `traceId`, không lộ chi tiết. Các `catch (Exception)` cũ vẫn trả `ex.Message`, sẽ bỏ dần theo từng module ở Phase 5.
+
 ## Phase 4: Xoá mềm + audit log (3–4 ngày)
 
 ### Xoá mềm
@@ -216,6 +225,21 @@ TimestampUtc, IpAddress, TraceId
 
 **Xong khi:** xoá bất kỳ bản ghi nào đều là xoá mềm, mọi thay đổi đều có log, test xanh.
 
+### Kết quả
+
+- **Xoá mềm** cho 9 bảng đang có API xoá: Product, Category, Brand, Supplier, Voucher, Banner, FlashSale, ProductReview, QuestionAndAnswer. Entity kế thừa `SoftDeletableEntity`; `SoftDeleteInterceptor` đổi `Remove()` thành cập nhật `IsDeleted`, `DeletedAt`, `DeletedBy`; query filter ẩn bản ghi đã xoá.
+- Customer, Employee, Account chưa có API xoá nên chỉ có cột audit. Thêm xoá mềm khi làm module Account (Phase 5).
+- Bản ghi con đi theo bản ghi cha: ảnh của Product và item của FlashSale được giữ nguyên (FlashSaleItem có filter theo FlashSale), file ảnh trên đĩa cũng giữ để còn khôi phục.
+- `VoucherCode` vẫn unique trên cả voucher đã xoá: đơn hàng tham chiếu voucher bằng mã, dùng lại mã sẽ làm lịch sử lẫn lộn.
+- **Audit:** `CreatedAt/By`, `UpdatedAt/By` trên 15 bảng (`AuditableEntityInterceptor`). Bản ghi cũ có `CreatedAt` = thời điểm chạy migration, riêng Orders, Imports, Payments lấy theo ngày nghiệp vụ.
+- **Bảng `AuditLogs`** (`AuditLogInterceptor`): ghi trong cùng transaction với thay đổi, nên không có thay đổi nào thiếu log. Update chỉ ghi các cột thực sự đổi. `[AuditIgnore]` loại `PasswordHash` và cả bảng `AccountToken`, `Cart`, `FavoriteProduct`. Không lưu username (join từ Accounts khi đọc).
+- **API cho Admin:** `GET api/audit-logs?entityName=&entityId=&userId=&page=&pageSize=`, `GET api/recycle-bin`, `GET api/recycle-bin/{bin}`, `POST api/recycle-bin/{bin}/{id}/restore`. Khôi phục Product khi Category/Brand/Supplier của nó còn bị xoá thì trả 409. Các endpoint mới trả lỗi dạng `ProblemDetails` có `code`.
+- `OrderStatusHistory` và `SecurityLog` chuyển sang Phase 5 (module Order và Auth), vì cần sửa chính các luồng đó.
+
+**Thay đổi hành vi (có chủ ý):** xoá Supplier đang có sản phẩm giờ trả 400 (trước đây khoá ngoại chặn và trả 500). Lịch sử nhập hàng vẫn hiện nhà cung cấp đã xoá.
+
+**Lưu ý cho Phase 5:** handler phải load entity có tracking trước khi sửa (`Update()` trên object không được track thì không có giá trị cũ để ghi log), và chỉ load đúng entity cần xoá (EF áp quy tắc xoá cho các entity con đang được track ngay lúc gọi `Remove()`).
+
 ## Phase 5: Chuyển từng module (3–4 tuần, mỗi module một PR)
 
 | # | Module | Ghi chú |
@@ -251,6 +275,8 @@ TimestampUtc, IpAddress, TraceId
 ## Phase 7: Hardening cho production (4–5 ngày)
 
 - `rowversion` cho tồn kho Product và FlashSaleItem để tránh bán vượt số lượng khi flash sale.
+- Bật forwarded headers sau reverse proxy để `AuditLogs.IpAddress` là IP thật của client.
+- Job dọn dẹp: xoá file ảnh của bản ghi đã xoá mềm quá lâu, lưu trữ hoặc xoá `AuditLogs` cũ.
 - Lưu thời gian dạng UTC thay vì `DateTime.Now` (cần migration chuyển dữ liệu cũ).
 - Serilog log có cấu trúc kèm TraceId; health check `/health` cho DB và Qdrant.
 - Rate limiting cho đăng nhập và OTP; CORS chỉ cho phép domain frontend; bỏ mount `docker.sock`.

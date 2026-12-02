@@ -12,7 +12,7 @@ public static class DatabaseMigrator
     /// The schema that existed before migrations were introduced. Databases restored from an
     /// old backup already have it, so it is recorded as applied instead of being run.
     /// </summary>
-    private const string BaselineMigration = "20261202100011_InitialCreate";
+    public const string BaselineMigration = "20261202100011_InitialCreate";
 
     public static async Task MigrateDatabaseAsync(this IServiceProvider services)
     {

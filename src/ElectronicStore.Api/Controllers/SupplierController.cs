@@ -79,6 +79,10 @@ namespace ElectronicStore.Api.Controllers
             if (supplier == null)
                 return NotFound();
 
+            // Was enforced by the foreign key before deletes became soft; imports may keep the supplier.
+            if (await _context.Products.AnyAsync(p => p.SupplierId == id))
+                return BadRequest("Cannot delete supplier because there are products associated with it.");
+
             _context.Suppliers.Remove(supplier);
             await _context.SaveChangesAsync();
 

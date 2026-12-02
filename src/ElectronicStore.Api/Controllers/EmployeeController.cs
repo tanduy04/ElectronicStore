@@ -165,7 +165,6 @@ namespace ElectronicStore.Api.Controllers
                 employee.HireDate = dto.HireDate;
                 employee.Phone = dto.PhoneNumber;
                 account.IsActive = dto.IsActive;
-                account.UpdatedAt = DateTime.Now;
                 account.Email = dto.Email;
 
                 _context.Accounts.Update(account);
@@ -201,8 +200,6 @@ namespace ElectronicStore.Api.Controllers
                     RoleId = roleId,
                     IsActive = true,
                     Avatar = "default-avatar.jpg",
-                    CreatedAt = DateTime.Now,
-                    UpdatedAt = DateTime.Now
                 };
 
                 _context.Accounts.Add(account);
@@ -219,7 +216,6 @@ namespace ElectronicStore.Api.Controllers
                     Phone = dto.PhoneNumber,
                     Salary = dto.Salary,
                     HireDate = dto.HireDate,
-                    CreatedAt = DateTime.Now
                 };
 
                 _context.Employees.Add(employee);

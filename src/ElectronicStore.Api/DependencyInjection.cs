@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text;
 using System.Text.Json.Serialization;
 using ElectronicStore.Api.Common;
@@ -6,6 +5,7 @@ using ElectronicStore.Api.ExceptionHandling;
 using ElectronicStore.Api.Identity;
 using ElectronicStore.Api.Service;
 using ElectronicStore.Api.Services;
+using ElectronicStore.Application.Abstractions.Auditing;
 using ElectronicStore.Application.Abstractions.Identity;
 using ElectronicStore.Infrastructure.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -33,11 +33,11 @@ public static class DependencyInjection
 
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
-            context.ProblemDetails.Extensions.TryAdd(
-                "traceId", Activity.Current?.Id ?? context.HttpContext.TraceIdentifier));
+            context.ProblemDetails.Extensions.TryAdd("traceId", context.HttpContext.GetTraceId()));
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddScoped<IAuditContext, HttpAuditContext>();
 
         return services
             .AddSwagger()

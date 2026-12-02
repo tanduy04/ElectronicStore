@@ -12,6 +12,9 @@ public class FlashSaleItemConfiguration : IEntityTypeConfiguration<FlashSaleItem
 
         builder.ToTable("FlashSaleItem");
 
+        // Items of a deleted flash sale stay in the table so a restore brings them back.
+        builder.HasQueryFilter(item => !item.FlashSale.IsDeleted);
+
         builder.Property(e => e.ItemId).HasColumnName("ItemID");
         builder.Property(e => e.FlashSaleId).HasColumnName("FlashSaleID");
         builder.Property(e => e.ProductId).HasColumnName("ProductID");

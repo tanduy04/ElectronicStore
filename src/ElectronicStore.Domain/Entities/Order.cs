@@ -1,8 +1,9 @@
+using ElectronicStore.Domain.Common;
 using ElectronicStore.Domain.Enums;
 
 namespace ElectronicStore.Domain.Entities;
 
-public class Order
+public class Order : AuditableEntity
 {
     public string OrderCode { get; set; } = null!;
 
