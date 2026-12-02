@@ -22,7 +22,7 @@ public partial class Order
 
     public OrderStatus Status { get; set; }
 
-    public string PaymentMethod { get; set; } = null!;
+    public PaymentMethod PaymentMethod { get; set; }
 
     public string ShippingAddress { get; set; } = null!;
 

@@ -149,7 +149,7 @@ namespace ElectronicStore.Api.Controllers
                     FullName = dto.FullName,
                     ShippingAddress = dto.Address,
                     Status = OrderStatus.Pending,
-                    PaymentMethod = "COD",
+                    PaymentMethod = PaymentMethod.COD,
                     VoucherCode = dto.VoucherCode,
                     DiscountVoucher = discountVoucher,
                     UsePoint = dto.usePoint,
@@ -204,7 +204,7 @@ namespace ElectronicStore.Api.Controllers
                     CustomerId = order.CustomerId,
                     Amount = totalAmount,
                     Status = PaymentStatus.UnPaid,
-                    Method = "COD",
+                    Method = PaymentMethod.COD,
                     TransactionCode = null,
                     PaymentDate = null
                 };
@@ -325,7 +325,7 @@ namespace ElectronicStore.Api.Controllers
                     OrderDate = DateTime.Now,
                     Status = OrderStatus.Pending,
                     TotalAmount = totalAmount,
-                    PaymentMethod = "VNPay",
+                    PaymentMethod = PaymentMethod.VNPay,
                     PhoneNumber = dto.PhoneNumber,
                     FullName = dto.FullName,
                     ShippingAddress = dto.Address,
@@ -515,7 +515,7 @@ namespace ElectronicStore.Api.Controllers
                 totalAmount = totalAmount - discountVoucher - discountPoint;
                 ///// coppy
 
-                if (dto.method == "COD")
+                if (dto.method == nameof(PaymentMethod.COD))
                 {
 
 
@@ -528,7 +528,7 @@ namespace ElectronicStore.Api.Controllers
                         FullName = dto.FullName,
                         ShippingAddress = dto.Address,
                         Status = OrderStatus.Pending,
-                        PaymentMethod = "COD",
+                        PaymentMethod = PaymentMethod.COD,
                         VoucherCode = dto.VoucherCode,
                         DiscountVoucher = discountVoucher,
                         UsePoint = dto.usePoint,
@@ -590,7 +590,7 @@ namespace ElectronicStore.Api.Controllers
                         CustomerId = order.CustomerId,
                         Amount = totalAmount,
                         Status = PaymentStatus.UnPaid,
-                        Method = "COD",
+                        Method = PaymentMethod.COD,
                         TransactionCode = null,
                         PaymentDate = null
                     };
@@ -617,7 +617,7 @@ namespace ElectronicStore.Api.Controllers
                         OrderDate = DateTime.Now,
                         Status = OrderStatus.Pending,
                         TotalAmount = totalAmount,
-                        PaymentMethod = "VNPay",
+                        PaymentMethod = PaymentMethod.VNPay,
                         PhoneNumber = dto.PhoneNumber,
                         FullName = dto.FullName,
                         ShippingAddress = dto.Address,
@@ -736,7 +736,7 @@ namespace ElectronicStore.Api.Controllers
                     OrderCode = order.OrderCode,
                     CustomerId = order.CustomerId,
                     Amount = order.TotalAmount,
-                    Method = "VNPay",
+                    Method = PaymentMethod.VNPay,
                     Status = PaymentStatus.Paid,
                     TransactionCode = vnp.GetResponseData("vnp_TransactionNo"),
                     PaymentDate = DateTime.Now
@@ -759,7 +759,7 @@ namespace ElectronicStore.Api.Controllers
                         order.DiscountVoucher,
                         order.UsePoint,
                         order.DiscountPoint,
-                        PaymentMethod = "VNPay",
+                        PaymentMethod = PaymentMethod.VNPay,
                         TransactionCode = vnp.GetResponseData("vnp_TransactionNo"),
                         PaymentDate = DateTime.Now
                     }

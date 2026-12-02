@@ -16,7 +16,7 @@ public partial class Payment
 
     public PaymentStatus Status { get; set; }
 
-    public string Method { get; set; } = null!;
+    public PaymentMethod Method { get; set; }
 
     public string? TransactionCode { get; set; }
 

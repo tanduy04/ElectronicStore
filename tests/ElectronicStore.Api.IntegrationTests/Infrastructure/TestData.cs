@@ -224,7 +224,7 @@ public sealed class TestData(ApiFactory factory)
             OrderDate = orderDate ?? DateTime.Now,
             TotalAmount = product.SellPrice * quantity,
             Status = Enum.Parse<OrderStatus>(status),
-            PaymentMethod = paymentMethod
+            PaymentMethod = Enum.Parse<PaymentMethod>(paymentMethod)
         };
         order.OrderDetails.Add(new OrderDetail
         {
@@ -268,7 +268,7 @@ public sealed class TestData(ApiFactory factory)
             CustomerId = order.CustomerId,
             Amount = order.TotalAmount,
             Status = Enum.Parse<PaymentStatus>(status),
-            Method = method ?? order.PaymentMethod
+            Method = method is null ? order.PaymentMethod : Enum.Parse<PaymentMethod>(method)
         };
         db.Payments.Add(payment);
         await db.SaveChangesAsync();

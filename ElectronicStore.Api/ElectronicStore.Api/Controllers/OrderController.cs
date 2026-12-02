@@ -280,9 +280,9 @@ namespace ElectronicStore.Api.Controllers
                 order.Status = nextStatus;
                 _context.Orders.Update(order);
 
-                if (nextStatus == OrderStatus.Delivered && order.PaymentMethod == "COD")
+                if (nextStatus == OrderStatus.Delivered && order.PaymentMethod == PaymentMethod.COD)
                 {
-                    if (order.PaymentMethod == "COD")
+                    if (order.PaymentMethod == PaymentMethod.COD)
                     {
                         var payment = await _context.Payments.FirstOrDefaultAsync(p => p.OrderCode == order.OrderCode);
                         if (payment != null)

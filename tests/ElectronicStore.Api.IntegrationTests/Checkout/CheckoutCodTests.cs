@@ -40,13 +40,13 @@ public class CheckoutCodTests(ApiFactory factory) : IntegrationTest(factory)
             var order = await db.Orders.Include(o => o.OrderDetails).SingleAsync(o => o.OrderCode == orderCode);
             Assert.Equal(customer.CustomerId, order.CustomerId);
             Assert.Equal(OrderStatus.Pending, order.Status);
-            Assert.Equal("COD", order.PaymentMethod);
+            Assert.Equal(PaymentMethod.COD, order.PaymentMethod);
             Assert.Equal(11_000_000, order.TotalAmount);
             Assert.Equal(2, order.OrderDetails.Count);
 
             var payment = await db.Payments.SingleAsync(p => p.OrderCode == orderCode);
             Assert.Equal(PaymentStatus.UnPaid, payment.Status);
-            Assert.Equal("COD", payment.Method);
+            Assert.Equal(PaymentMethod.COD, payment.Method);
             Assert.Equal(11_000_000, payment.Amount);
 
             Assert.Equal(4, (await db.Products.FindAsync(tv.ProductId))!.StockQuantity);

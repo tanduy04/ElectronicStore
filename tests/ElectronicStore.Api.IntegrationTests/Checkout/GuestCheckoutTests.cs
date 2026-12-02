@@ -69,7 +69,7 @@ public class GuestCheckoutTests(ApiFactory factory) : IntegrationTest(factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var url = new Uri((await ReadJsonAsync(response)).GetProperty("paymentUrl").GetString()!);
         var orderCode = HttpUtility.ParseQueryString(url.Query)["vnp_TxnRef"];
-        Assert.Equal("VNPay", await WithDbAsync(db => db.Orders.Where(o => o.OrderCode == orderCode).Select(o => o.PaymentMethod).SingleAsync()));
+        Assert.Equal(PaymentMethod.VNPay, await WithDbAsync(db => db.Orders.Where(o => o.OrderCode == orderCode).Select(o => o.PaymentMethod).SingleAsync()));
     }
 
     [Fact]

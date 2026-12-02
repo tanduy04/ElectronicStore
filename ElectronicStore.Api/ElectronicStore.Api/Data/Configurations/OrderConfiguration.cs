@@ -22,7 +22,9 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(e => e.FullName).HasMaxLength(255);
         builder.Property(e => e.Note).HasMaxLength(1000);
         builder.Property(e => e.OrderDate).HasDefaultValueSql("(sysutcdatetime())");
-        builder.Property(e => e.PaymentMethod).HasMaxLength(50);
+        builder.Property(e => e.PaymentMethod)
+            .HasMaxLength(50)
+            .HasConversion<string>();
         builder.Property(e => e.PhoneNumber)
             .HasMaxLength(10)
             .IsUnicode(false);

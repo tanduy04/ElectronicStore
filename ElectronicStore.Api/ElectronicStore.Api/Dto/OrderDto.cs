@@ -22,7 +22,7 @@ namespace ElectronicStore.Api.Dto
         public OrderStatus Status { get; set; }
         public string shippingAddress { get; set; }
         public string PhoneNumber { get; set; }
-        public string paymentMethod { get; set; }
+        public PaymentMethod paymentMethod { get; set; }
         public string CustomerName { get; set; }
         public List<OrderDetailDto> OrderDetails { get; set; }
     }

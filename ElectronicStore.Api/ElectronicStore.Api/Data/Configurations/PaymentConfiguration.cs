@@ -1,3 +1,4 @@
+using ElectronicStore.Api.Data.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -12,7 +13,9 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(e => e.PaymentId).HasColumnName("PaymentID");
         builder.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
         builder.Property(e => e.CustomerId).HasColumnName("CustomerID");
-        builder.Property(e => e.Method).HasMaxLength(100);
+        builder.Property(e => e.Method)
+            .HasMaxLength(100)
+            .HasConversion<string>();
         builder.Property(e => e.OrderCode).HasMaxLength(50);
         builder.Property(e => e.Status)
             .HasMaxLength(50)
