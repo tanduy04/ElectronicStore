@@ -50,6 +50,13 @@ dotnet run
 
 Ở môi trường Development, connection string mặc định trỏ tới SQL Server local (`Data Source=.`, Windows Authentication), xem `appsettings.Development.json`. Swagger: http://localhost:5111/swagger
 
+App tự tạo database và chạy migration khi khởi động. Đổi entity hoặc cấu hình trong `Data/Configurations` thì tạo migration mới (CI sẽ báo lỗi nếu quên):
+
+```bash
+dotnet tool restore
+dotnet ef migrations add <TenMigration> -o Data/Migrations
+```
+
 ## Chạy test
 
 Integration test dựng app thật trên một SQL Server tạm chạy trong Docker (Testcontainers). Cần có Docker và runtime .NET 8.
@@ -68,7 +75,8 @@ cp .env.example .env      # rồi điền giá trị thật
 docker compose up -d --build
 ```
 
-- `sqlserver-init` khôi phục database từ `docker-assets/data.bak`. File này không nằm trong git, cần chép vào thủ công.
+- Khi khởi động, `api` tự chạy EF Core migration nên SQL Server trống cũng có đủ schema. Database khôi phục từ bản sao lưu cũ (chưa có bảng `__EFMigrationsHistory`) được đánh dấu là đã có migration `InitialCreate`.
+- Khôi phục dữ liệu từ `docker-assets/data.bak` (không nằm trong git) là tuỳ chọn và **xoá database hiện tại**: `docker compose --profile restore run --rm sqlserver-init`, rồi `docker compose restart api`.
 - `sqlserver-backup-scheduler` sao lưu định kỳ, `uploader-rclone` đẩy bản sao lưu lên Google Drive (cần `rclone.conf`, cũng không nằm trong git).
 
 ## Deploy
