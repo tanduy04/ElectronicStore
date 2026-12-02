@@ -1,12 +1,13 @@
-﻿using ElectronicStore.Api.Data;
-using ElectronicStore.Api.Models;
-using ElectronicStore.Api.Services;
-using Microsoft.EntityFrameworkCore;
-using Qdrant.Client;
-using Qdrant.Client.Grpc;
 using System.Buffers.Text;
 using System.Text;
 using System.Text.Json;
+using ElectronicStore.Api.Data;
+using ElectronicStore.Api.Models;
+using ElectronicStore.Api.Services;
+using ElectronicStore.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using Qdrant.Client;
+using Qdrant.Client.Grpc;
 
 namespace ElectronicStore.Api.Services
 {

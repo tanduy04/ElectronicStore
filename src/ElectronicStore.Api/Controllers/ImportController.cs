@@ -1,6 +1,9 @@
-﻿using ElectronicStore.Api.Data;
-using ElectronicStore.Api.Data.Enums;
+using ElectronicStore.Api.Common;
+using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
+using ElectronicStore.Domain.Constants;
+using ElectronicStore.Domain.Entities;
+using ElectronicStore.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

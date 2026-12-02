@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+using ElectronicStore.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Api.Data;
 

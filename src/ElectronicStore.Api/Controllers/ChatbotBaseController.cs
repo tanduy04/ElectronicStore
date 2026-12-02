@@ -1,14 +1,15 @@
-using ElectronicStore.Api.Service;
-using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
-using System.IO;
-using System.Collections.Generic;
-using ElectronicStore.Api.Helper; // Giả định SessionExtensions nằm ở đây
-using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Data;
-using Microsoft.EntityFrameworkCore; // Giả định ChatMessage nằm ở đây
+using ElectronicStore.Api.Dto;
+using ElectronicStore.Api.Helper;
+using ElectronicStore.Api.Service;
+using ElectronicStore.Domain.Entities;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Api.Controllers
 {

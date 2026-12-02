@@ -1,6 +1,13 @@
-﻿using ElectronicStore.Api.Data;
+using System;
+using System.Net;
+using System.Net.Mail;
+using System.Security.Claims;
+using System.Text;
+using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Service;
+using ElectronicStore.Domain.Constants;
+using ElectronicStore.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -9,11 +16,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.Identity.Client;
 using SendGrid.Helpers.Mail;
-using System;
-using System.Net;
-using System.Net.Mail;
-using System.Security.Claims;
-using System.Text;
 
 namespace ElectronicStore.Api.Controllers
 {

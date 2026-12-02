@@ -1,5 +1,6 @@
 using ElectronicStore.Api.Data;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
+using ElectronicStore.Domain.Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

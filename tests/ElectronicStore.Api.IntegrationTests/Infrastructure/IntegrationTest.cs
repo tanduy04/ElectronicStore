@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ElectronicStore.Api.Data;
+using ElectronicStore.Domain.Entities;
 
 namespace ElectronicStore.Api.IntegrationTests.Infrastructure;
 

@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using ElectronicStore.Api.Data.Enums;
+using System.ComponentModel.DataAnnotations;
+using ElectronicStore.Domain.Enums;
 
 namespace ElectronicStore.Api.Dto
 {

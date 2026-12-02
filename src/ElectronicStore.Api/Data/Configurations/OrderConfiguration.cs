@@ -1,4 +1,5 @@
-using ElectronicStore.Api.Data.Enums;
+using ElectronicStore.Domain.Entities;
+using ElectronicStore.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

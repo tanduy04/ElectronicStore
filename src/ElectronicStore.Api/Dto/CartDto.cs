@@ -1,5 +1,6 @@
-﻿using ElectronicStore.Api.Data;
 using System.ComponentModel.DataAnnotations;
+using ElectronicStore.Api.Data;
+using ElectronicStore.Domain.Entities;
 
 namespace ElectronicStore.Api.Dto
 {

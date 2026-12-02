@@ -25,7 +25,7 @@ namespace ElectronicStore.Api.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Account", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Account", b =>
                 {
                     b.Property<int>("AccountId")
                         .ValueGeneratedOnAdd()
@@ -95,7 +95,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Accounts");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.AccountLoginProvider", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.AccountLoginProvider", b =>
                 {
                     b.Property<int>("ProviderId")
                         .ValueGeneratedOnAdd()
@@ -139,7 +139,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("AccountLoginProvider", (string)null);
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.AccountToken", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.AccountToken", b =>
                 {
                     b.Property<int>("TokenId")
                         .ValueGeneratedOnAdd()
@@ -180,7 +180,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("AccountTokens");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Banner", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Banner", b =>
                 {
                     b.Property<int>("BannerId")
                         .ValueGeneratedOnAdd()
@@ -203,7 +203,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Banners");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Brand", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Brand", b =>
                 {
                     b.Property<int>("BrandId")
                         .ValueGeneratedOnAdd()
@@ -232,7 +232,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Brands");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Cart", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Cart", b =>
                 {
                     b.Property<int>("CartId")
                         .HasColumnType("int")
@@ -252,7 +252,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Carts");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Category", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Category", b =>
                 {
                     b.Property<int>("CategoryId")
                         .ValueGeneratedOnAdd()
@@ -281,7 +281,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Customer", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Customer", b =>
                 {
                     b.Property<int>("CustomerId")
                         .ValueGeneratedOnAdd()
@@ -331,7 +331,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Customers");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Employee", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Employee", b =>
                 {
                     b.Property<int>("EmployeeId")
                         .ValueGeneratedOnAdd()
@@ -385,7 +385,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Employees");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.FavoriteProduct", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.FavoriteProduct", b =>
                 {
                     b.Property<int>("FavoriteId")
                         .ValueGeneratedOnAdd()
@@ -418,7 +418,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("FavoriteProducts");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.FlashSale", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.FlashSale", b =>
                 {
                     b.Property<int>("FlashSaleId")
                         .ValueGeneratedOnAdd()
@@ -451,7 +451,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("FlashSale", (string)null);
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.FlashSaleItem", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.FlashSaleItem", b =>
                 {
                     b.Property<int>("ItemId")
                         .ValueGeneratedOnAdd()
@@ -483,7 +483,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("FlashSaleItem", (string)null);
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Import", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Import", b =>
                 {
                     b.Property<int>("ImportId")
                         .ValueGeneratedOnAdd()
@@ -541,7 +541,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Imports");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.ImportDetail", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.ImportDetail", b =>
                 {
                     b.Property<int>("ImportDetailId")
                         .ValueGeneratedOnAdd()
@@ -581,7 +581,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("ImportDetails");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Order", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Order", b =>
                 {
                     b.Property<string>("OrderCode")
                         .HasMaxLength(50)
@@ -666,7 +666,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.OrderDetail", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.OrderDetail", b =>
                 {
                     b.Property<int>("OrderDetailId")
                         .ValueGeneratedOnAdd()
@@ -710,7 +710,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("OrderDetails");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Payment", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Payment", b =>
                 {
                     b.Property<int>("PaymentId")
                         .ValueGeneratedOnAdd()
@@ -757,7 +757,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Payments");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Product", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Product", b =>
                 {
                     b.Property<int>("ProductId")
                         .ValueGeneratedOnAdd()
@@ -832,7 +832,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.ProductImage", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.ProductImage", b =>
                 {
                     b.Property<int>("ImageId")
                         .ValueGeneratedOnAdd()
@@ -861,7 +861,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("ProductImages");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.ProductReview", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.ProductReview", b =>
                 {
                     b.Property<int>("ReviewId")
                         .ValueGeneratedOnAdd()
@@ -912,7 +912,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("ProductReviews");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.QuestionAndAnswer", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.QuestionAndAnswer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -933,7 +933,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("QuestionAndAnswer", (string)null);
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Role", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Role", b =>
                 {
                     b.Property<int>("RoleId")
                         .ValueGeneratedOnAdd()
@@ -974,7 +974,7 @@ namespace ElectronicStore.Api.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Supplier", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Supplier", b =>
                 {
                     b.Property<int>("SupplierId")
                         .ValueGeneratedOnAdd()
@@ -1001,7 +1001,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Supplier", (string)null);
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Voucher", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Voucher", b =>
                 {
                     b.Property<int>("VoucherId")
                         .ValueGeneratedOnAdd()
@@ -1049,9 +1049,9 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.ToTable("Voucher", (string)null);
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Account", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Account", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Role", "Role")
+                    b.HasOne("ElectronicStore.Domain.Entities.Role", "Role")
                         .WithMany("Accounts")
                         .HasForeignKey("RoleId")
                         .IsRequired()
@@ -1060,9 +1060,9 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Role");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.AccountLoginProvider", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.AccountLoginProvider", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Account", "Account")
+                    b.HasOne("ElectronicStore.Domain.Entities.Account", "Account")
                         .WithMany("AccountLoginProviders")
                         .HasForeignKey("AccountId")
                         .IsRequired()
@@ -1071,9 +1071,9 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Account");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.AccountToken", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.AccountToken", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Account", "Account")
+                    b.HasOne("ElectronicStore.Domain.Entities.Account", "Account")
                         .WithMany("AccountTokens")
                         .HasForeignKey("AccountId")
                         .IsRequired()
@@ -1082,15 +1082,15 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Account");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Cart", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Cart", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Account", "CartNavigation")
+                    b.HasOne("ElectronicStore.Domain.Entities.Account", "CartNavigation")
                         .WithMany("Carts")
                         .HasForeignKey("CartId")
                         .IsRequired()
                         .HasConstraintName("FK_Carts_Account");
 
-                    b.HasOne("ElectronicStore.Api.Data.Product", "Product")
+                    b.HasOne("ElectronicStore.Domain.Entities.Product", "Product")
                         .WithMany("Carts")
                         .HasForeignKey("ProductId")
                         .IsRequired()
@@ -1101,9 +1101,9 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Customer", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Customer", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Account", "Account")
+                    b.HasOne("ElectronicStore.Domain.Entities.Account", "Account")
                         .WithMany("Customers")
                         .HasForeignKey("AccountId")
                         .HasConstraintName("FK_Customers_Account");
@@ -1111,26 +1111,26 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Account");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Employee", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Employee", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Account", "Account")
+                    b.HasOne("ElectronicStore.Domain.Entities.Account", "Account")
                         .WithOne("Employee")
-                        .HasForeignKey("ElectronicStore.Api.Data.Employee", "AccountId")
+                        .HasForeignKey("ElectronicStore.Domain.Entities.Employee", "AccountId")
                         .IsRequired()
                         .HasConstraintName("FK_Employees_Account");
 
                     b.Navigation("Account");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.FavoriteProduct", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.FavoriteProduct", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Account", "Account")
+                    b.HasOne("ElectronicStore.Domain.Entities.Account", "Account")
                         .WithMany("FavoriteProducts")
                         .HasForeignKey("AccountId")
                         .IsRequired()
                         .HasConstraintName("FK_Favorite_Account");
 
-                    b.HasOne("ElectronicStore.Api.Data.Product", "Product")
+                    b.HasOne("ElectronicStore.Domain.Entities.Product", "Product")
                         .WithMany("FavoriteProducts")
                         .HasForeignKey("ProductId")
                         .IsRequired()
@@ -1141,15 +1141,15 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.FlashSaleItem", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.FlashSaleItem", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.FlashSale", "FlashSale")
+                    b.HasOne("ElectronicStore.Domain.Entities.FlashSale", "FlashSale")
                         .WithMany("FlashSaleItems")
                         .HasForeignKey("FlashSaleId")
                         .IsRequired()
                         .HasConstraintName("FK_FlashSaleItem_FlashSale");
 
-                    b.HasOne("ElectronicStore.Api.Data.Product", "Product")
+                    b.HasOne("ElectronicStore.Domain.Entities.Product", "Product")
                         .WithMany("FlashSaleItems")
                         .HasForeignKey("ProductId")
                         .IsRequired()
@@ -1160,15 +1160,15 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Import", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Import", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Employee", "Employee")
+                    b.HasOne("ElectronicStore.Domain.Entities.Employee", "Employee")
                         .WithMany("Imports")
                         .HasForeignKey("EmployeeId")
                         .IsRequired()
                         .HasConstraintName("FK_Imports_Employees");
 
-                    b.HasOne("ElectronicStore.Api.Data.Supplier", "Supplier")
+                    b.HasOne("ElectronicStore.Domain.Entities.Supplier", "Supplier")
                         .WithMany("Imports")
                         .HasForeignKey("SupplierId")
                         .IsRequired()
@@ -1179,15 +1179,15 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Supplier");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.ImportDetail", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.ImportDetail", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Import", "Import")
+                    b.HasOne("ElectronicStore.Domain.Entities.Import", "Import")
                         .WithMany("ImportDetails")
                         .HasForeignKey("ImportId")
                         .IsRequired()
                         .HasConstraintName("FK_ImportDetails_Imports");
 
-                    b.HasOne("ElectronicStore.Api.Data.Product", "Product")
+                    b.HasOne("ElectronicStore.Domain.Entities.Product", "Product")
                         .WithMany("ImportDetails")
                         .HasForeignKey("ProductId")
                         .IsRequired()
@@ -1198,15 +1198,15 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Order", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Order", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Customer", "Customer")
+                    b.HasOne("ElectronicStore.Domain.Entities.Customer", "Customer")
                         .WithMany("Orders")
                         .HasForeignKey("CustomerId")
                         .IsRequired()
                         .HasConstraintName("FK_Orders_Customers");
 
-                    b.HasOne("ElectronicStore.Api.Data.Employee", "Employee")
+                    b.HasOne("ElectronicStore.Domain.Entities.Employee", "Employee")
                         .WithMany("Orders")
                         .HasForeignKey("EmployeeId")
                         .HasConstraintName("FK_Orders_Employees");
@@ -1216,14 +1216,14 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Employee");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.OrderDetail", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.OrderDetail", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Order", "OrderCodeNavigation")
+                    b.HasOne("ElectronicStore.Domain.Entities.Order", "OrderCodeNavigation")
                         .WithMany("OrderDetails")
                         .HasForeignKey("OrderCode")
                         .HasConstraintName("FK_OrderDetails_Orders");
 
-                    b.HasOne("ElectronicStore.Api.Data.Product", "Product")
+                    b.HasOne("ElectronicStore.Domain.Entities.Product", "Product")
                         .WithMany("OrderDetails")
                         .HasForeignKey("ProductId")
                         .IsRequired()
@@ -1234,15 +1234,15 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Payment", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Payment", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Customer", "Customer")
+                    b.HasOne("ElectronicStore.Domain.Entities.Customer", "Customer")
                         .WithMany("Payments")
                         .HasForeignKey("CustomerId")
                         .IsRequired()
                         .HasConstraintName("FK_Payments_Customer");
 
-                    b.HasOne("ElectronicStore.Api.Data.Order", "OrderCodeNavigation")
+                    b.HasOne("ElectronicStore.Domain.Entities.Order", "OrderCodeNavigation")
                         .WithMany("Payments")
                         .HasForeignKey("OrderCode")
                         .HasConstraintName("FK_Payments_Orders");
@@ -1252,21 +1252,21 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("OrderCodeNavigation");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Product", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Product", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Brand", "Brand")
+                    b.HasOne("ElectronicStore.Domain.Entities.Brand", "Brand")
                         .WithMany("Products")
                         .HasForeignKey("BrandId")
                         .IsRequired()
                         .HasConstraintName("FK_Products_Brands");
 
-                    b.HasOne("ElectronicStore.Api.Data.Category", "Category")
+                    b.HasOne("ElectronicStore.Domain.Entities.Category", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
                         .IsRequired()
                         .HasConstraintName("FK_Products_Categories");
 
-                    b.HasOne("ElectronicStore.Api.Data.Supplier", "Supplier")
+                    b.HasOne("ElectronicStore.Domain.Entities.Supplier", "Supplier")
                         .WithMany("Products")
                         .HasForeignKey("SupplierId")
                         .HasConstraintName("FK_Products_Supplier");
@@ -1278,9 +1278,9 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Supplier");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.ProductImage", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.ProductImage", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Product", "Product")
+                    b.HasOne("ElectronicStore.Domain.Entities.Product", "Product")
                         .WithMany("ProductImages")
                         .HasForeignKey("ProductId")
                         .IsRequired()
@@ -1289,9 +1289,9 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.ProductReview", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.ProductReview", b =>
                 {
-                    b.HasOne("ElectronicStore.Api.Data.Product", "Product")
+                    b.HasOne("ElectronicStore.Domain.Entities.Product", "Product")
                         .WithMany("ProductReviews")
                         .HasForeignKey("ProductId")
                         .IsRequired()
@@ -1300,7 +1300,7 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Account", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Account", b =>
                 {
                     b.Navigation("AccountLoginProviders");
 
@@ -1315,48 +1315,48 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("FavoriteProducts");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Brand", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Brand", b =>
                 {
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Category", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Category", b =>
                 {
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Customer", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Customer", b =>
                 {
                     b.Navigation("Orders");
 
                     b.Navigation("Payments");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Employee", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Employee", b =>
                 {
                     b.Navigation("Imports");
 
                     b.Navigation("Orders");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.FlashSale", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.FlashSale", b =>
                 {
                     b.Navigation("FlashSaleItems");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Import", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Import", b =>
                 {
                     b.Navigation("ImportDetails");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Order", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Order", b =>
                 {
                     b.Navigation("OrderDetails");
 
                     b.Navigation("Payments");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Product", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Product", b =>
                 {
                     b.Navigation("Carts");
 
@@ -1373,12 +1373,12 @@ namespace ElectronicStore.Api.Data.Migrations
                     b.Navigation("ProductReviews");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Role", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Role", b =>
                 {
                     b.Navigation("Accounts");
                 });
 
-            modelBuilder.Entity("ElectronicStore.Api.Data.Supplier", b =>
+            modelBuilder.Entity("ElectronicStore.Domain.Entities.Supplier", b =>
                 {
                     b.Navigation("Imports");
 

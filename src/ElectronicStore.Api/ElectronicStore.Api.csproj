@@ -36,4 +36,8 @@
   <ItemGroup>
     <None Include="wwwroot\qa.txt" />
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ElectronicStore.Domain\ElectronicStore.Domain.csproj" />
+  </ItemGroup>
 </Project>

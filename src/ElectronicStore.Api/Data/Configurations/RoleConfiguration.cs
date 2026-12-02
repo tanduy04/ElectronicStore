@@ -1,3 +1,5 @@
+using ElectronicStore.Domain.Constants;
+using ElectronicStore.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

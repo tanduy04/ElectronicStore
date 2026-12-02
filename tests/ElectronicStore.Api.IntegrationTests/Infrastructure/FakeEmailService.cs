@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using ElectronicStore.Api.Data.Enums;
+using ElectronicStore.Domain.Enums;
 using Microsoft.Extensions.Configuration;
 
 namespace ElectronicStore.Api.IntegrationTests.Infrastructure;

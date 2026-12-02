@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
+using ElectronicStore.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Api.IntegrationTests.Orders;

@@ -1,5 +1,5 @@
-﻿using System.Diagnostics.Contracts;
-using ElectronicStore.Api.Data.Enums;
+using System.Diagnostics.Contracts;
+using ElectronicStore.Domain.Enums;
 
 namespace ElectronicStore.Api.Dto
 {

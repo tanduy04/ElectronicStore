@@ -1,10 +1,11 @@
-﻿using ElectronicStore.Api.Data;
-using ElectronicStore.Api.Dto;
-using ElectronicStore.Api.Service;
-using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using ElectronicStore.Api.Data;
+using ElectronicStore.Api.Dto;
+using ElectronicStore.Api.Service;
+using ElectronicStore.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 // Đặt trong thư mục Services
 public class VectorSearchService : IVectorSearchService

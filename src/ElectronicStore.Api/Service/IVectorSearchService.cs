@@ -1,5 +1,6 @@
-﻿using ElectronicStore.Api.Data;
+using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
+using ElectronicStore.Domain.Entities;
 
 namespace ElectronicStore.Api.Service
 {

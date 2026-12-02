@@ -1,5 +1,6 @@
-﻿using ElectronicStore.Api.Data;
+using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
+using ElectronicStore.Domain.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
