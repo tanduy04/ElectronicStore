@@ -5,7 +5,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 ## Tiến độ
 
 - [ ] Phase 0: Chuẩn bị (CI, quy ước code). CI và `.editorconfig` đã xong, còn bật branch protection trên GitHub
-- [ ] Phase 1: Lưới an toàn (integration test ghi lại hành vi hiện tại)
+- [x] Phase 1: Lưới an toàn: 83 integration test trong `tests/ElectronicStore.Api.IntegrationTests`
 - [ ] Phase 2: Code-first + enum
 - [ ] Phase 3: Dựng khung solution 4 layer
 - [ ] Phase 4: Xoá mềm + audit log
@@ -85,6 +85,35 @@ Dựng DB test bằng Testcontainers (SQL Server) có seed dữ liệu. Viết i
 | Statistics | Doanh thu, chi phí theo ngày, tháng, năm |
 
 **Xong khi:** khoảng 40–60 test xanh trên code hiện tại.
+
+### Bug phát hiện trong Phase 1
+
+Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. Khi sửa một bug, sửa luôn test tương ứng trong cùng PR và ghi rõ trong mô tả PR.
+
+| # | Bug | Mức độ | Test |
+|---|---|---|---|
+| 1 | Endpoint quản trị không cần đăng nhập: CRUD Supplier, xoá FlashSale và FlashSaleItem, tạo Employee, AdminController (Qdrant), hoàn tiền đơn (`Order/Refund`) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
+| 2 | Chi tiết và danh sách sản phẩm trả về `CostPrice` (giá vốn) cho khách không đăng nhập | Cao | `ProductTests.Detail_…_exposes_cost_price` |
+| 3 | Callback VNPay không idempotent: gọi lại thì tạo thêm Payment | Cao | `VnPayTests.Repeated_callback_…` |
+| 4 | Quy đổi điểm không thống nhất: COD 1 điểm = 10.000đ, VNPay 1 điểm = 1.000đ | Trung bình | `CheckoutCodTests`, `VnPayTests` |
+| 5 | VNPay dùng điểm mà không dùng voucher: điểm bị trừ nhưng tổng tiền không giảm | Trung bình | `VnPayTests.Points_without_voucher_…` |
+| 6 | Thanh toán VNPay thất bại: đơn chuyển `UnPaid` nhưng không hoàn lại tồn kho | Trung bình | `VnPayTests.Callback_with_bad_signature_…` |
+| 7 | Huỷ đơn không hoàn lại điểm đã dùng | Trung bình | `OrderTests.Cancelling_does_not_give_back_used_points` |
+| 8 | Đơn VNPay giao thành công không được cộng điểm (chỉ COD được cộng) | Trung bình | `OrderTests.Delivering_vnpay_order_awards_no_points` |
+| 9 | Checkout không bao giờ trừ số lượng voucher | Trung bình | `CheckoutCodTests.Amount_voucher_…_not_decremented` |
+| 10 | Danh sách sản phẩm trả 500 nếu có sản phẩm không có nhà cung cấp | Trung bình | `ProductTests.GetAll_fails_when_a_product_has_no_supplier` |
+| 11 | Checkout không đăng nhập không gửi mail xác nhận, kể cả khi số điện thoại thuộc khách có tài khoản | Thấp | `GuestCheckoutTests.Guest_order_reuses_…` |
+| 12 | Đăng ký bằng số điện thoại của khách vãng lai tạo ra 2 bản ghi Customer | Thấp | `AuthTests.Register_with_guest_phone_…` |
+| 13 | Thêm vào giỏ không kiểm tra sản phẩm đã ẩn (`IsActive = false`) | Thấp | `CartTests.Add_inactive_product_is_currently_allowed` |
+| 14 | Checkout COD gửi mail sau khi commit; nếu SMTP lỗi thì trả 500 dù đơn đã tạo | Thấp | (chưa có test: cần SMTP lỗi) |
+
+### Chạy test
+
+Cần Docker và runtime .NET 8 (SDK mới hơn vẫn build được, nhưng test host phải chạy trên .NET 8):
+
+```bash
+dotnet test ElectronicStore.Api/ElectronicStore.Api.sln
+```
 
 ## Phase 2: Code-first + enum (2–3 ngày)
 
