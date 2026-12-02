@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using ElectronicStore.Api.Data.Enums;
 using Microsoft.Extensions.Configuration;
 
 namespace ElectronicStore.Api.IntegrationTests.Infrastructure;
@@ -20,7 +21,7 @@ public sealed class FakeEmailService(IConfiguration config) : EmailService(confi
         return Task.CompletedTask;
     }
 
-    public override Task UpdateOrderStatus(string email, string orderCode, string newStatus)
+    public override Task UpdateOrderStatus(string email, string orderCode, OrderStatus newStatus)
     {
         _sent.Enqueue(new SentEmail("OrderStatus", email, $"{orderCode}:{newStatus}"));
         return Task.CompletedTask;

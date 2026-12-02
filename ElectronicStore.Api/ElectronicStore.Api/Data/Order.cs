@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using ElectronicStore.Api.Data.Enums;
 
 namespace ElectronicStore.Api.Data;
 
@@ -19,7 +20,7 @@ public partial class Order
 
     public decimal TotalAmount { get; set; }
 
-    public string Status { get; set; } = null!;
+    public OrderStatus Status { get; set; }
 
     public string PaymentMethod { get; set; } = null!;
 

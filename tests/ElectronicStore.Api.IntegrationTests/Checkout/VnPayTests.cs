@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Web;
 using ElectronicStore.Api.Helper;
+using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -59,7 +60,7 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
         await WithDbAsync(async db =>
         {
             var order = await db.Orders.SingleAsync(o => o.OrderCode == orderCode);
-            Assert.Equal("Pending", order.Status);
+            Assert.Equal(OrderStatus.Pending, order.Status);
             Assert.Equal("VNPay", order.PaymentMethod);
             Assert.Equal(3_000_000, order.TotalAmount);
             Assert.False(await db.Payments.AnyAsync(p => p.OrderCode == orderCode));
@@ -131,7 +132,7 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
             Assert.Equal("Paid", payment.Status);
             Assert.Equal("VNPay", payment.Method);
             Assert.Equal("14000001", payment.TransactionCode);
-            Assert.Equal("Pending", (await db.Orders.SingleAsync(o => o.OrderCode == orderCode)).Status);
+            Assert.Equal(OrderStatus.Pending, (await db.Orders.SingleAsync(o => o.OrderCode == orderCode)).Status);
         });
         Assert.Contains(Factory.Emails.Sent, e => e.Kind == "OrderCreated" && e.Detail == orderCode);
     }
@@ -164,7 +165,7 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         await WithDbAsync(async db =>
         {
-            Assert.Equal("UnPaid", (await db.Orders.SingleAsync(o => o.OrderCode == orderCode)).Status);
+            Assert.Equal(OrderStatus.UnPaid, (await db.Orders.SingleAsync(o => o.OrderCode == orderCode)).Status);
             Assert.False(await db.Payments.AnyAsync(p => p.OrderCode == orderCode));
             Assert.Equal(3, (await db.Products.FindAsync(product.ProductId))!.StockQuantity);
         });
@@ -181,7 +182,7 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await Client.GetAsync(CallbackUrl(orderCode, responseCode: "24"));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal("UnPaid", await WithDbAsync(db => db.Orders.Where(o => o.OrderCode == orderCode).Select(o => o.Status).SingleAsync()));
+        Assert.Equal(OrderStatus.UnPaid, await WithDbAsync(db => db.Orders.Where(o => o.OrderCode == orderCode).Select(o => o.Status).SingleAsync()));
     }
 
     [Fact]

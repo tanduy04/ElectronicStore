@@ -1,4 +1,5 @@
 ﻿using ElectronicStore.Api.Data;
+using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Helper;
 using Microsoft.AspNetCore.Authorization;
@@ -106,7 +107,10 @@ namespace ElectronicStore.Api.Controllers
             // Lọc theo trạng thái nếu có
             if (!string.IsNullOrEmpty(status))
             {
-                query = query.Where(o => o.Status == status);
+                // Same as the old SQL comparison: case-insensitive, unknown values match nothing.
+                query = EnumName.TryParse<OrderStatus>(status, out var orderStatus, ignoreCase: true)
+                    ? query.Where(o => o.Status == orderStatus)
+                    : query.Where(o => false);
             }
 
             query = query.OrderByDescending(o => o.OrderDate);
@@ -262,21 +266,21 @@ namespace ElectronicStore.Api.Controllers
                 if (order == null) return NotFound("Order not found");
 
                 var currentStatus = order.Status;
-                var validStatuses = new List<string> { "Pending", "Processing", "Shipping", "Delivered" };
+                var validStatuses = new List<OrderStatus> { OrderStatus.Pending, OrderStatus.Processing, OrderStatus.Shipping, OrderStatus.Delivered };
 
-                if (!validStatuses.Contains(newStatus))
+                if (!EnumName.TryParse<OrderStatus>(newStatus, out var nextStatus) || !validStatuses.Contains(nextStatus))
                     return BadRequest("Invalid status");
 
                 int currentIndex = validStatuses.IndexOf(currentStatus);
-                int newIndex = validStatuses.IndexOf(newStatus);
+                int newIndex = validStatuses.IndexOf(nextStatus);
 
                 if (newIndex != currentIndex + 1)
                     return BadRequest($"Cannot change status from {currentStatus} to {newStatus} directly");
 
-                order.Status = newStatus;
+                order.Status = nextStatus;
                 _context.Orders.Update(order);
 
-                if (newStatus == "Delivered" && order.PaymentMethod == "COD")
+                if (nextStatus == OrderStatus.Delivered && order.PaymentMethod == "COD")
                 {
                     if (order.PaymentMethod == "COD")
                     {
@@ -297,7 +301,7 @@ namespace ElectronicStore.Api.Controllers
 
                 await _context.SaveChangesAsync();
                 if(order.Customer.Account != null)
-                    _emailService.UpdateOrderStatus(order.Customer.Account.Email, order.OrderCode, newStatus);
+                    _emailService.UpdateOrderStatus(order.Customer.Account.Email, order.OrderCode, nextStatus);
                 return Ok(new { Message = "Order status updated successfully", OrderCode = OrderCode, NewStatus = newStatus });
             }
             catch (Exception ex)
@@ -327,12 +331,12 @@ namespace ElectronicStore.Api.Controllers
                 }
                 if (order == null)
                     return NotFound("Order not found");
-                if (order.Status != "Pending")
+                if (order.Status != OrderStatus.Pending)
                     return BadRequest("Only orders with 'Pending' status can be cancelled");
 
 
                
-                order.Status = "Cancelled";
+                order.Status = OrderStatus.Cancelled;
                 var itemInOrder = _context.OrderDetails.Where(od => od.OrderCode == order.OrderCode).ToList();
                 foreach (var item in itemInOrder)
                 {
@@ -346,7 +350,7 @@ namespace ElectronicStore.Api.Controllers
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
                 if(order.Customer.Account != null)
-                _emailService.UpdateOrderStatus(order.Customer.Account.Email, order.OrderCode, "Cancelled");
+                _emailService.UpdateOrderStatus(order.Customer.Account.Email, order.OrderCode, OrderStatus.Cancelled);
                 return Ok(new { Message = "Order cancelled successfully", order.OrderCode });
             }
             catch (Exception ex)
@@ -360,7 +364,7 @@ namespace ElectronicStore.Api.Controllers
         {
             try
             {
-                var order = await _context.Orders.FirstOrDefaultAsync(o => o.OrderCode == OrderCode && o.Status == "Cancelled");
+                var order = await _context.Orders.FirstOrDefaultAsync(o => o.OrderCode == OrderCode && o.Status == OrderStatus.Cancelled);
                 if (order == null) return NotFound("Order not found");
                 var payment = await _context.Payments.FirstOrDefaultAsync(p => p.OrderCode == order.OrderCode);
                 if (payment == null) return NotFound("Payment not found");

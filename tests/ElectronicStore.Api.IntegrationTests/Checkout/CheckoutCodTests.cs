@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,7 +39,7 @@ public class CheckoutCodTests(ApiFactory factory) : IntegrationTest(factory)
         {
             var order = await db.Orders.Include(o => o.OrderDetails).SingleAsync(o => o.OrderCode == orderCode);
             Assert.Equal(customer.CustomerId, order.CustomerId);
-            Assert.Equal("Pending", order.Status);
+            Assert.Equal(OrderStatus.Pending, order.Status);
             Assert.Equal("COD", order.PaymentMethod);
             Assert.Equal(11_000_000, order.TotalAmount);
             Assert.Equal(2, order.OrderDetails.Count);

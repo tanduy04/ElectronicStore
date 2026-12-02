@@ -1,4 +1,5 @@
 ﻿using ElectronicStore.Api.Data;
+using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Helper;
 using Microsoft.AspNetCore.Authorization;
@@ -147,7 +148,7 @@ namespace ElectronicStore.Api.Controllers
                     PhoneNumber = dto.PhoneNumber,
                     FullName = dto.FullName,
                     ShippingAddress = dto.Address,
-                    Status = "Pending",
+                    Status = OrderStatus.Pending,
                     PaymentMethod = "COD",
                     VoucherCode = dto.VoucherCode,
                     DiscountVoucher = discountVoucher,
@@ -322,7 +323,7 @@ namespace ElectronicStore.Api.Controllers
                         .FirstOrDefaultAsync(),
                     OrderCode = orderCode,
                     OrderDate = DateTime.Now,
-                    Status = "Pending",
+                    Status = OrderStatus.Pending,
                     TotalAmount = totalAmount,
                     PaymentMethod = "VNPay",
                     PhoneNumber = dto.PhoneNumber,
@@ -526,7 +527,7 @@ namespace ElectronicStore.Api.Controllers
                         PhoneNumber = dto.PhoneNumber,
                         FullName = dto.FullName,
                         ShippingAddress = dto.Address,
-                        Status = "Pending",
+                        Status = OrderStatus.Pending,
                         PaymentMethod = "COD",
                         VoucherCode = dto.VoucherCode,
                         DiscountVoucher = discountVoucher,
@@ -614,7 +615,7 @@ namespace ElectronicStore.Api.Controllers
                         CustomerId = customer.CustomerId,
                         OrderCode = orderCode,
                         OrderDate = DateTime.Now,
-                        Status = "Pending",
+                        Status = OrderStatus.Pending,
                         TotalAmount = totalAmount,
                         PaymentMethod = "VNPay",
                         PhoneNumber = dto.PhoneNumber,
@@ -728,7 +729,7 @@ namespace ElectronicStore.Api.Controllers
 
             if (checkSignature && vnp.GetResponseData("vnp_ResponseCode") == "00")
             {
-                order.Status = "Pending";
+                order.Status = OrderStatus.Pending;
 
                 _context.Payments.Add(new Payment
                 {
@@ -765,7 +766,7 @@ namespace ElectronicStore.Api.Controllers
                 });
             }
 
-            order.Status = "UnPaid";
+            order.Status = OrderStatus.UnPaid;
             await _context.SaveChangesAsync();
 
             return BadRequest("Payment failed");

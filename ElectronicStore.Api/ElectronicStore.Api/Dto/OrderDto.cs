@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.Contracts;
+using ElectronicStore.Api.Data.Enums;
 
 namespace ElectronicStore.Api.Dto
 {
@@ -18,7 +19,7 @@ namespace ElectronicStore.Api.Dto
         public decimal? DiscountByPoint { get; set; }
         public string PaymentStatus { get; set; }
         public decimal TotalAmount { get; set; }
-        public string Status { get; set; }
+        public OrderStatus Status { get; set; }
         public string shippingAddress { get; set; }
         public string PhoneNumber { get; set; }
         public string paymentMethod { get; set; }

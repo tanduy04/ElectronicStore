@@ -1,4 +1,5 @@
 ﻿using ElectronicStore.Api.Data;
+using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.Service.MailService;
 using Microsoft.Extensions.Options;
 using SendGrid.Helpers.Mail;
@@ -60,7 +61,7 @@ public class EmailService
             await smtp.SendMailAsync(message);
         }
     }
-    public virtual async Task UpdateOrderStatus(string email, string orderCode, string newStatus)
+    public virtual async Task UpdateOrderStatus(string email, string orderCode, OrderStatus newStatus)
     {
         var fromAddress = new MailAddress(_config["EmailSettings:SenderEmail"], _config["EmailSettings:SenderName"]);
         var toAddress = new MailAddress(email);
@@ -148,16 +149,16 @@ public class EmailService
         }
     }
     // Hàm chuyển đổi trạng thái sang tiếng Việt
-    private string GetVietnameseStatus(string status)
+    private static string GetVietnameseStatus(OrderStatus status)
     {
         return status switch
         {
-            "Pending" => "Chờ xử lý",
-            "Processing" => "Đang xử lý",
-            "Shipping" => "Đang giao",
-            "Delivered" => "Đã giao",
-            "Cancelled" => "Đã hủy",
-            _ => status // nếu không khớp giữ nguyên
+            OrderStatus.Pending => "Chờ xử lý",
+            OrderStatus.Processing => "Đang xử lý",
+            OrderStatus.Shipping => "Đang giao",
+            OrderStatus.Delivered => "Đã giao",
+            OrderStatus.Cancelled => "Đã hủy",
+            _ => status.ToString() // nếu không khớp giữ nguyên
         };
     }
 

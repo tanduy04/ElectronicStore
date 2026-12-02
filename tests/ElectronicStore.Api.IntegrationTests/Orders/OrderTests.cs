@@ -7,8 +7,8 @@ namespace ElectronicStore.Api.IntegrationTests.Orders;
 
 public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
 {
-    private Task<string> StatusOfAsync(string orderCode) =>
-        WithDbAsync(db => db.Orders.Where(o => o.OrderCode == orderCode).Select(o => o.Status).SingleAsync());
+    private async Task<string> StatusOfAsync(string orderCode) =>
+        (await WithDbAsync(db => db.Orders.Where(o => o.OrderCode == orderCode).Select(o => o.Status).SingleAsync())).ToString();
 
     private async Task<HttpClient> StaffAsync() => await LoginAsync((await Data.EmployeeAsync()).Account);
 

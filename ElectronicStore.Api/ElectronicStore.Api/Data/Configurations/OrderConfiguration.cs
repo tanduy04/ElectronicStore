@@ -1,3 +1,4 @@
+using ElectronicStore.Api.Data.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -28,7 +29,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(e => e.ShippingAddress).HasMaxLength(500);
         builder.Property(e => e.Status)
             .HasMaxLength(50)
-            .HasDefaultValue("Pending");
+            .HasConversion<string>()
+            .HasDefaultValue(OrderStatus.Pending);
         builder.Property(e => e.TotalAmount).HasColumnType("decimal(18, 2)");
         builder.Property(e => e.UsePoint).HasColumnName("usePoint");
         builder.Property(e => e.VoucherCode)

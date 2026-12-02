@@ -1,4 +1,5 @@
 ﻿using ElectronicStore.Api.Data;
+using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -28,7 +29,7 @@ namespace ElectronicStore.Api.Controllers
             DateTime targetDate = date?.Date ?? DateTime.Now.Date;
 
             var totalRevenue = await _context.Orders
-                .Where(o => o.Status == "Delivered" && o.OrderDate.Date == targetDate)
+                .Where(o => o.Status == OrderStatus.Delivered && o.OrderDate.Date == targetDate)
                 .SumAsync(o => (decimal?)o.TotalAmount) ?? 0;
 
             var totalExpense = await _context.Imports
@@ -57,7 +58,7 @@ namespace ElectronicStore.Api.Controllers
             int targetYear = year ?? DateTime.Now.Year;
 
             var totalRevenue = await _context.Orders
-                .Where(o => o.Status == "Delivered" &&
+                .Where(o => o.Status == OrderStatus.Delivered &&
                             o.OrderDate.Month == targetMonth &&
                             o.OrderDate.Year == targetYear)
                 .SumAsync(o => (decimal?)o.TotalAmount) ?? 0;
@@ -89,7 +90,7 @@ namespace ElectronicStore.Api.Controllers
             int targetYear = year ?? DateTime.Now.Year;
 
             var totalRevenue = await _context.Orders
-                .Where(o => o.Status == "Delivered" && o.OrderDate.Year == targetYear)
+                .Where(o => o.Status == OrderStatus.Delivered && o.OrderDate.Year == targetYear)
                 .SumAsync(o => (decimal?)o.TotalAmount) ?? 0;
 
             var totalExpense = await _context.Imports

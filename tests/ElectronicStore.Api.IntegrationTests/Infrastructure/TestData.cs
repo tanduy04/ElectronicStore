@@ -1,4 +1,5 @@
 using ElectronicStore.Api.Data;
+using ElectronicStore.Api.Data.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Api.IntegrationTests.Infrastructure;
@@ -222,7 +223,7 @@ public sealed class TestData(ApiFactory factory)
             ShippingAddress = "1 Test Street",
             OrderDate = orderDate ?? DateTime.Now,
             TotalAmount = product.SellPrice * quantity,
-            Status = status,
+            Status = Enum.Parse<OrderStatus>(status),
             PaymentMethod = paymentMethod
         };
         order.OrderDetails.Add(new OrderDetail
