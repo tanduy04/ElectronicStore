@@ -2,7 +2,9 @@ using ElectronicStore.Application.Abstractions.Data;
 using ElectronicStore.Application.Common.Results;
 using MediatR;
 
-namespace ElectronicStore.Application.Features.RecycleBin.RestoreDeletedRecord;
+namespace ElectronicStore.Application.Features.RecycleBin;
+
+public sealed record RestoreDeletedRecordCommand(string Bin, int Id) : IRequest<Result>;
 
 internal sealed class RestoreDeletedRecordCommandHandler(IAppDbContext db)
     : IRequestHandler<RestoreDeletedRecordCommand, Result>

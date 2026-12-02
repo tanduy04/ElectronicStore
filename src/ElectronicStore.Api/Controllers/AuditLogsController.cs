@@ -1,4 +1,4 @@
-using ElectronicStore.Application.Features.AuditLogs.GetAuditLogs;
+using ElectronicStore.Application.Features.AuditLogs;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

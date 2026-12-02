@@ -4,10 +4,44 @@ using ElectronicStore.Application.Common.Pagination;
 using ElectronicStore.Application.Common.Results;
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace ElectronicStore.Application.Features.AuditLogs.GetAuditLogs;
+namespace ElectronicStore.Application.Features.AuditLogs;
+
+/// <summary>Change history, newest first. Every filter is optional.</summary>
+public sealed record GetAuditLogsQuery(
+    string? EntityName,
+    string? EntityId,
+    int? UserId,
+    int Page,
+    int PageSize) : IRequest<Result<PagedList<AuditLogResponse>>>, IPagedQuery;
+
+internal sealed class GetAuditLogsQueryValidator : AbstractValidator<GetAuditLogsQuery>
+{
+    public GetAuditLogsQueryValidator()
+    {
+        Include(new PagedQueryValidator());
+        RuleFor(q => q.EntityId).Empty()
+            .When(q => string.IsNullOrWhiteSpace(q.EntityName))
+            .WithMessage("'Entity Id' needs 'Entity Name'.");
+    }
+}
+
+public sealed record AuditLogResponse(
+    long Id,
+    DateTime TimestampUtc,
+    AuditAction Action,
+    string EntityName,
+    string EntityId,
+    int? UserId,
+    string? Username,
+    JsonElement? OldValues,
+    JsonElement? NewValues,
+    JsonElement? ChangedColumns,
+    string? IpAddress,
+    string? TraceId);
 
 internal sealed class GetAuditLogsQueryHandler(IAppDbContext db)
     : IRequestHandler<GetAuditLogsQuery, Result<PagedList<AuditLogResponse>>>
