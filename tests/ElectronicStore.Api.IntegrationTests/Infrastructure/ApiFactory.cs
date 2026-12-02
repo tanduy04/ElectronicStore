@@ -37,22 +37,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             InitialCatalog = "ElectronicStoreTests"
         }.ConnectionString;
 
-        await WithDbAsync(async db =>
-        {
-            await db.Database.EnsureCreatedAsync();
-            db.Roles.AddRange(
-                new Role { RoleName = Roles.Admin },
-                new Role { RoleName = Roles.Employee },
-                new Role { RoleName = Roles.Customer });
-            await db.SaveChangesAsync();
-        });
+        // Starting the host runs the migrations, which also seed the roles.
+        _ = Services;
 
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync();
         _respawner = await Respawner.CreateAsync(connection, new RespawnerOptions
         {
             DbAdapter = DbAdapter.SqlServer,
-            TablesToIgnore = ["Roles"],
+            TablesToIgnore = ["Roles", "__EFMigrationsHistory"],
             WithReseed = true
         });
     }

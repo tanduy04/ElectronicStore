@@ -118,6 +118,8 @@ builder.Services.AddScoped<IVectorSearchService, VectorSearchService>();
 
 var app = builder.Build();
 
+await app.Services.MigrateDatabaseAsync();
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
