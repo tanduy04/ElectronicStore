@@ -147,6 +147,10 @@ using (var scope = app.Services.CreateScope())
     }
 }
 app.Run();
+
+// Exposed so integration tests can host the app with WebApplicationFactory<Program>.
+public partial class Program { }
+
 public class GeminiConfig
 {
     public string ApiKey { get; set; } = "";
