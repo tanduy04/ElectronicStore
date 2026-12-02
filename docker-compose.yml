@@ -39,7 +39,7 @@ services:
       VNPay__TmnCode: "${VNPAY_TMN_CODE:?VNPAY_TMN_CODE is required}"
       VNPay__HashSecret: "${VNPAY_HASH_SECRET:?VNPAY_HASH_SECRET is required}"
     volumes:
-      - ./wwwroot:/app/wwwroot
+      - ./src/ElectronicStore.Api/wwwroot:/app/wwwroot
       - /var/run/docker.sock:/var/run/docker.sock 
 
   # Optional: replaces the database with docker-assets/data.bak. DROPS the current database.

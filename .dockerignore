@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+**/*.user
+.git/
+.github/
+.vs/
+.vscode/
+docs/
+tests/
+docker-assets/
+qdrant_storage/
+.env
+.env.*
+rclone.conf
+*.bak
+*.sql
+*.md

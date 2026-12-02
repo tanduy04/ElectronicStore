@@ -20,6 +20,5 @@ jobs:
           git fetch origin
           git checkout production
           git pull
-          cd ElectronicStore.Api/ElectronicStore.Api
           docker compose up -d --build --no-deps api
           

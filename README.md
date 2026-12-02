@@ -37,7 +37,7 @@ Secrets **không** nằm trong `appsettings.json`. Các giá trị trong file đ
 Yêu cầu: .NET 8 SDK, SQL Server.
 
 ```bash
-cd ElectronicStore.Api/ElectronicStore.Api
+cd src/ElectronicStore.Api
 
 dotnet user-secrets set "JwtSettings:SecretKey" "<chuỗi ngẫu nhiên, tối thiểu 32 ký tự>"
 dotnet user-secrets set "EmailSettings:Password" "<gmail app password>"
@@ -62,7 +62,7 @@ dotnet ef migrations add <TenMigration> -o Data/Migrations
 Integration test dựng app thật trên một SQL Server tạm chạy trong Docker (Testcontainers). Cần có Docker và runtime .NET 8.
 
 ```bash
-dotnet test ElectronicStore.Api/ElectronicStore.Api.sln
+dotnet test
 ```
 
 Test nằm trong `tests/ElectronicStore.Api.IntegrationTests` và ghi lại hành vi hiện tại của API. Xem danh sách bug đã biết trong [docs/refactor-roadmap.md](docs/refactor-roadmap.md).
@@ -70,7 +70,6 @@ Test nằm trong `tests/ElectronicStore.Api.IntegrationTests` và ghi lại hàn
 ## Chạy bằng Docker
 
 ```bash
-cd ElectronicStore.Api/ElectronicStore.Api
 cp .env.example .env      # rồi điền giá trị thật
 docker compose up -d --build
 ```
