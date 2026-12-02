@@ -236,4 +236,19 @@ public sealed class TestData(ApiFactory factory)
         await db.SaveChangesAsync();
         return order;
     });
+
+    public Task<Payment> PaymentAsync(Order order, string status = "UnPaid", string? method = null) => factory.WithDbAsync(async db =>
+    {
+        var payment = new Payment
+        {
+            OrderCode = order.OrderCode,
+            CustomerId = order.CustomerId,
+            Amount = order.TotalAmount,
+            Status = status,
+            Method = method ?? order.PaymentMethod
+        };
+        db.Payments.Add(payment);
+        await db.SaveChangesAsync();
+        return payment;
+    });
 }
