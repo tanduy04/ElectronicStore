@@ -252,7 +252,7 @@ public sealed class TestData(ApiFactory factory)
             EmployeeId = employeeId,
             ImportDate = importDate ?? DateTime.Now,
             TotalAmount = totalAmount,
-            Status = status,
+            Status = Enum.Parse<ImportStatus>(status),
             PaymentStatus = PaymentStatus.UnPaid
         };
         db.Imports.Add(import);

@@ -16,7 +16,7 @@ public partial class Import
 
     public DateTime ImportDate { get; set; }
 
-    public string? Status { get; set; }
+    public ImportStatus? Status { get; set; }
 
     public decimal TotalAmount { get; set; }
 

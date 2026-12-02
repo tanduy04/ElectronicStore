@@ -42,7 +42,7 @@ public class ImportTests(ApiFactory factory) : IntegrationTest(factory)
         {
             var import = await db.Imports.Include(i => i.ImportDetails).SingleAsync();
             Assert.Equal(DateTime.Now.ToString("ddMMyyyy") + "1001", import.ImportCode);
-            Assert.Equal("Pending", import.Status);
+            Assert.Equal(ImportStatus.Pending, import.Status);
             Assert.Equal(PaymentStatus.UnPaid, import.PaymentStatus);
             Assert.Equal(staff.EmployeeId, import.EmployeeId);
             Assert.Equal(21_000_000, import.TotalAmount);

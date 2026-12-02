@@ -151,7 +151,7 @@ namespace ElectronicStore.Api.Controllers
                     EmployeeId = employee.EmployeeId,
                     ImportDate = DateTime.Now,
                     TotalAmount = 0,
-                    Status = "Pending",
+                    Status = ImportStatus.Pending,
                     PaymentStatus = PaymentStatus.UnPaid,
                     Note = dto.Note,
                 };
@@ -189,17 +189,18 @@ namespace ElectronicStore.Api.Controllers
         [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> UpdateStatusDelivered([FromForm] int importId, [FromForm] string status)
         {
-            var import = await _context.Imports.FirstOrDefaultAsync(i => i.ImportId == importId && i.Status=="Pending");
+            var import = await _context.Imports.FirstOrDefaultAsync(i => i.ImportId == importId && i.Status == ImportStatus.Pending);
             if (import == null)
             {
                 return NotFound("Import not found");
             }
             
-            if (status != "Delivered" && status != "Cancelled")
+            if (!EnumName.TryParse<ImportStatus>(status, out var newStatus)
+                || newStatus is not (ImportStatus.Delivered or ImportStatus.Cancelled))
             {
                 return BadRequest("Invalid status value");
             }
-            if(status == "Delivered")
+            if(newStatus == ImportStatus.Delivered)
             {
                 var importDetails = await _context.ImportDetails.Where(d => d.ImportId == importId).ToListAsync();
                 foreach (var detail in importDetails)
@@ -213,7 +214,7 @@ namespace ElectronicStore.Api.Controllers
                 }
                 await _context.SaveChangesAsync();
             }
-            import.Status = status;
+            import.Status = newStatus;
             _context.Imports.Update(import);
             await _context.SaveChangesAsync();
             return Ok("Status updated successfully");
@@ -222,7 +223,7 @@ namespace ElectronicStore.Api.Controllers
         [Authorize(Roles = "Admin,Employee")]
         public async Task<IActionResult> UpdateStatusPayment(int importId)
         {
-            var import = await _context.Imports.FirstOrDefaultAsync(i => i.ImportId == importId && i.Status == "Delivered" && i.PaymentStatus == PaymentStatus.UnPaid);
+            var import = await _context.Imports.FirstOrDefaultAsync(i => i.ImportId == importId && i.Status == ImportStatus.Delivered && i.PaymentStatus == PaymentStatus.UnPaid);
             if (import == null)
             {
                 return NotFound("Import not found");

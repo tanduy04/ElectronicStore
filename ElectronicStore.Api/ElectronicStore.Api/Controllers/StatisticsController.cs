@@ -33,7 +33,7 @@ namespace ElectronicStore.Api.Controllers
                 .SumAsync(o => (decimal?)o.TotalAmount) ?? 0;
 
             var totalExpense = await _context.Imports
-                .Where(i => i.Status == "Delivered" && i.ImportDate.Date == targetDate)
+                .Where(i => i.Status == ImportStatus.Delivered && i.ImportDate.Date == targetDate)
                 .SumAsync(i => (decimal?)i.TotalAmount) ?? 0;
 
             var result = new StatisticsResultDto
@@ -64,7 +64,7 @@ namespace ElectronicStore.Api.Controllers
                 .SumAsync(o => (decimal?)o.TotalAmount) ?? 0;
 
             var totalExpense = await _context.Imports
-                .Where(i => i.Status == "Delivered" &&
+                .Where(i => i.Status == ImportStatus.Delivered &&
                             i.ImportDate.Month == targetMonth &&
                             i.ImportDate.Year == targetYear)
                 .SumAsync(i => (decimal?)i.TotalAmount) ?? 0;
@@ -94,7 +94,7 @@ namespace ElectronicStore.Api.Controllers
                 .SumAsync(o => (decimal?)o.TotalAmount) ?? 0;
 
             var totalExpense = await _context.Imports
-                .Where(i => i.Status == "Delivered" && i.ImportDate.Year == targetYear)
+                .Where(i => i.Status == ImportStatus.Delivered && i.ImportDate.Year == targetYear)
                 .SumAsync(i => (decimal?)i.TotalAmount) ?? 0;
 
             var result = new StatisticsResultDto
