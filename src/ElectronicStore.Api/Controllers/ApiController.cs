@@ -15,6 +15,10 @@ public abstract class ApiController(ISender sender) : ControllerBase
     protected IActionResult FromResult<TValue>(Result<TValue> result) =>
         result.IsSuccess ? Ok(result.Value) : Problem(result.Error);
 
+    /// <summary>For endpoints whose clients expect the value wrapped in another body.</summary>
+    protected IActionResult FromResult<TValue>(Result<TValue> result, Func<TValue, object> toBody) =>
+        result.IsSuccess ? Ok(toBody(result.Value)) : Problem(result.Error);
+
     protected IActionResult FromResult(Result result) =>
         result.IsSuccess ? NoContent() : Problem(result.Error);
 

@@ -9,7 +9,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
-- [ ] Phase 5: Chuyển từng module. Xong module 1 (Brand, Category, Banner, Supplier), 180 test
+- [ ] Phase 5: Chuyển từng module. Xong module 1–2 (Brand, Category, Banner, Supplier, Product), 197 test
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
 
@@ -93,7 +93,7 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 | # | Bug | Mức độ | Test |
 |---|---|---|---|
 | 1 | Endpoint quản trị không cần đăng nhập: ~~CRUD Supplier~~ (đã sửa ở Phase 5), xoá FlashSale và FlashSaleItem, tạo Employee, AdminController (Qdrant), hoàn tiền đơn (`Order/Refund`) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
-| 2 | Chi tiết và danh sách sản phẩm trả về `CostPrice` (giá vốn) cho khách không đăng nhập | Cao | `ProductTests.Detail_…_exposes_cost_price` |
+| 2 | ~~Chi tiết và danh sách sản phẩm trả về `CostPrice` (giá vốn) cho khách không đăng nhập~~ (đã sửa ở Phase 5) | Cao | `ProductTests.Cost_price_is_shown_to_staff_only` |
 | 3 | Callback VNPay không idempotent: gọi lại thì tạo thêm Payment | Cao | `VnPayTests.Repeated_callback_…` |
 | 4 | Quy đổi điểm không thống nhất: COD 1 điểm = 10.000đ, VNPay 1 điểm = 1.000đ | Trung bình | `CheckoutCodTests`, `VnPayTests` |
 | 5 | VNPay dùng điểm mà không dùng voucher: điểm bị trừ nhưng tổng tiền không giảm | Trung bình | `VnPayTests.Points_without_voucher_…` |
@@ -101,7 +101,7 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 | 7 | Huỷ đơn không hoàn lại điểm đã dùng | Trung bình | `OrderTests.Cancelling_does_not_give_back_used_points` |
 | 8 | Đơn VNPay giao thành công không được cộng điểm (chỉ COD được cộng) | Trung bình | `OrderTests.Delivering_vnpay_order_awards_no_points` |
 | 9 | Checkout không bao giờ trừ số lượng voucher | Trung bình | `CheckoutCodTests.Amount_voucher_…_not_decremented` |
-| 10 | Danh sách sản phẩm trả 500 nếu có sản phẩm không có nhà cung cấp | Trung bình | `ProductTests.GetAll_fails_when_a_product_has_no_supplier` |
+| 10 | ~~Danh sách sản phẩm trả 500 nếu có sản phẩm không có nhà cung cấp~~ (đã sửa ở Phase 5) | Trung bình | `ProductTests.GetAll_lists_a_product_without_supplier` |
 | 11 | Checkout không đăng nhập không gửi mail xác nhận, kể cả khi số điện thoại thuộc khách có tài khoản | Thấp | `GuestCheckoutTests.Guest_order_reuses_…` |
 | 12 | Đăng ký bằng số điện thoại của khách vãng lai tạo ra 2 bản ghi Customer | Thấp | `AuthTests.Register_with_guest_phone_…` |
 | 13 | Thêm vào giỏ không kiểm tra sản phẩm đã ẩn (`IsActive = false`) | Thấp | `CartTests.Add_inactive_product_is_currently_allowed` |
@@ -245,7 +245,7 @@ TimestampUtc, IpAddress, TraceId
 | # | Module | Ghi chú |
 |---|---|---|
 | 1 ✅ | Brand, Category, Banner, Supplier | CRUD đơn giản, chốt cách làm chung |
-| 2 | Product + ProductImage | Dùng `IImageStorage` đã có từ module 1 |
+| 2 ✅ | Product + ProductImage | Dùng `IImageStorage` đã có từ module 1 |
 | 3 | Account/Auth, Customer, Employee | JWT, BCrypt nằm sau interface |
 | 4 | ProductReview, QuestionAndAnswer | |
 | 5 | Voucher, FlashSale | Quy tắc giảm giá nằm trong Domain |
@@ -279,6 +279,24 @@ TimestampUtc, IpAddress, TraceId
   - Tên file ảnh Banner lấy từ tên banner do người dùng nhập; hai banner trùng tên ghi đè ảnh của nhau.
   - Upload chỉ kiểm tra đuôi file, nên file script đổi đuôi `.png` vẫn được lưu.
   - Thêm Brand/Category lưu DB hai lần; nếu ghi ảnh lỗi thì còn bản ghi không có ảnh.
+
+### Kết quả module 2 (Product)
+
+- Danh sách và chi tiết sản phẩm đọc bằng một projection: giá flash sale, điểm đánh giá, số đã bán, ảnh, review và câu trả lời đều nằm trong vài query cố định mỗi trang (trước đây mỗi sản phẩm 4 query, mỗi review thêm 1 query).
+- Ảnh sản phẩm thuộc về Product: `ChangeMainImage`, `ReplaceSubImages`. File được lưu và dọn qua `ImageChangeSet`, dùng chung với module 1.
+- `SellPrice` và `StockQuantity` của Product còn setter public vì Cart, Checkout, Import, Order đang sửa trực tiếp; sẽ khoá lại khi chuyển các module đó.
+- **Thay đổi hành vi (có chủ ý):**
+  - `costPrice` chỉ trả cho Staff (sửa bug #2). Khách không còn thấy trường này.
+  - Danh sách có thêm `amountReview`, chi tiết có thêm `supplierId`, để hai API trả cùng một dạng.
+  - Phân trang giới hạn `pageNumber ≥ 1`, `pageSize` 1–100; tìm kiếm cần từ khoá.
+  - Mô tả phải có ít nhất một dòng `Tên: Giá trị`; category, brand, supplier không tồn tại trả 400 có `code`. Trước đây cả hai trường hợp đều trả 500.
+  - Ảnh phụ không còn bắt buộc khi thêm sản phẩm. Ảnh không hợp lệ khi sửa trả 400 (trước đây ảnh chính sai bị bỏ qua, ảnh phụ sai vẫn được lưu).
+- **Bug đã sửa thêm:**
+  - Điểm đánh giá trung bình tính cả câu trả lời của nhân viên (câu trả lời copy số sao của review gốc), nên review được trả lời bị tính hai lần.
+  - `replyReview.createAt` luôn là `0001-01-01`.
+  - Sửa ảnh chính của sản phẩm chưa có ảnh chính trả 500.
+  - Sửa sản phẩm xoá file ảnh cũ trước khi lưu DB; DB lỗi thì mất ảnh.
+- **Còn để lại:** review trong trang sản phẩm vẫn trả số điện thoại người đánh giá cho mọi người xem; xử lý ở module 4.
 
 ## Phase 6: Domain event + Outbox (3–4 ngày)
 

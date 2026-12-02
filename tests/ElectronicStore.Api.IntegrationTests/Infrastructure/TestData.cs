@@ -134,27 +134,44 @@ public sealed class TestData(ApiFactory factory)
         var n = Next();
         return await factory.WithDbAsync(async db =>
         {
-            var product = new Product
-            {
-                ProductName = name ?? $"Product {n}",
-                Description = "{\"Công suất\":\"1000W\"}",
-                Maintenance = 12,
-                CostPrice = costPrice,
-                OriginalPrice = sellPrice,
-                SellPrice = sellPrice,
-                StockQuantity = stock,
-                CategoryId = categoryId.Value,
-                BrandId = brandId.Value,
-                SupplierId = supplierId,
-                ManufactureYear = 2025,
-                IsActive = isActive,
-            };
-            product.ProductImages.Add(new ProductImage { UrlProductImage = $"product-{n}.jpg", ImageMain = true });
+            var product = Product.Create(new ProductDetails(
+                Name: name ?? $"Product {n}",
+                Description: "{\"Công suất\":\"1000W\"}",
+                Maintenance: 12,
+                CostPrice: costPrice,
+                OriginalPrice: sellPrice,
+                SellPrice: sellPrice,
+                StockQuantity: stock,
+                CategoryId: categoryId.Value,
+                BrandId: brandId.Value,
+                SupplierId: supplierId,
+                ManufactureYear: 2025,
+                IsActive: isActive));
+            product.ChangeMainImage($"product-{n}.jpg");
             db.Products.Add(product);
             await db.SaveChangesAsync();
             return product;
         });
     }
+
+    public Task<ProductReview> ReviewAsync(
+        int productId, int rating, int? parentId = null, bool isActive = true, string fullName = "Khách hàng") =>
+        factory.WithDbAsync(async db =>
+        {
+            var review = new ProductReview
+            {
+                ProductId = productId,
+                FullName = fullName,
+                Phone = "0900000000",
+                Rating = rating,
+                ParentId = parentId,
+                Content = "Sản phẩm tốt",
+                IsActive = isActive
+            };
+            db.ProductReviews.Add(review);
+            await db.SaveChangesAsync();
+            return review;
+        });
 
     public Task<Voucher> VoucherAsync(
         string code,

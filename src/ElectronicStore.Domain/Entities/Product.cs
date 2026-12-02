@@ -4,49 +4,109 @@ namespace ElectronicStore.Domain.Entities;
 
 public class Product : SoftDeletableEntity
 {
-    public int ProductId { get; set; }
+    private Product()
+    {
+    }
 
-    public string ProductName { get; set; } = null!;
+    public int ProductId { get; private set; }
 
-    public string Description { get; set; } = null!;
+    public string ProductName { get; private set; } = null!;
 
-    public int Maintenance { get; set; }
+    /// <summary>Specifications as a JSON object of name/value pairs.</summary>
+    public string Description { get; private set; } = null!;
 
-    public decimal CostPrice { get; set; }
+    /// <summary>Warranty in months.</summary>
+    public int Maintenance { get; private set; }
 
-    public decimal OriginalPrice { get; set; }
+    public decimal CostPrice { get; private set; }
 
+    public decimal OriginalPrice { get; private set; }
+
+    // Cart and Checkout still set these two directly; they turn private when those modules become use cases.
     public decimal SellPrice { get; set; }
 
     public int StockQuantity { get; set; }
 
-    public int CategoryId { get; set; }
+    public int CategoryId { get; private set; }
 
-    public int ManufactureYear { get; set; }
+    public int ManufactureYear { get; private set; }
 
-    public int? SupplierId { get; set; }
+    public int? SupplierId { get; private set; }
 
-    public int BrandId { get; set; }
+    public int BrandId { get; private set; }
 
-    public bool IsActive { get; set; }
+    public bool IsActive { get; private set; }
 
-    public virtual Brand Brand { get; set; } = null!;
+    public virtual Brand Brand { get; private set; } = null!;
 
-    public virtual ICollection<Cart> Carts { get; set; } = new List<Cart>();
+    public virtual ICollection<Cart> Carts { get; private set; } = new List<Cart>();
 
-    public virtual Category Category { get; set; } = null!;
+    public virtual Category Category { get; private set; } = null!;
 
-    public virtual ICollection<FavoriteProduct> FavoriteProducts { get; set; } = new List<FavoriteProduct>();
+    public virtual ICollection<FavoriteProduct> FavoriteProducts { get; private set; } = new List<FavoriteProduct>();
 
-    public virtual ICollection<FlashSaleItem> FlashSaleItems { get; set; } = new List<FlashSaleItem>();
+    public virtual ICollection<FlashSaleItem> FlashSaleItems { get; private set; } = new List<FlashSaleItem>();
 
-    public virtual ICollection<ImportDetail> ImportDetails { get; set; } = new List<ImportDetail>();
+    public virtual ICollection<ImportDetail> ImportDetails { get; private set; } = new List<ImportDetail>();
 
-    public virtual ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();
+    public virtual ICollection<OrderDetail> OrderDetails { get; private set; } = new List<OrderDetail>();
 
-    public virtual ICollection<ProductImage> ProductImages { get; set; } = new List<ProductImage>();
+    public virtual ICollection<ProductImage> ProductImages { get; private set; } = new List<ProductImage>();
 
-    public virtual ICollection<ProductReview> ProductReviews { get; set; } = new List<ProductReview>();
+    public virtual ICollection<ProductReview> ProductReviews { get; private set; } = new List<ProductReview>();
 
-    public virtual Supplier? Supplier { get; set; }
+    public virtual Supplier? Supplier { get; private set; }
+
+    public static Product Create(ProductDetails details)
+    {
+        var product = new Product();
+        product.Update(details);
+        return product;
+    }
+
+    public void Update(ProductDetails details)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(details.Maintenance, nameof(details.Maintenance));
+        ArgumentOutOfRangeException.ThrowIfNegative(details.CostPrice, nameof(details.CostPrice));
+        ArgumentOutOfRangeException.ThrowIfNegative(details.OriginalPrice, nameof(details.OriginalPrice));
+        ArgumentOutOfRangeException.ThrowIfNegative(details.SellPrice, nameof(details.SellPrice));
+        ArgumentOutOfRangeException.ThrowIfNegative(details.StockQuantity, nameof(details.StockQuantity));
+
+        ProductName = Guard.NotBlank(details.Name, nameof(details.Name));
+        Description = Guard.NotBlank(details.Description, nameof(details.Description));
+        Maintenance = details.Maintenance;
+        CostPrice = details.CostPrice;
+        SellPrice = details.SellPrice;
+        OriginalPrice = details.OriginalPrice > 0 ? details.OriginalPrice : details.SellPrice;
+        StockQuantity = details.StockQuantity;
+        CategoryId = details.CategoryId;
+        BrandId = details.BrandId;
+        SupplierId = details.SupplierId;
+        ManufactureYear = details.ManufactureYear;
+        IsActive = details.IsActive;
+    }
+
+    /// <summary>Makes the file the main image and returns the file it replaces, if any.</summary>
+    public string? ChangeMainImage(string fileName)
+    {
+        var current = ProductImages.FirstOrDefault(image => image.ImageMain);
+        if (current is not null)
+            ProductImages.Remove(current);
+
+        ProductImages.Add(ProductImage.Create(fileName, isMain: true));
+        return current?.UrlProductImage;
+    }
+
+    /// <summary>Swaps every sub image for the given files and returns the files no longer used.</summary>
+    public IReadOnlyList<string> ReplaceSubImages(IEnumerable<string> fileNames)
+    {
+        var current = ProductImages.Where(image => !image.ImageMain).ToList();
+        foreach (var image in current)
+            ProductImages.Remove(image);
+
+        foreach (var fileName in fileNames)
+            ProductImages.Add(ProductImage.Create(fileName, isMain: false));
+
+        return current.Select(image => image.UrlProductImage).ToList();
+    }
 }

@@ -16,7 +16,8 @@ public class ProductImageConfiguration : IEntityTypeConfiguration<ProductImage>
 
         builder.HasOne(d => d.Product).WithMany(p => p.ProductImages)
             .HasForeignKey(d => d.ProductId)
-            .OnDelete(DeleteBehavior.ClientSetNull)
+            // Images are part of the product: removing one from the product deletes it.
+            .OnDelete(DeleteBehavior.ClientCascade)
             .HasConstraintName("FK_ProductImages_Products");
     }
 }

@@ -1,58 +1,51 @@
-using System.ComponentModel.DataAnnotations;
+using ElectronicStore.Api.Common;
+using ElectronicStore.Application.Features.Products;
 
-namespace ElectronicStore.Api.Dto
+namespace ElectronicStore.Api.Dto;
+
+/// <summary>Multipart form for creating or updating a product; validated by the use case.</summary>
+public sealed class ProductDto
 {
-    public class ProductDto
-    {
-        [Required(ErrorMessage = "ProductName is required")]
-        public string ProductName { get; set; }
+    public string? ProductName { get; set; }
 
-        // Description as plain text - mỗi dòng format: "Key: Value"
-        // Ví dụ:
-        // Công suất: 1000W
-        // Năm sản xuất: 2024
-        // Bảo hành: 12 tháng
-        public string? Description { get; set; }
+    /// <summary>One specification per line, as "Name: Value" (for example "Công suất: 1000W").</summary>
+    public string? Description { get; set; }
 
-        [Required(ErrorMessage = "ConsumptionCapacity is required")]
+    /// <summary>Warranty in months.</summary>
+    public int Maintenance { get; set; }
 
+    public decimal CostPrice { get; set; }
 
-        public int Maintenance { get; set; }
-        [Required(ErrorMessage = "CostPrice is required")]
+    /// <summary>List price; leave 0 to use the selling price.</summary>
+    public decimal OriginalPrice { get; set; }
 
-        [Range(0, double.MaxValue)]
-        public decimal CostPrice { get; set; }
+    public decimal SellPrice { get; set; }
 
-        [Range(0, double.MaxValue)]
-        public decimal OriginalPrice { get; set; }
-        [Required(ErrorMessage = "SellPrice is required")]
+    public int StockQuantity { get; set; }
 
-        [Range(0, double.MaxValue)]
-        public decimal SellPrice { get; set; }
-        [Required(ErrorMessage = "StockQuantity is required")]
+    public int CategoryID { get; set; }
 
-        [Range(0, int.MaxValue)]
-        public int StockQuantity { get; set; }
-        [Required(ErrorMessage = "CategoryID is required")]
+    public int SupplierID { get; set; }
 
-        public int CategoryID { get; set; }
-        [Required]
+    public int BrandID { get; set; }
 
-        public int SupplierID { get; set; }
-        [Required(ErrorMessage = "BrandID is required")]
+    public int ManufactureYear { get; set; }
 
+    public bool IsActive { get; set; }
 
-        public int BrandID { get; set; }
-        [Required(ErrorMessage = "ManufactureYear is required")]
+    /// <summary>Required on create; on update it replaces the current main image.</summary>
+    public IFormFile? MainImage { get; set; }
 
-        public int ManufactureYear { get; set; }
-        public bool IsActive { get; set; }
+    /// <summary>On update, sending any replaces every current sub image.</summary>
+    public List<IFormFile>? SubImages { get; set; }
 
-        // Images
+    public CreateProductCommand ToCreateCommand() => new(
+        ProductName, Description, Maintenance, CostPrice, OriginalPrice, SellPrice, StockQuantity,
+        CategoryID, BrandID, SupplierID, ManufactureYear, IsActive,
+        MainImage.ToImageUpload(), SubImages.ToImageUploads());
 
-        public IFormFile? MainImage { get; set; }
-
-        public List<IFormFile>? SubImages { get; set; }       // nhiều ảnh phụ (optional)
-    }
-
+    public UpdateProductCommand ToUpdateCommand(int productId) => new(
+        productId, ProductName, Description, Maintenance, CostPrice, OriginalPrice, SellPrice, StockQuantity,
+        CategoryID, BrandID, SupplierID, ManufactureYear, IsActive,
+        MainImage.ToImageUpload(), SubImages.ToImageUploads());
 }

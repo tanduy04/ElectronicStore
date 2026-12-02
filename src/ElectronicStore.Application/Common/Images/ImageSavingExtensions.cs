@@ -6,38 +6,49 @@ namespace ElectronicStore.Application.Common.Images;
 internal static class ImageSavingExtensions
 {
     /// <summary>
-    /// Saves the changes together with an optional new image. The file that ends up unused is
-    /// removed: the new one when the database rejects the change, otherwise the replaced one.
+    /// Saves the changes together with the image files they need. The files that end up unused are
+    /// removed: the new ones when anything fails, otherwise the replaced ones.
     /// </summary>
+    /// <param name="change">Stores new files through the change set and applies them to the entity.</param>
+    public static async Task SaveChangesWithImagesAsync(
+        this IAppDbContext db,
+        IImageStorage storage,
+        ImageFolder folder,
+        Func<ImageChangeSet, Task> change,
+        CancellationToken cancellationToken)
+    {
+        var files = new ImageChangeSet(storage, folder);
+
+        try
+        {
+            await change(files);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            files.DeleteAdded();
+            throw;
+        }
+
+        files.DeleteReplaced();
+    }
+
+    /// <summary>Saves the changes with an optional new image that replaces <paramref name="currentImage"/>.</summary>
     /// <param name="setImage">Stores the new file name on the entity.</param>
-    public static async Task SaveChangesWithImageAsync(
+    public static Task SaveChangesWithImageAsync(
         this IAppDbContext db,
         IImageStorage storage,
         ImageFolder folder,
         ImageUpload? newImage,
         string? currentImage,
         Action<string> setImage,
-        CancellationToken cancellationToken)
-    {
-        if (newImage is null)
+        CancellationToken cancellationToken) =>
+        db.SaveChangesWithImagesAsync(storage, folder, async files =>
         {
-            await db.SaveChangesAsync(cancellationToken);
-            return;
-        }
+            if (newImage is null)
+                return;
 
-        var fileName = await storage.SaveAsync(newImage, folder, cancellationToken);
-        setImage(fileName);
-
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-        }
-        catch
-        {
-            storage.Delete(folder, fileName);
-            throw;
-        }
-
-        storage.Delete(folder, currentImage);
-    }
+            setImage(await files.AddAsync(newImage, cancellationToken));
+            files.Replace(currentImage);
+        }, cancellationToken);
 }

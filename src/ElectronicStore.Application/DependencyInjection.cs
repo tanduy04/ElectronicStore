@@ -1,4 +1,5 @@
 using ElectronicStore.Application.Common.Behaviors;
+using ElectronicStore.Application.Features.Products;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,6 +18,7 @@ public static class DependencyInjection
             config.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
+        services.AddScoped<ProductReader>();
 
         return services;
     }
