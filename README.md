@@ -73,6 +73,6 @@ docker compose up -d --build
 
 ## Deploy
 
-Push lên branch `production` sẽ kích hoạt GitHub Actions (`.github/workflows/main.yml`): SSH vào VPS, `git pull` rồi `docker compose up -d --build --no-deps api`.
+Push lên branch `production` sẽ kích hoạt GitHub Actions (`.github/workflows/deploy.yml`): SSH vào VPS, `git pull` rồi `docker compose up -d --build --no-deps api`.
 
 `.env`, `rclone.conf` và `docker-assets/data.bak` phải có sẵn trên VPS.
