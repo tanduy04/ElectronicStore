@@ -237,6 +237,28 @@ public sealed class TestData(ApiFactory factory)
         return order;
     });
 
+    public Task<Import> ImportAsync(
+        int supplierId,
+        int employeeId,
+        decimal totalAmount,
+        string status = "Delivered",
+        DateTime? importDate = null) => factory.WithDbAsync(async db =>
+    {
+        var import = new Import
+        {
+            ImportCode = $"IM{Next():000000}",
+            SupplierId = supplierId,
+            EmployeeId = employeeId,
+            ImportDate = importDate ?? DateTime.Now,
+            TotalAmount = totalAmount,
+            Status = status,
+            PaymentStatus = "UnPaid"
+        };
+        db.Imports.Add(import);
+        await db.SaveChangesAsync();
+        return import;
+    });
+
     public Task<Payment> PaymentAsync(Order order, string status = "UnPaid", string? method = null) => factory.WithDbAsync(async db =>
     {
         var payment = new Payment
