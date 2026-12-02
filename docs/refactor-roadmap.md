@@ -6,7 +6,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 
 - [ ] Phase 0: Chuẩn bị (CI, quy ước code). CI và `.editorconfig` đã xong, còn bật branch protection trên GitHub
 - [x] Phase 1: Lưới an toàn: 83 integration test trong `tests/ElectronicStore.Api.IntegrationTests`
-- [ ] Phase 2: Code-first + enum
+- [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [ ] Phase 3: Dựng khung solution 4 layer
 - [ ] Phase 4: Xoá mềm + audit log
 - [ ] Phase 5: Chuyển từng module
@@ -120,7 +120,7 @@ dotnet test ElectronicStore.Api/ElectronicStore.Api.sln
 - Chuyển cấu hình từ `OnModelCreating` sang `IEntityTypeConfiguration<T>`, mỗi entity một file.
 - Tạo migration `InitialCreate` khớp schema hiện tại, đánh dấu đã áp dụng cho DB đang có (không chạy lại). Không mất dữ liệu.
 - Thêm enum, map bằng `HasConversion<string>()`. Database vẫn lưu chuỗi như cũ:
-  - `OrderStatus`: Pending, Processing, Shipping, Delivered, Cancelled, Refunded
+  - `OrderStatus`: Pending, Processing, Shipping, Delivered, Cancelled, UnPaid
   - `PaymentStatus`: UnPaid, Paid, Refunded
   - `PaymentMethod`: COD, VNPay
   - `DiscountType`: Percent, Amount
@@ -128,6 +128,33 @@ dotnet test ElectronicStore.Api/ElectronicStore.Api.sln
   - `RoleName`: thay chuỗi `"Admin,Employee"` trong các `[Authorize]`
 
 **Xong khi:** DB dựng được từ migration (không cần `.bak`), không còn chuỗi trạng thái gõ tay, test Phase 1 vẫn xanh.
+
+### Kết quả
+
+- `Data/Configurations/`: 24 file cấu hình. Script tạo schema từ model mới giống hệt từng dòng với model scaffold cũ.
+- `Data/Migrations/`: migration `InitialCreate`, seed 3 role với Id cố định 1, 2, 3 (`Accounts.RoleID` mặc định là 3).
+- App tự chạy migration khi khởi động (`DatabaseMigrator`). Database đã có bảng nhưng chưa có `__EFMigrationsHistory` (khôi phục từ `.bak` cũ) thì được đánh dấu đã có `InitialCreate` rồi mới migrate tiếp.
+- CI chạy `dotnet ef migrations has-pending-model-changes`: sửa entity mà quên tạo migration thì CI đỏ.
+- Docker: `api` chờ SQL Server healthy; khôi phục từ `.bak` chuyển sang profile `restore`, chỉ chạy khi gọi rõ.
+- Enum nằm trong `Data/Enums/`. Database và JSON giữ nguyên chuỗi cũ: enum được gắn `JsonStringEnumConverter`, riêng `DiscountType` lưu và trả về chữ thường (`percent`, `amount`).
+- Role dùng hằng số `RoleNames` (`Admin`, `Employee`, `Customer`, `Staff` = `"Admin,Employee"`), vì `[Authorize]` cần hằng số lúc compile.
+- Thêm `StatusFieldContractTests` chốt chuỗi trạng thái trong request, response và database. Tổng 95 test.
+
+**Thay đổi hành vi (có chủ ý):** tạo hoặc sửa voucher với `discountType` không phải `percent`/`amount` giờ trả 400. Trước đây giá trị lạ vẫn được lưu và voucher đó không bao giờ giảm giá.
+
+**Trước khi chạy trên database thật:** giá trị nằm ngoài enum sẽ làm lỗi khi đọc bản ghi. Kiểm tra trước bằng:
+
+```sql
+SELECT 'Orders.Status', Status FROM Orders WHERE Status NOT IN ('Pending','Processing','Shipping','Delivered','Cancelled','UnPaid')
+UNION ALL SELECT 'Orders.PaymentMethod', PaymentMethod FROM Orders WHERE PaymentMethod NOT IN ('COD','VNPay')
+UNION ALL SELECT 'Payments.Status', Status FROM Payments WHERE Status NOT IN ('UnPaid','Paid','Refunded')
+UNION ALL SELECT 'Payments.Method', Method FROM Payments WHERE Method NOT IN ('COD','VNPay')
+UNION ALL SELECT 'Imports.Status', Status FROM Imports WHERE Status NOT IN ('Pending','Delivered','Cancelled')
+UNION ALL SELECT 'Imports.PaymentStatus', PaymentStatus FROM Imports WHERE PaymentStatus NOT IN ('UnPaid','Paid')
+UNION ALL SELECT 'Voucher.DiscountType', DiscountType FROM Voucher WHERE DiscountType NOT IN ('percent','amount')
+```
+
+Kết quả phải rỗng (đã kiểm chứng: EF báo lỗi `Cannot convert string value ... to any value in the mapped enum`). Sai chữ hoa thường như `delivered` thì vẫn đọc được và được ghi lại đúng chuẩn ở lần lưu sau.
 
 ## Phase 3: Dựng khung solution (2–3 ngày)
 
@@ -228,6 +255,7 @@ TimestampUtc, IpAddress, TraceId
 - Serilog log có cấu trúc kèm TraceId; health check `/health` cho DB và Qdrant.
 - Rate limiting cho đăng nhập và OTP; CORS chỉ cho phép domain frontend; bỏ mount `docker.sock`.
 - Giảm warning về 0 (hiện khoảng 210), rồi bật `TreatWarningsAsErrors`.
+- Docker: gom file `.bak` cần khôi phục vào một thư mục riêng (hiện mount thẳng `data.bak`, thiếu file thì Docker tạo thư mục rỗng cùng tên), tách tên file sao lưu khỏi tên file khôi phục (`init-from-bak.sh` có thể lấy nhầm `ElectronicStore.bak` do `backup-db.sh` tạo ra).
 
 ---
 
