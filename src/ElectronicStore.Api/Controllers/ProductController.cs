@@ -1,9 +1,9 @@
 using System.Text.Json;
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Helper;
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,11 +14,11 @@ namespace ElectronicStore.Api.Controllers
     [ApiController]
     public class ProductsController : ControllerBase
     {
-        private readonly ElectronicStoreContext _context;
+        private readonly AppDbContext _context;
         private readonly IWebHostEnvironment _env;
         private readonly IConfiguration _config;
 
-        public ProductsController(ElectronicStoreContext context, IWebHostEnvironment env, IConfiguration config)
+        public ProductsController(AppDbContext context, IWebHostEnvironment env, IConfiguration config)
         {
             _context = context;
             _env = env;

@@ -3,11 +3,11 @@ using System.Net;
 using System.Net.Mail;
 using System.Security.Claims;
 using System.Text;
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Service;
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -23,12 +23,12 @@ namespace ElectronicStore.Api.Controllers
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
-        private readonly ElectronicStoreContext _db;
+        private readonly AppDbContext _db;
         private readonly TokenService _tokenService;
         private readonly IConfiguration _config;
         private readonly EmailService _emailService;
 
-        public AuthController(ElectronicStoreContext db, TokenService tokenService, IConfiguration config, EmailService emailService)
+        public AuthController(AppDbContext db, TokenService tokenService, IConfiguration config, EmailService emailService)
         {
             _db = db;
             _tokenService = tokenService;

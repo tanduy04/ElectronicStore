@@ -1,10 +1,10 @@
 using System.Buffers.Text;
 using System.Text;
 using System.Text.Json;
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Models;
 using ElectronicStore.Api.Services;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Qdrant.Client;
 using Qdrant.Client.Grpc;
@@ -19,7 +19,7 @@ namespace ElectronicStore.Api.Services
         private readonly QdrantService _qdrantService;
         private readonly IConfiguration _configuration;
         private readonly ILogger<HybridRagChatbotService> _logger;
-        private readonly ElectronicStoreContext _dbContext;
+        private readonly AppDbContext _dbContext;
 
 
         public HybridRagChatbotService(
@@ -27,7 +27,7 @@ namespace ElectronicStore.Api.Services
             QdrantService qdrantService,
             IConfiguration configuration,
             ILogger<HybridRagChatbotService> logger,
-            ElectronicStoreContext dbContext) // THÊM DbContext
+            AppDbContext dbContext) // THÊM DbContext
         {
             _geminiService = geminiService;
             _qdrantService = qdrantService;

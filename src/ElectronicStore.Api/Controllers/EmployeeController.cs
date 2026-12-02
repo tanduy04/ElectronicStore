@@ -1,8 +1,8 @@
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Helper;
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -14,11 +14,11 @@ namespace ElectronicStore.Api.Controllers
     [ApiController]
     public class EmployeeController : ControllerBase
     {
-        private readonly ElectronicStoreContext _context;
+        private readonly AppDbContext _context;
         private readonly IWebHostEnvironment _env;
         private readonly IConfiguration _config;
 
-        public EmployeeController(ElectronicStoreContext context, IWebHostEnvironment env, IConfiguration config)
+        public EmployeeController(AppDbContext context, IWebHostEnvironment env, IConfiguration config)
         {
             _context = context;
             _env = env;

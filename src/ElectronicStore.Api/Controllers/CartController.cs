@@ -1,6 +1,6 @@
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -13,10 +13,10 @@ namespace ElectronicStore.Api.Controllers
     [Authorize]
     public class CartController : ControllerBase
     {
-        private readonly ElectronicStoreContext _context;
+        private readonly AppDbContext _context;
         private readonly IConfiguration _config;
 
-        public CartController(ElectronicStoreContext context, IConfiguration config)
+        public CartController(AppDbContext context, IConfiguration config)
         {
             _context = context;
             _config = config;

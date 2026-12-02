@@ -1,8 +1,8 @@
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Helper;
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,10 +13,10 @@ namespace ElectronicStore.Api.Controllers
     [ApiController]
     public class FlashSaleController : ControllerBase
     {
-        private readonly ElectronicStoreContext _context;
+        private readonly AppDbContext _context;
         private readonly IConfiguration _config;
 
-        public FlashSaleController(ElectronicStoreContext context, IConfiguration config)
+        public FlashSaleController(AppDbContext context, IConfiguration config)
         {
             _context = context;
             _config = config;

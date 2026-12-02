@@ -35,7 +35,8 @@ jobs:
         run: |
           dotnet tool restore
           dotnet ef migrations has-pending-model-changes \
-            --project src/ElectronicStore.Api --no-build --configuration Release
+            --project src/ElectronicStore.Infrastructure --startup-project src/ElectronicStore.Api \
+            --no-build --configuration Release
 
       - name: Test
         run: dotnet test "$SOLUTION" --no-build --configuration Release --verbosity normal

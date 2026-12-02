@@ -1,6 +1,6 @@
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,9 +13,9 @@ namespace ElectronicStore.Api.Controllers
     [ApiController]
     public class SupplierController : ControllerBase
     {
-        private readonly ElectronicStoreContext _context;
+        private readonly AppDbContext _context;
 
-        public SupplierController(ElectronicStoreContext context)
+        public SupplierController(AppDbContext context)
         {
             _context= context;
         }

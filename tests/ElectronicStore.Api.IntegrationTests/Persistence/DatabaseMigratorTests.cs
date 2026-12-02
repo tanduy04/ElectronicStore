@@ -1,6 +1,6 @@
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,7 +19,7 @@ public class DatabaseMigratorTests(ApiFactory factory)
         }.ConnectionString;
         await using var services = new ServiceCollection()
             .AddLogging()
-            .AddDbContext<ElectronicStoreContext>(o => o.UseSqlServer(connectionString))
+            .AddDbContext<AppDbContext>(o => o.UseSqlServer(connectionString))
             .BuildServiceProvider();
 
         // EnsureCreated builds the same schema as the old backup, without a migration history.
@@ -42,9 +42,9 @@ public class DatabaseMigratorTests(ApiFactory factory)
         });
     }
 
-    private static async Task WithDbAsync(IServiceProvider services, Func<ElectronicStoreContext, Task> action)
+    private static async Task WithDbAsync(IServiceProvider services, Func<AppDbContext, Task> action)
     {
         await using var scope = services.CreateAsyncScope();
-        await action(scope.ServiceProvider.GetRequiredService<ElectronicStoreContext>());
+        await action(scope.ServiceProvider.GetRequiredService<AppDbContext>());
     }
 }

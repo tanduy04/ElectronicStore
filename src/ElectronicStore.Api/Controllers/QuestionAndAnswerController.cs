@@ -1,7 +1,7 @@
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,9 +12,9 @@ namespace ElectronicStore.Api.Controllers
     [ApiController]
     public class QuestionAndAnswerController : ControllerBase
     {
-        private readonly ElectronicStoreContext _context;
+        private readonly AppDbContext _context;
 
-        public QuestionAndAnswerController(ElectronicStoreContext context)
+        public QuestionAndAnswerController(AppDbContext context)
         {
             _context = context;
         }

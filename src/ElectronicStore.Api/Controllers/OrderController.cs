@@ -3,12 +3,12 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using ElectronicStore.Api.Common;
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Helper;
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -23,9 +23,9 @@ namespace ElectronicStore.Api.Controllers
     {
         private readonly EmailService _emailService;
         private readonly IConfiguration _config;
-        private readonly ElectronicStoreContext _context;
+        private readonly AppDbContext _context;
 
-        public OrderController(ElectronicStoreContext context, IConfiguration config, EmailService emailService)
+        public OrderController(AppDbContext context, IConfiguration config, EmailService emailService)
         {
             _emailService= emailService;
             _config = config;

@@ -50,11 +50,13 @@ dotnet run
 
 Ở môi trường Development, connection string mặc định trỏ tới SQL Server local (`Data Source=.`, Windows Authentication), xem `appsettings.Development.json`. Swagger: http://localhost:5111/swagger
 
-App tự tạo database và chạy migration khi khởi động. Đổi entity hoặc cấu hình trong `Data/Configurations` thì tạo migration mới (CI sẽ báo lỗi nếu quên):
+App tự tạo database và chạy migration khi khởi động. Đổi entity (`src/ElectronicStore.Domain`) hoặc cấu hình EF (`src/ElectronicStore.Infrastructure/Persistence/Configurations`) thì tạo migration mới, chạy từ gốc repo (CI sẽ báo lỗi nếu quên):
 
 ```bash
 dotnet tool restore
-dotnet ef migrations add <TenMigration> -o Data/Migrations
+dotnet ef migrations add <TenMigration> \
+  --project src/ElectronicStore.Infrastructure --startup-project src/ElectronicStore.Api \
+  -o Persistence/Migrations
 ```
 
 ## Chạy test

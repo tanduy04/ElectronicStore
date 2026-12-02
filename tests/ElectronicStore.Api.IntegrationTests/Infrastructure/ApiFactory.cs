@@ -1,5 +1,5 @@
-using ElectronicStore.Api.Data;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -59,16 +59,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Emails.Clear();
     }
 
-    public async Task WithDbAsync(Func<ElectronicStoreContext, Task> action)
+    public async Task WithDbAsync(Func<AppDbContext, Task> action)
     {
         using var scope = Services.CreateScope();
-        await action(scope.ServiceProvider.GetRequiredService<ElectronicStoreContext>());
+        await action(scope.ServiceProvider.GetRequiredService<AppDbContext>());
     }
 
-    public async Task<T> WithDbAsync<T>(Func<ElectronicStoreContext, Task<T>> action)
+    public async Task<T> WithDbAsync<T>(Func<AppDbContext, Task<T>> action)
     {
         using var scope = Services.CreateScope();
-        return await action(scope.ServiceProvider.GetRequiredService<ElectronicStoreContext>());
+        return await action(scope.ServiceProvider.GetRequiredService<AppDbContext>());
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

@@ -1,10 +1,11 @@
 using System.Text;
 using ElectronicStore.Api.Common;
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Service;
 using ElectronicStore.Api.Service.MailService;
 using ElectronicStore.Api.Services;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -55,10 +56,7 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-builder.Services.AddDbContext<ElectronicStoreContext>(options =>
-{
-    options.UseSqlServer(builder.Configuration.GetConnectionString("ElectronicStoreConnection"));
-});
+builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

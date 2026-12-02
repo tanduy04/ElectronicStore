@@ -1,8 +1,8 @@
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Helper;
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,9 +15,9 @@ namespace ElectronicStore.Api.Controllers
     {
         private readonly IWebHostEnvironment _env;
         private readonly IConfiguration _config;
-        private readonly ElectronicStoreContext _context;
+        private readonly AppDbContext _context;
 
-        public BrandsController(IWebHostEnvironment env, IConfiguration config, ElectronicStoreContext context)
+        public BrandsController(IWebHostEnvironment env, IConfiguration config, AppDbContext context)
         {
             _env = env;
             _config = config;

@@ -1,8 +1,8 @@
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -15,9 +15,9 @@ namespace ElectronicStore.Api.Controllers
     [Authorize(Roles = RoleNames.Staff)]
     public class VoucherController : ControllerBase
     {
-        private readonly ElectronicStoreContext _context;
+        private readonly AppDbContext _context;
 
-        public VoucherController(ElectronicStoreContext context)
+        public VoucherController(AppDbContext context)
         {
             _context = context;
         }

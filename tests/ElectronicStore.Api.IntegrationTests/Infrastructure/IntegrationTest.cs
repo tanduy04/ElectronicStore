@@ -1,8 +1,8 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using ElectronicStore.Api.Data;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 
 namespace ElectronicStore.Api.IntegrationTests.Infrastructure;
 
@@ -24,9 +24,9 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    protected Task WithDbAsync(Func<ElectronicStoreContext, Task> action) => Factory.WithDbAsync(action);
+    protected Task WithDbAsync(Func<AppDbContext, Task> action) => Factory.WithDbAsync(action);
 
-    protected Task<T> WithDbAsync<T>(Func<ElectronicStoreContext, Task<T>> action) => Factory.WithDbAsync(action);
+    protected Task<T> WithDbAsync<T>(Func<AppDbContext, Task<T>> action) => Factory.WithDbAsync(action);
 
     /// <summary>Logs in through the real endpoint and returns a client carrying the access token.</summary>
     protected async Task<HttpClient> LoginAsync(string username, string password = TestData.Password)

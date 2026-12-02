@@ -1,7 +1,7 @@
-using ElectronicStore.Api.Data;
 using ElectronicStore.Api.Models;
 using ElectronicStore.Api.Services;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,14 +11,14 @@ namespace ElectronicStore.Api.Controllers
     [ApiController]
     public class ChatbotController : ControllerBase
     {
-        private readonly ElectronicStoreContext _dbContext;
+        private readonly AppDbContext _dbContext;
         private readonly HybridRagChatbotService _chatbotService;
         private readonly ILogger<ChatbotController> _logger;
 
         public ChatbotController(
             HybridRagChatbotService chatbotService,
             ILogger<ChatbotController> logger,
-            ElectronicStoreContext dbContext) // THÊM
+            AppDbContext dbContext) // THÊM
         {
             _chatbotService = chatbotService;
             _logger = logger;
