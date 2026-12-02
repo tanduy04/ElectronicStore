@@ -106,10 +106,3 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
 [CollectionDefinition(nameof(ApiCollection))]
 public sealed class ApiCollection : ICollectionFixture<ApiFactory>;
-
-public static class Roles
-{
-    public const string Admin = "Admin";
-    public const string Employee = "Employee";
-    public const string Customer = "Customer";
-}

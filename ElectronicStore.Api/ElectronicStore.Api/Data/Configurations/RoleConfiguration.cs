@@ -15,8 +15,8 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
 
         // Accounts.RoleID defaults to 3, so the ids are part of the schema contract.
         builder.HasData(
-            new Role { RoleId = 1, RoleName = "Admin" },
-            new Role { RoleId = 2, RoleName = "Employee" },
-            new Role { RoleId = 3, RoleName = "Customer" });
+            new Role { RoleId = 1, RoleName = RoleNames.Admin },
+            new Role { RoleId = 2, RoleName = RoleNames.Employee },
+            new Role { RoleId = 3, RoleName = RoleNames.Customer });
     }
 }

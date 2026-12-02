@@ -45,7 +45,7 @@ namespace ElectronicStore.Api.Controllers
                     return BadRequest("Email already exists");
                 if (_db.Customers.Any(a => a.Phone == dto.PhoneNumber && a.AccountId != null))
                     return BadRequest("Phone number already exists");
-                var role_custommer = _db.Roles.FirstOrDefault(r => r.RoleName == "Customer");
+                var role_custommer = _db.Roles.FirstOrDefault(r => r.RoleName == RoleNames.Customer);
                 var newAccount = new Account
                 {
                     Email = dto.Email,
@@ -210,7 +210,7 @@ namespace ElectronicStore.Api.Controllers
             {
                 var accountID = int.Parse(User.FindFirst("AccountID").Value);
                 var baseUrl = $"{Request.Scheme}://{Request.Host}/";
-                if (User.IsInRole("Customer"))
+                if (User.IsInRole(RoleNames.Customer))
                 {
                     var customer = await _db.Customers
                     .Include(c => c.Account)

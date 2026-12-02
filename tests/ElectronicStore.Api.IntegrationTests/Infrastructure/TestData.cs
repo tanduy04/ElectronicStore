@@ -43,7 +43,7 @@ public sealed class TestData(ApiFactory factory)
     public async Task<(Account Account, Customer Customer)> CustomerAsync(
         string? username = null, string? phone = null, int point = 0, bool isActive = true)
     {
-        var account = await AccountAsync(Roles.Customer, username, isActive);
+        var account = await AccountAsync(RoleNames.Customer, username, isActive);
         var customer = await factory.WithDbAsync(async db =>
         {
             var customer = new Customer
@@ -71,7 +71,7 @@ public sealed class TestData(ApiFactory factory)
         return customer;
     });
 
-    public async Task<(Account Account, Employee Employee)> EmployeeAsync(string role = Roles.Employee)
+    public async Task<(Account Account, Employee Employee)> EmployeeAsync(string role = RoleNames.Employee)
     {
         var account = await AccountAsync(role);
         var employee = await factory.WithDbAsync(async db =>
@@ -93,7 +93,7 @@ public sealed class TestData(ApiFactory factory)
         return (account, employee);
     }
 
-    public Task<(Account Account, Employee Employee)> AdminAsync() => EmployeeAsync(Roles.Admin);
+    public Task<(Account Account, Employee Employee)> AdminAsync() => EmployeeAsync(RoleNames.Admin);
 
     public Task<Category> CategoryAsync(string? name = null, bool isActive = true) => factory.WithDbAsync(async db =>
     {
@@ -170,7 +170,7 @@ public sealed class TestData(ApiFactory factory)
         {
             VoucherCode = code,
             VoucherName = $"Voucher {code}",
-            DiscountType = discountType,
+            DiscountType = Enum.Parse<DiscountType>(discountType, ignoreCase: true),
             DiscountValue = discountValue,
             Quantity = quantity,
             StartDate = start ?? DateTime.Now.AddDays(-1),

@@ -1,12 +1,13 @@
 ﻿using Docker.DotNet;
 using Docker.DotNet.Models;
+using ElectronicStore.Api.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ElectronicStore.Api.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     [Route("api/[controller]")]
     [ApiController]
     public class BackupController : ControllerBase

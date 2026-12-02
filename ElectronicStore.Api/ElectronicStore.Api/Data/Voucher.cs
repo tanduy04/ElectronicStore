@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using ElectronicStore.Api.Data.Enums;
 
 namespace ElectronicStore.Api.Data;
 
@@ -11,7 +12,7 @@ public partial class Voucher
 
     public string? VoucherName { get; set; }
 
-    public string? DiscountType { get; set; }
+    public DiscountType? DiscountType { get; set; }
 
     public decimal DiscountValue { get; set; }
 

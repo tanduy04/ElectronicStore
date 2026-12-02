@@ -63,7 +63,7 @@ namespace ElectronicStore.Api.Controllers
 
             }
             [HttpGet]
-            [Authorize(Roles = "Admin,Employee")]
+            [Authorize(Roles = RoleNames.Staff)]
             public async Task<IActionResult> GetAll(int pageNumber = 1, int pageSize = 10)
             {
                 try
@@ -134,7 +134,7 @@ namespace ElectronicStore.Api.Controllers
                         return NotFound("Customer not found.");
 
                     // Kiểm tra quyền khách hàng (Customer role)
-                    if (User.IsInRole("Customer"))
+                    if (User.IsInRole(RoleNames.Customer))
                     {
                         var accountId = int.Parse(User.FindFirst("AccountID").Value);
 
@@ -161,7 +161,7 @@ namespace ElectronicStore.Api.Controllers
 
             // GET: api/customers/search?phone=0123456789
             [HttpGet("search")]
-            [Authorize(Roles = "Admin,Employee")]
+            [Authorize(Roles = RoleNames.Staff)]
             public async Task<IActionResult> SearchByPhone(string phone)
             {
                 try
@@ -187,7 +187,7 @@ namespace ElectronicStore.Api.Controllers
 
             // PUT: api/customers/{id}
             [HttpPut("{id}")]
-            [Authorize(Roles = "Admin,Employee")]
+            [Authorize(Roles = RoleNames.Staff)]
             public async Task<IActionResult> Update(int id, [FromForm] CustomerDto dto)
             {
                 try
@@ -231,7 +231,7 @@ namespace ElectronicStore.Api.Controllers
             }
             [HttpPut]
             [Route("EditMyProfile")]
-            [Authorize(Roles = "Customer")]
+            [Authorize(Roles = RoleNames.Customer)]
             public async Task<IActionResult> Update([FromForm] CustomerProfileDto dto)
             {
                 try

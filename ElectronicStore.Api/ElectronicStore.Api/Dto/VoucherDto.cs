@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using ElectronicStore.Api.Data.Enums;
 
 namespace ElectronicStore.Api.Dto
 {
@@ -11,7 +12,7 @@ namespace ElectronicStore.Api.Dto
         public string? VoucherName { get; set; }
         [Required]
 
-        public string? DiscountType { get; set; }
+        public DiscountType? DiscountType { get; set; }
         [Required]
 
         public decimal DiscountValue { get; set; }

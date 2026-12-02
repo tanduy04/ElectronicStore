@@ -151,7 +151,7 @@ namespace ElectronicStore.Api.Controllers
 
 
         [HttpPost]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> Create([FromForm] BrandDto dto)
         {
             try
@@ -186,7 +186,7 @@ namespace ElectronicStore.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> Update(int id, [FromForm] BrandDto dto)
         {
             try
@@ -226,7 +226,7 @@ namespace ElectronicStore.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> Delete(int id)
         {
             try

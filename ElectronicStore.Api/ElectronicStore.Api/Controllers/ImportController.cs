@@ -20,7 +20,7 @@ namespace ElectronicStore.Api.Controllers
             _context=context;
         }
         [HttpGet("getall")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> GetAllImports()
         {
 
@@ -57,7 +57,7 @@ namespace ElectronicStore.Api.Controllers
             return Ok(imports);
         }
         [HttpGet("{ImportCode}")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> GetByImportCode(string ImportCode)
         {
             var imports = await _context.Imports
@@ -111,7 +111,7 @@ namespace ElectronicStore.Api.Controllers
             return impotcode;
         }
         [HttpPost("create")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> Create ([FromBody] ImportDto dto)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
@@ -186,7 +186,7 @@ namespace ElectronicStore.Api.Controllers
             
         }
         [HttpPut("update-status")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> UpdateStatusDelivered([FromForm] int importId, [FromForm] string status)
         {
             var import = await _context.Imports.FirstOrDefaultAsync(i => i.ImportId == importId && i.Status == ImportStatus.Pending);
@@ -220,7 +220,7 @@ namespace ElectronicStore.Api.Controllers
             return Ok("Status updated successfully");
         }
         [HttpPut("update-payment")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> UpdateStatusPayment(int importId)
         {
             var import = await _context.Imports.FirstOrDefaultAsync(i => i.ImportId == importId && i.Status == ImportStatus.Delivered && i.PaymentStatus == PaymentStatus.UnPaid);

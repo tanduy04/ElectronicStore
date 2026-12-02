@@ -105,7 +105,7 @@ public class CategoriesController : ControllerBase
 
 
     [HttpPost]
-    [Authorize(Roles = "Admin,Employee")]
+    [Authorize(Roles = RoleNames.Staff)]
     public async Task<IActionResult> Create([FromForm] CategoryDto dto)
     {
         try
@@ -140,7 +140,7 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "Admin,Employee")]
+    [Authorize(Roles = RoleNames.Staff)]
     public async Task<IActionResult> Update(int id, [FromForm] CategoryDto dto)
     {
         try
@@ -180,7 +180,7 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin,Employee")]
+    [Authorize(Roles = RoleNames.Staff)]
     public async Task<IActionResult> Delete(int id)
     {
         try

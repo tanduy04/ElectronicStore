@@ -20,7 +20,7 @@ namespace ElectronicStore.Api.Controllers
             _context = context;
         }
         [HttpGet]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
 
         public async Task<IActionResult> GetAllReviews(bool isactive = false)
         {
@@ -71,7 +71,7 @@ namespace ElectronicStore.Api.Controllers
 
         }
         [HttpDelete]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> DeleteReview(int reviewId)
         {
             try
@@ -90,7 +90,7 @@ namespace ElectronicStore.Api.Controllers
 
         }
         [HttpPost("replyReview")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> ReplyReview([FromForm] ReplyReview dto)
         {
             try
@@ -197,7 +197,7 @@ namespace ElectronicStore.Api.Controllers
                 if (review == null) return NotFound();
                 // Reviews are not linked to accounts, so a customer may only edit
                 // reviews left with the phone number on their own profile.
-                if (!User.IsInRole("Admin") && !User.IsInRole("Employee"))
+                if (!User.IsInRole(RoleNames.Admin) && !User.IsInRole(RoleNames.Employee))
                 {
                     var customer = await _context.Customers.FirstOrDefaultAsync(c => c.AccountId == accountID);
                     if (customer == null || string.IsNullOrEmpty(customer.Phone) || customer.Phone != review.Phone)

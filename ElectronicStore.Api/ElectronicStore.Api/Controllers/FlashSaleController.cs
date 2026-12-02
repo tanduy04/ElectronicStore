@@ -194,7 +194,7 @@ namespace ElectronicStore.Api.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         [HttpPost]
         public async Task<IActionResult> CreateFlashSale([FromBody] FlashSaleDto dto)
         {
@@ -258,7 +258,7 @@ namespace ElectronicStore.Api.Controllers
                 return StatusCode(500, $"Internal server error: {ex.Message}");
             }
         }
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
 
         [HttpPost("add-flashsaleItem")]
         public async Task<IActionResult> AddFlashSaleItem( [FromBody] FlashSaleItemAddDto dto)
@@ -300,7 +300,7 @@ namespace ElectronicStore.Api.Controllers
                 return StatusCode(500, $"Internal server error: {ex.Message}");
             }
         }
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
 
         [HttpPut]
         public async Task<IActionResult> Edit(int id, [FromBody] FlashSaleEditDto dto)
@@ -339,7 +339,7 @@ namespace ElectronicStore.Api.Controllers
                 return StatusCode(500, $"Internal server error: {ex.Message}");
             }
         }
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
 
         [HttpPut("edit-flashsale-item")]
         public async Task<IActionResult> EditFlashSaleItem(int id, [FromBody] FlashSaleItemDto dto)

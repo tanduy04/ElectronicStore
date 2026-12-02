@@ -50,7 +50,7 @@ namespace ElectronicStore.Api.Controllers
             };
         }
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = RoleNames.Admin)]
         public async Task<IActionResult> GetAll(int pageNumber = 1, int pageSize = 10)
         {
             try
@@ -82,7 +82,7 @@ namespace ElectronicStore.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> GetById(int id)
         {
             try
@@ -116,7 +116,7 @@ namespace ElectronicStore.Api.Controllers
             }
         }
         [HttpGet("search")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = RoleNames.Admin)]
         public async Task<IActionResult> SearchByPhone(string phone)
         {
             try
@@ -140,7 +140,7 @@ namespace ElectronicStore.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = RoleNames.Admin)]
         public async Task<IActionResult> Update(int id, [FromForm] EmployeeDto dto)
         {
             try
@@ -188,7 +188,7 @@ namespace ElectronicStore.Api.Controllers
                     return BadRequest("Email already exists");
                 if (_context.Employees.Any(a => a.Phone == dto.PhoneNumber))
                     return BadRequest("Phone number already exists");
-                var role = await _context.Roles.FirstOrDefaultAsync(s => s.RoleName == "Employee");
+                var role = await _context.Roles.FirstOrDefaultAsync(s => s.RoleName == RoleNames.Employee);
                 if (role == null)
                     return BadRequest("Role 'Employee' not found.");
                 int roleId = role.RoleId;
@@ -234,7 +234,7 @@ namespace ElectronicStore.Api.Controllers
         }
         [HttpPut]
         [Route("EditMyProfile")]
-        [Authorize(Roles = "Employee,Admin")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> Update([FromForm] EmployeeProfileDto dto)
         {
             try

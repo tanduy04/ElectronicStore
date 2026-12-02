@@ -53,7 +53,7 @@ namespace ElectronicStore.Api.Controllers
 
         // POST: api/QuestionAndAnswer
         [HttpPost]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> Create([FromBody] QuestionAndAnswerDto dto)
         {
             try
@@ -80,7 +80,7 @@ namespace ElectronicStore.Api.Controllers
 
         // PUT: api/QuestionAndAnswer/{id}
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> Update(int id, [FromBody] QuestionAndAnswerDto dto)
         {
             try
@@ -108,7 +108,7 @@ namespace ElectronicStore.Api.Controllers
 
         // DELETE: api/QuestionAndAnswer/{id}
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> Delete(int id)
         {
             try

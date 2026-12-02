@@ -1,4 +1,5 @@
 ﻿using ElectronicStore.Api.Data;
+using ElectronicStore.Api.Data.Enums;
 using ElectronicStore.Api.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -9,7 +10,7 @@ namespace ElectronicStore.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin,Employee")]
+    [Authorize(Roles = RoleNames.Staff)]
     public class VoucherController : ControllerBase
     {
         private readonly ElectronicStoreContext _context;

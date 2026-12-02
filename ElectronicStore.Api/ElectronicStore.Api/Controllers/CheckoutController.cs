@@ -123,11 +123,11 @@ namespace ElectronicStore.Api.Controllers
                         ;
                     if (voucher != null)
                     {
-                        if (voucher.DiscountType == "percent")
+                        if (voucher.DiscountType == DiscountType.Percent)
                         {
                             discountVoucher = totalAmount * (voucher.DiscountValue / 100);
                         }
-                        else if (voucher.DiscountType == "amount")
+                        else if (voucher.DiscountType == DiscountType.Amount)
                         {
                             discountVoucher = voucher.DiscountValue;
                         }
@@ -231,7 +231,7 @@ namespace ElectronicStore.Api.Controllers
             }
         }
         [HttpPost("CreateVnPayPayment")]
-        [Authorize(Roles = "Customer")]
+        [Authorize(Roles = RoleNames.Customer)]
         public async Task<IActionResult> CreateVnPayPayment(CheckoutCartDto dto)
         {
             using var transaction = await _context.Database.BeginTransactionAsync();
@@ -297,11 +297,11 @@ namespace ElectronicStore.Api.Controllers
                         && v.Quantity > 0);
                     if (voucher != null)
                     {
-                        if (voucher.DiscountType == "percent")
+                        if (voucher.DiscountType == DiscountType.Percent)
                         {
                             discountVoucher = totalAmount * (voucher.DiscountValue / 100);
                         }
-                        else if (voucher.DiscountType == "amount")
+                        else if (voucher.DiscountType == DiscountType.Amount)
                         {
                             discountVoucher = voucher.DiscountValue;
                         }
@@ -497,11 +497,11 @@ namespace ElectronicStore.Api.Controllers
                         ;
                     if (voucher != null)
                     {
-                        if (voucher.DiscountType == "percent")
+                        if (voucher.DiscountType == DiscountType.Percent)
                         {
                             discountVoucher = totalAmount * (voucher.DiscountValue / 100);
                         }
-                        else if (voucher.DiscountType == "amount")
+                        else if (voucher.DiscountType == DiscountType.Amount)
                         {
                             discountVoucher = voucher.DiscountValue;
                         }

@@ -10,7 +10,7 @@ namespace ElectronicStore.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin,Employee")]
+    [Authorize(Roles = RoleNames.Staff)]
     public class StatisticsController : ControllerBase
     {
         private readonly ElectronicStoreContext _context;

@@ -34,7 +34,7 @@ namespace ElectronicStore.Api.Controllers
 
         // Lấy tất cả đơn hàng
         [HttpGet("getAll")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> GetAll(int pageNumber = 1, int pageSize = 10)
         {
             if (pageNumber <= 0) pageNumber = 1;
@@ -90,7 +90,7 @@ namespace ElectronicStore.Api.Controllers
             });
         }
         [HttpGet("filter")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> FilterOrders(string status, int pageNumber = 1, int pageSize = 10)
         {
             if (pageNumber <= 0) pageNumber = 1;
@@ -161,7 +161,7 @@ namespace ElectronicStore.Api.Controllers
 
         // Lấy đơn hàng theo OrderCode
         [HttpGet("getByOrderCode/{orderCode}")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> GetByOrderCode(string orderCode)
         {
             var baseUrl = GetBaseUrl();
@@ -206,7 +206,7 @@ namespace ElectronicStore.Api.Controllers
 
         // Lấy đơn hàng theo customerId từ token
         [HttpGet("getByCustomer")]
-        [Authorize(Roles = "Customer")]
+        [Authorize(Roles = RoleNames.Customer)]
         public async Task<IActionResult> GetByCustomer()
         {
             var baseUrl = GetBaseUrl();
@@ -256,7 +256,7 @@ namespace ElectronicStore.Api.Controllers
             return Ok(orders);
         }
         [HttpPut("update-status/{OrderCode}")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> UpdateOrderStatus(string OrderCode, [FromBody] string newStatus)
         {
             try
@@ -320,7 +320,7 @@ namespace ElectronicStore.Api.Controllers
                 var role = User.FindFirst(ClaimTypes.Role)?.Value;
 
                 Order order = null;
-                if (role == "Customer")
+                if (role == RoleNames.Customer)
                 {
                     var accountId = User.Claims.FirstOrDefault(c => c.Type == "AccountID")?.Value;
                     order = await _context.Orders.Include(o => o.Customer).ThenInclude(ac => ac.Account).FirstOrDefaultAsync(o => o.OrderCode == OrderCode && o.Customer.AccountId == int.Parse(accountId));

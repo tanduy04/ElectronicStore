@@ -70,7 +70,7 @@ namespace ElectronicStore.Api.Controllers
         }
 
         [HttpGet("FilterBySupllierID{id}")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> GetBySupllierId(int id, string? sortBy = "CreatedAt", string? sortOrder = "desc", int pageNumber = 1, int pageSize = 12)
         {
             try
@@ -161,7 +161,7 @@ namespace ElectronicStore.Api.Controllers
 
         // POST: api/products
         [HttpPost]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> Create([FromForm] ProductDto dto)
         {
             try
@@ -226,7 +226,7 @@ namespace ElectronicStore.Api.Controllers
         }
         // PUT: api/products/{id}
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> Update(int id, [FromForm] ProductDto dto)
         {
             try
@@ -303,7 +303,7 @@ namespace ElectronicStore.Api.Controllers
 
         // DELETE: api/products/{id}
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin,Employee")]
+        [Authorize(Roles = RoleNames.Staff)]
         public async Task<IActionResult> Delete(int id)
         {
             try

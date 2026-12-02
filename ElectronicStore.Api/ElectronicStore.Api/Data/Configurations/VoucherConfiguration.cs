@@ -1,3 +1,4 @@
+using ElectronicStore.Api.Data.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -14,7 +15,12 @@ public class VoucherConfiguration : IEntityTypeConfiguration<Voucher>
         builder.HasIndex(e => e.VoucherCode, "UQ__Voucher__7F0ABCA9AD400CC0").IsUnique();
 
         builder.Property(e => e.VoucherId).HasColumnName("VoucherID");
-        builder.Property(e => e.DiscountType).HasMaxLength(50);
+        builder.Property(e => e.DiscountType)
+            .HasMaxLength(50)
+            // Existing rows hold "percent" and "amount".
+            .HasConversion(
+                v => v.ToString().ToLowerInvariant(),
+                v => Enum.Parse<DiscountType>(v, true));
         builder.Property(e => e.DiscountValue).HasColumnType("decimal(18, 2)");
         builder.Property(e => e.EndDate).HasColumnType("datetime");
         builder.Property(e => e.IsActive).HasDefaultValue(true);
