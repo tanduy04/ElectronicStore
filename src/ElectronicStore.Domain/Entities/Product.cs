@@ -22,7 +22,7 @@ public class Product : SoftDeletableEntity
 
     public decimal OriginalPrice { get; private set; }
 
-    // Cart and Checkout still set these two directly; they turn private when those modules become use cases.
+    // Checkout still sets these two directly; they turn private when it becomes a use case.
     public decimal SellPrice { get; set; }
 
     public int StockQuantity { get; set; }
@@ -56,6 +56,9 @@ public class Product : SoftDeletableEntity
     public virtual ICollection<ProductReview> ProductReviews { get; private set; } = new List<ProductReview>();
 
     public virtual Supplier? Supplier { get; private set; }
+
+    /// <summary>Whether <paramref name="quantity"/> units can be taken from stock right now.</summary>
+    public bool HasInStock(int quantity) => StockQuantity >= quantity;
 
     public static Product Create(ProductDetails details)
     {

@@ -194,7 +194,7 @@ public sealed class TestData(ApiFactory factory)
 
     public Task CartItemAsync(int accountId, int productId, int quantity) => factory.WithDbAsync(async db =>
     {
-        db.Carts.Add(new Cart { CartId = accountId, ProductId = productId, Quantity = quantity });
+        db.Carts.Add(Cart.Create(accountId, productId, quantity));
         await db.SaveChangesAsync();
     });
 

@@ -9,7 +9,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
-- [ ] Phase 5: Chuyển từng module. Xong module 1–5 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale), 263 test
+- [ ] Phase 5: Chuyển từng module. Xong module 1–6 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart), 267 test
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
 
@@ -104,7 +104,7 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 | 10 | ~~Danh sách sản phẩm trả 500 nếu có sản phẩm không có nhà cung cấp~~ (đã sửa ở Phase 5) | Trung bình | `ProductTests.GetAll_lists_a_product_without_supplier` |
 | 11 | Checkout không đăng nhập không gửi mail xác nhận, kể cả khi số điện thoại thuộc khách có tài khoản | Thấp | `GuestCheckoutTests.Guest_order_reuses_…` |
 | 12 | ~~Đăng ký bằng số điện thoại của khách vãng lai tạo ra 2 bản ghi Customer~~ (đã sửa ở Phase 5) | Thấp | `AuthTests.Register_with_guest_phone_links_the_guest_record` |
-| 13 | Thêm vào giỏ không kiểm tra sản phẩm đã ẩn (`IsActive = false`) | Thấp | `CartTests.Add_inactive_product_is_currently_allowed` |
+| 13 | ~~Thêm vào giỏ không kiểm tra sản phẩm đã ẩn (`IsActive = false`)~~ (đã sửa ở Phase 5) | Thấp | `CartTests.Add_hidden_product_returns_400` |
 | 14 | Checkout COD gửi mail sau khi commit; nếu SMTP lỗi thì trả 500 dù đơn đã tạo | Thấp | (chưa có test: cần SMTP lỗi) |
 | 15 | ~~Tạo nhân viên đặt mật khẩu mặc định bằng chính username~~ (đã sửa ở Phase 5) | Cao | `EmployeeTests.Admin_creates_an_employee_who_gets_a_random_password_by_email` |
 
@@ -249,7 +249,7 @@ TimestampUtc, IpAddress, TraceId
 | 3 ✅ | Account/Auth, Customer, Employee | JWT, BCrypt nằm sau interface |
 | 4 ✅ | ProductReview, QuestionAndAnswer | |
 | 5 ✅ | Voucher, FlashSale | Quy tắc giảm giá nằm trong Domain |
-| 6 | Cart | |
+| 6 ✅ | Cart | |
 | 7 | Import | Tăng tồn kho |
 | 8 | Order | State machine: `order.Ship()`, `order.Cancel()` tự kiểm tra trạng thái hợp lệ |
 | 9 | Checkout + VNPay | `IPaymentGateway`, callback idempotent |
@@ -341,6 +341,15 @@ TimestampUtc, IpAddress, TraceId
   - Danh sách voucher chỉ trả các trường của voucher, không còn lộ cột audit và xoá mềm. Sản phẩm không có ảnh chính trong flash sale có `imageUrl` là `null` thay vì đường dẫn thư mục.
   - `get-price-flashsale` với sản phẩm không tồn tại trả 404 có `code`.
 - **Bug đã sửa thêm:** tạo flash sale có sản phẩm không tồn tại vẫn để lại flash sale rỗng nếu lỗi xảy ra ngoài transaction.
+
+### Kết quả module 6 (Cart)
+
+- `Cart` chỉ đổi qua `Create`, `Add`, `ChangeQuantity`; số lượng phải lớn hơn 0. Kiểm tra tồn kho dùng `Product.HasInStock`, dùng chung cho thêm và sửa giỏ (`CartStock.CheckAsync`).
+- Xem giỏ hàng chạy một query, lấy luôn giá flash sale và ảnh chính (trước đây mỗi dòng hai query: N+1). Xoá một dòng và xoá cả giỏ dùng `ExecuteDelete`, không tải dữ liệu lên.
+- **Thay đổi hành vi (có chủ ý):**
+  - Thêm sản phẩm đã ẩn vào giỏ trả 400 `Cart.ProductUnavailable` (sửa bug #13).
+  - Số lượng 0 hoặc âm khi thêm hoặc sửa giỏ trả 400 validation (trước đây lưu dòng có số lượng 0).
+  - Lỗi trả ProblemDetails có `code` (`Cart.InsufficientStock`, `Cart.ItemNotFound`) thay vì chuỗi hoặc `{ message }`. Thông báo thành công giữ nguyên `{ message }`.
 
 ## Phase 6: Domain event + Outbox (3–4 ngày)
 

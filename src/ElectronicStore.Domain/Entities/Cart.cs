@@ -2,16 +2,37 @@ using ElectronicStore.Domain.Common;
 
 namespace ElectronicStore.Domain.Entities;
 
+/// <summary>One product line in an account's cart.</summary>
 [AuditIgnore]
 public class Cart
 {
-    public int CartId { get; set; }
+    private Cart()
+    {
+    }
 
-    public int ProductId { get; set; }
+    /// <summary>The owner's account id: each account has a single cart.</summary>
+    public int CartId { get; private set; }
 
-    public int Quantity { get; set; }
+    public int ProductId { get; private set; }
 
-    public virtual Account CartNavigation { get; set; } = null!;
+    public int Quantity { get; private set; }
 
-    public virtual Product Product { get; set; } = null!;
+    public virtual Account CartNavigation { get; private set; } = null!;
+
+    public virtual Product Product { get; private set; } = null!;
+
+    public static Cart Create(int accountId, int productId, int quantity)
+    {
+        var line = new Cart { CartId = accountId, ProductId = productId };
+        line.ChangeQuantity(quantity);
+        return line;
+    }
+
+    public void Add(int quantity) => ChangeQuantity(Quantity + quantity);
+
+    public void ChangeQuantity(int quantity)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity, nameof(quantity));
+        Quantity = quantity;
+    }
 }

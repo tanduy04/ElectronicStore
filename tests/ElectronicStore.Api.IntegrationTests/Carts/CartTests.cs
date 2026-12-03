@@ -37,8 +37,7 @@ public class CartTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.PostAsJsonAsync("api/Cart/add", new { productId = product.ProductId, quantity = 2 });
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("insufficient inventory", await response.Content.ReadAsStringAsync());
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Cart.InsufficientStock");
         Assert.Equal(2, await CartQuantityAsync(account.AccountId, product.ProductId));
     }
 
@@ -50,11 +49,11 @@ public class CartTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.PostAsJsonAsync("api/Cart/add", new { productId = 999, quantity = 1 });
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Cart.ProductUnavailable");
     }
 
     [Fact]
-    public async Task Add_inactive_product_is_currently_allowed()
+    public async Task Add_hidden_product_returns_400()
     {
         var (account, _) = await Data.CustomerAsync();
         var product = await Data.ProductAsync(isActive: false);
@@ -62,7 +61,24 @@ public class CartTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.PostAsJsonAsync("api/Cart/add", new { productId = product.ProductId, quantity = 1 });
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Cart.ProductUnavailable");
+        Assert.Null(await CartQuantityAsync(account.AccountId, product.ProductId));
+    }
+
+    [Fact]
+    public async Task Zero_quantity_is_rejected()
+    {
+        var (account, _) = await Data.CustomerAsync();
+        var product = await Data.ProductAsync();
+        await Data.CartItemAsync(account.AccountId, product.ProductId, 1);
+        var client = await LoginAsync(account);
+
+        var add = await client.PostAsJsonAsync("api/Cart/add", new { productId = product.ProductId, quantity = 0 });
+        var update = await client.PutAsJsonAsync("api/Cart/update", new { productId = product.ProductId, quantity = 0 });
+
+        await AssertValidationErrorAsync(add, "Quantity");
+        await AssertValidationErrorAsync(update, "Quantity");
+        Assert.Equal(1, await CartQuantityAsync(account.AccountId, product.ProductId));
     }
 
     [Fact]
@@ -77,7 +93,7 @@ public class CartTests(ApiFactory factory) : IntegrationTest(factory)
         var tooMany = await client.PutAsJsonAsync("api/Cart/update", new { productId = product.ProductId, quantity = 6 });
 
         Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, tooMany.StatusCode);
+        await AssertProblemAsync(tooMany, HttpStatusCode.BadRequest, "Cart.InsufficientStock");
         Assert.Equal(4, await CartQuantityAsync(account.AccountId, product.ProductId));
     }
 
@@ -93,7 +109,7 @@ public class CartTests(ApiFactory factory) : IntegrationTest(factory)
         var again = await client.DeleteAsync($"api/Cart/remove/{product.ProductId}");
 
         Assert.Equal(HttpStatusCode.OK, removed.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
+        await AssertProblemAsync(again, HttpStatusCode.NotFound, "Cart.ItemNotFound");
     }
 
     [Fact]
