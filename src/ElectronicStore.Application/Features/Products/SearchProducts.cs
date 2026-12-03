@@ -7,7 +7,7 @@ namespace ElectronicStore.Application.Features.Products;
 
 /// <summary>Products whose name contains <paramref name="Search"/>.</summary>
 public sealed record SearchProductsQuery(string? Search, string? SortBy, string? SortOrder, int Page, int PageSize)
-    : IRequest<ProductPage>, IPagedQuery;
+    : IRequest<PageResponse<ProductResponse>>, IPagedQuery;
 
 internal sealed class SearchProductsQueryValidator : AbstractValidator<SearchProductsQuery>
 {
@@ -19,9 +19,9 @@ internal sealed class SearchProductsQueryValidator : AbstractValidator<SearchPro
 }
 
 internal sealed class SearchProductsQueryHandler(IAppDbContext db, ProductReader reader)
-    : IRequestHandler<SearchProductsQuery, ProductPage>
+    : IRequestHandler<SearchProductsQuery, PageResponse<ProductResponse>>
 {
-    public Task<ProductPage> Handle(SearchProductsQuery request, CancellationToken cancellationToken) =>
+    public Task<PageResponse<ProductResponse>> Handle(SearchProductsQuery request, CancellationToken cancellationToken) =>
         reader.GetPageAsync(
             db.Products.Where(p => p.ProductName.Contains(request.Search!)),
             request.SortBy,

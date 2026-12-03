@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using ElectronicStore.Application.Common.Pagination;
 using ElectronicStore.Application.Features.ProductReviews;
 
 namespace ElectronicStore.Application.Features.Products;
@@ -56,14 +55,6 @@ public sealed record ProductResponse
     public required DateTime CreatedAt { get; init; }
 
     public required DateTime? UpdatedAt { get; init; }
-}
-
-/// <summary>One page of products, in the shape the storefront already reads.</summary>
-public sealed record ProductPage(
-    int TotalItems, int PageNumber, int PageSize, int TotalPages, IReadOnlyList<ProductResponse> Data)
-{
-    public static ProductPage From(PagedList<ProductResponse> page) =>
-        new(page.TotalCount, page.Page, page.PageSize, page.TotalPages, page.Items);
 }
 
 public sealed record ProductStockResponse(int StockQuantity);

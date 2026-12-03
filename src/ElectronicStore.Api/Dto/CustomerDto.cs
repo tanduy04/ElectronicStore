@@ -1,47 +1,42 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ElectronicStore.Api.Common;
+using ElectronicStore.Application.Features.Customers;
 
-namespace ElectronicStore.Api.Dto
+namespace ElectronicStore.Api.Dto;
+
+/// <summary>Form staff use to edit a customer; validated by the use case.</summary>
+public sealed class CustomerDto
 {
-    public class CustomerDto
-    {
-        [Required]
-        [EmailAddress(ErrorMessage = "Invalid email address")]
-        public string Email { get; set; }
-        [Required]
-        [RegularExpression(@"^0\d{9}$", ErrorMessage = "Phone number must be 10 digits starting with 0")]
-        public string PhoneNumber { get; set; }
-        [Required]
+    public string? Email { get; set; }
 
-        public bool IsActive { get; set; }
+    public string? PhoneNumber { get; set; }
 
-        public string? Address { get; set; }
+    public bool IsActive { get; set; }
 
-        public string? FullName { get; set; }
-    }
-    public class CustomerProfileDto
-    {
-        [Required]
-        [EmailAddress(ErrorMessage = "Invalid email address")]
+    public string? Address { get; set; }
 
-        public string Email { get; set; }
-        [Required]
-        [RegularExpression(@"^0\d{9}$", ErrorMessage = "Phone number must be 10 digits starting with 0")]
+    public string? FullName { get; set; }
 
-        public string PhoneNumber { get; set; }
-        [Required]
+    public UpdateCustomerCommand ToCommand(int customerId) =>
+        new(customerId, Email, PhoneNumber, IsActive, Address, FullName);
+}
 
-        public string? Address { get; set; }
-        [Required]
+/// <summary>Form a customer uses to edit their own profile; the avatar is optional.</summary>
+public sealed class CustomerProfileDto
+{
+    public string? Email { get; set; }
 
-        public string? FullName { get; set; }
-        [Required]
+    public string? PhoneNumber { get; set; }
 
-        public IFormFile? Avatar { get; set; }
-        [Required]
+    public string? Address { get; set; }
 
-        public DateOnly? BirthDate { get; set; }
-        [Required]
+    public string? FullName { get; set; }
 
-        public byte? Gender { get; set; }
-    }
+    public IFormFile? Avatar { get; set; }
+
+    public DateOnly? BirthDate { get; set; }
+
+    public byte? Gender { get; set; }
+
+    public UpdateMyCustomerProfileCommand ToCommand() =>
+        new(Email, PhoneNumber, Address, FullName, BirthDate, Gender, Avatar.ToImageUpload());
 }

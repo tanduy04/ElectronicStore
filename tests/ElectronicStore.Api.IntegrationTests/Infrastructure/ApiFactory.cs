@@ -1,3 +1,4 @@
+using ElectronicStore.Application.Abstractions.Email;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -97,9 +98,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         builder.ConfigureTestServices(services =>
         {
-            services.RemoveAll<EmailService>();
+            services.RemoveAll<IEmailService>();
             services.AddSingleton<FakeEmailService>();
-            services.AddSingleton<EmailService>(sp => sp.GetRequiredService<FakeEmailService>());
+            services.AddSingleton<IEmailService>(sp => sp.GetRequiredService<FakeEmailService>());
         });
     }
 

@@ -131,8 +131,6 @@ public static class DependencyInjection
         services.AddSingleton<QADataService>();
         services.AddScoped<HybridRagChatbotService>();
         services.AddScoped<IVectorSearchService, VectorSearchService>();
-        services.AddScoped<TokenService>();
-        services.AddScoped<EmailService>();
 
         services.AddHttpClient("Gemini", client => client.BaseAddress = new Uri(GeminiBaseAddress));
 

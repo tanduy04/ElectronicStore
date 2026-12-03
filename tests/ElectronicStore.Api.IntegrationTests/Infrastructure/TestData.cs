@@ -1,6 +1,7 @@
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
+using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Api.IntegrationTests.Infrastructure;
@@ -17,54 +18,31 @@ public sealed class TestData(ApiFactory factory)
 
     private int Next() => Interlocked.Increment(ref _sequence);
 
-    public async Task<Account> AccountAsync(string role, string? username = null, bool isActive = true)
-    {
-        var n = Next();
-        username ??= $"{role.ToLowerInvariant()}{n:000}";
-        return await factory.WithDbAsync(async db =>
+    public Task<Account> AccountAsync(string role, string? username = null, bool isActive = true) =>
+        factory.WithDbAsync(async db =>
         {
-            var roleId = await db.Roles.Where(r => r.RoleName == role).Select(r => r.RoleId).SingleAsync();
-            var account = new Account
-            {
-                Username = username,
-                Email = $"{username}@test.local",
-                PasswordHash = PasswordHash,
-                LoginType = "Local",
-                RoleId = roleId,
-                Avatar = "default-avatar.jpg",
-                IsActive = isActive,
-            };
-            db.Accounts.Add(account);
+            var account = await NewAccountAsync(db, role, username, isActive);
             await db.SaveChangesAsync();
             return account;
         });
-    }
 
-    public async Task<(Account Account, Customer Customer)> CustomerAsync(
-        string? username = null, string? phone = null, int point = 0, bool isActive = true)
-    {
-        var account = await AccountAsync(RoleNames.Customer, username, isActive);
-        var customer = await factory.WithDbAsync(async db =>
+    public Task<(Account Account, Customer Customer)> CustomerAsync(
+        string? username = null, string? phone = null, int point = 0, bool isActive = true) =>
+        factory.WithDbAsync(async db =>
         {
-            var customer = new Customer
-            {
-                AccountId = account.AccountId,
-                FullName = $"Customer {account.Username}",
-                Phone = phone ?? $"09{Next():00000000}",
-                Address = "1 Test Street",
-                Point = point,
-            };
+            var account = await NewAccountAsync(db, RoleNames.Customer, username, isActive);
+            var customer = Customer.Register(account, $"Customer {account.Username}", phone ?? $"09{Next():00000000}");
+            customer.UpdateContact(customer.FullName, customer.Phone, "1 Test Street");
+            customer.Point = point;
             db.Customers.Add(customer);
             await db.SaveChangesAsync();
-            return customer;
+            return (account, customer);
         });
-        return (account, customer);
-    }
 
     /// <summary>A customer without an account, as created by guest checkout.</summary>
     public Task<Customer> GuestCustomerAsync(string phone) => factory.WithDbAsync(async db =>
     {
-        var customer = new Customer { FullName = "Guest", Phone = phone };
+        var customer = Customer.CreateGuest("Guest", phone, null);
         db.Customers.Add(customer);
         await db.SaveChangesAsync();
         return customer;
@@ -72,26 +50,29 @@ public sealed class TestData(ApiFactory factory)
 
     public async Task<(Account Account, Employee Employee)> EmployeeAsync(string role = RoleNames.Employee)
     {
-        var account = await AccountAsync(role);
-        var employee = await factory.WithDbAsync(async db =>
+        return await factory.WithDbAsync(async db =>
         {
-            var employee = new Employee
-            {
-                AccountId = account.AccountId,
-                FullName = $"Staff {account.Username}",
-                Phone = $"08{Next():00000000}",
-                Position = role,
-                Salary = 10_000_000,
-                HireDate = new DateOnly(2024, 1, 1),
-            };
+            var account = await NewAccountAsync(db, role, null, isActive: true);
+            var job = new EmployeeJob(role, 10_000_000, new DateOnly(2024, 1, 1), null);
+            var employee = Employee.Hire(
+                account, $"Staff {account.Username}", new DateOnly(1995, 1, 1), $"08{Next():00000000}", job);
             db.Employees.Add(employee);
             await db.SaveChangesAsync();
-            return employee;
+            return (account, employee);
         });
-        return (account, employee);
     }
 
     public Task<(Account Account, Employee Employee)> AdminAsync() => EmployeeAsync(RoleNames.Admin);
+
+    private async Task<Account> NewAccountAsync(AppDbContext db, string role, string? username, bool isActive)
+    {
+        username ??= $"{role.ToLowerInvariant()}{Next():000}";
+        var roleId = await db.Roles.Where(r => r.RoleName == role).Select(r => r.RoleId).SingleAsync();
+        var account = Account.Create(username, $"{username}@test.local", PasswordHash, roleId);
+        account.SetActive(isActive);
+        db.Accounts.Add(account);
+        return account;
+    }
 
     public Task<Category> CategoryAsync(string? name = null, bool isActive = true) => factory.WithDbAsync(async db =>
     {

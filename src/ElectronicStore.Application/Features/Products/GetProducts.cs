@@ -13,7 +13,7 @@ public sealed record GetProductsQuery(
     string? SortBy,
     string? SortOrder,
     int Page,
-    int PageSize) : IRequest<ProductPage>, IPagedQuery;
+    int PageSize) : IRequest<PageResponse<ProductResponse>>, IPagedQuery;
 
 internal sealed class GetProductsQueryValidator : AbstractValidator<GetProductsQuery>
 {
@@ -21,9 +21,9 @@ internal sealed class GetProductsQueryValidator : AbstractValidator<GetProductsQ
 }
 
 internal sealed class GetProductsQueryHandler(IAppDbContext db, ProductReader reader)
-    : IRequestHandler<GetProductsQuery, ProductPage>
+    : IRequestHandler<GetProductsQuery, PageResponse<ProductResponse>>
 {
-    public Task<ProductPage> Handle(GetProductsQuery request, CancellationToken cancellationToken)
+    public Task<PageResponse<ProductResponse>> Handle(GetProductsQuery request, CancellationToken cancellationToken)
     {
         var products = db.Products.AsQueryable();
 

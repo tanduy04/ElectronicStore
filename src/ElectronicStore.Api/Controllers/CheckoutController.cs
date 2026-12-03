@@ -1,5 +1,6 @@
 using ElectronicStore.Api.Dto;
 using ElectronicStore.Api.Helper;
+using ElectronicStore.Application.Abstractions.Email;
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
@@ -14,11 +15,11 @@ namespace ElectronicStore.Api.Controllers
     [ApiController]
     public class CheckoutController : ControllerBase
     {
-        private readonly EmailService _mailService;
+        private readonly IEmailService _mailService;
         private readonly AppDbContext _context;
         private readonly IConfiguration _config;
 
-        public CheckoutController(AppDbContext context, IConfiguration config, EmailService mailService)
+        public CheckoutController(AppDbContext context, IConfiguration config, IEmailService mailService)
         {
             _mailService = mailService;
             _context = context;
@@ -219,7 +220,7 @@ namespace ElectronicStore.Api.Controllers
                 // Lưu tất cả thay đổi
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
-                await _mailService.CreateOrderSuccess(_context.Accounts.FirstOrDefault(a => a.AccountId == int.Parse(accountId)).Email, orderCode);
+                await _mailService.SendOrderCreatedAsync(_context.Accounts.FirstOrDefault(a => a.AccountId == int.Parse(accountId)).Email, orderCode, CancellationToken.None);
 
                 return Ok(new { OrderCode = orderCode, Total = totalAmount, DiscountVoucher = discountVoucher, DiscountPoint = discountPoint, Message = "Order successful" });
             }
@@ -418,13 +419,7 @@ namespace ElectronicStore.Api.Controllers
                 var customerExist = await _context.Customers.FirstOrDefaultAsync(c => c.Phone == dto.PhoneNumber);
                 if (customerExist == null)
                 {
-                    var newcustomer = new Customer();
-                    newcustomer.AccountId = null;
-                    newcustomer.FullName = dto.FullName;
-                    newcustomer.Phone = dto.PhoneNumber;
-                    newcustomer.Address = dto.Address;
-                    newcustomer.Point = 0;
-                    newcustomer.Address = dto.Address;
+                    var newcustomer = Customer.CreateGuest(dto.FullName, dto.PhoneNumber, dto.Address);
                     _context.Customers.Add(newcustomer);
                     await _context.SaveChangesAsync();
                 }
@@ -602,7 +597,7 @@ namespace ElectronicStore.Api.Controllers
                     await transaction.CommitAsync();
                     var mail = customer?.Account?.Email;
                     if (mail != null)
-                        await _mailService.CreateOrderSuccess(mail, orderCode);
+                        await _mailService.SendOrderCreatedAsync(mail, orderCode, CancellationToken.None);
 
                     return Ok(new { OrderCode = orderCode, Total = totalAmount, DiscountVoucher = discountVoucher, DiscountPoint = discountPoint, Message = "Order successful" });
                 }
@@ -744,7 +739,7 @@ namespace ElectronicStore.Api.Controllers
                 await _context.SaveChangesAsync();
                 var mail = order.Customer?.Account?.Email;
                 if (mail != null)
-                    await _mailService.CreateOrderSuccess(mail, orderCode);
+                    await _mailService.SendOrderCreatedAsync(mail, orderCode, CancellationToken.None);
 
                 return Ok(new
                 {

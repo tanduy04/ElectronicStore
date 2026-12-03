@@ -27,7 +27,6 @@ public class UnprotectedEndpointTests(ApiFactory factory) : IntegrationTest(fact
     }
 
     [Theory]
-    [InlineData("POST", "api/Employee")]
     [InlineData("DELETE", "api/FlashSale/delete-flashsale-item?id=1")]
     [InlineData("POST", "api/Admin/index")]
     [InlineData("DELETE", "api/Admin/clear")]

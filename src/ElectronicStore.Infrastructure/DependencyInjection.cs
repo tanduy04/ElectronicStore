@@ -1,5 +1,9 @@
+using ElectronicStore.Application.Abstractions.Authentication;
 using ElectronicStore.Application.Abstractions.Data;
+using ElectronicStore.Application.Abstractions.Email;
 using ElectronicStore.Application.Abstractions.Storage;
+using ElectronicStore.Infrastructure.Authentication;
+using ElectronicStore.Infrastructure.Email;
 using ElectronicStore.Infrastructure.Options;
 using ElectronicStore.Infrastructure.Persistence;
 using ElectronicStore.Infrastructure.Persistence.Interceptors;
@@ -21,6 +25,9 @@ public static class DependencyInjection
             .AddSettings()
             .AddPersistence(configuration)
             .AddSingleton<IImageStorage, LocalImageStorage>()
+            .AddSingleton<IPasswordHasher, BCryptPasswordHasher>()
+            .AddSingleton<ITokenProvider, JwtTokenProvider>()
+            .AddSingleton<IEmailService, SmtpEmailService>()
             .AddSingleton(TimeProvider.System);
 
         return services;

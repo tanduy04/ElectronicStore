@@ -1,13 +1,13 @@
 using System.Collections.Concurrent;
+using ElectronicStore.Application.Abstractions.Email;
 using ElectronicStore.Domain.Enums;
-using Microsoft.Extensions.Configuration;
 
 namespace ElectronicStore.Api.IntegrationTests.Infrastructure;
 
 public sealed record SentEmail(string Kind, string To, string Detail);
 
 /// <summary>Records emails instead of sending them over SMTP.</summary>
-public sealed class FakeEmailService(IConfiguration config) : EmailService(config)
+public sealed class FakeEmailService : IEmailService
 {
     private readonly ConcurrentQueue<SentEmail> _sent = new();
 
@@ -15,21 +15,18 @@ public sealed class FakeEmailService(IConfiguration config) : EmailService(confi
 
     public void Clear() => _sent.Clear();
 
-    public override Task SendForgotPasswordEmail(string email, string username, string newPassword)
-    {
-        _sent.Enqueue(new SentEmail("ForgotPassword", email, newPassword));
-        return Task.CompletedTask;
-    }
+    public Task SendNewPasswordAsync(string email, string username, string newPassword, CancellationToken cancellationToken) =>
+        Record(new SentEmail("NewPassword", email, newPassword));
 
-    public override Task UpdateOrderStatus(string email, string orderCode, OrderStatus newStatus)
-    {
-        _sent.Enqueue(new SentEmail("OrderStatus", email, $"{orderCode}:{newStatus}"));
-        return Task.CompletedTask;
-    }
+    public Task SendOrderStatusAsync(string email, string orderCode, OrderStatus status, CancellationToken cancellationToken) =>
+        Record(new SentEmail("OrderStatus", email, $"{orderCode}:{status}"));
 
-    public override Task CreateOrderSuccess(string email, string orderCode)
+    public Task SendOrderCreatedAsync(string email, string orderCode, CancellationToken cancellationToken) =>
+        Record(new SentEmail("OrderCreated", email, orderCode));
+
+    private Task Record(SentEmail email)
     {
-        _sent.Enqueue(new SentEmail("OrderCreated", email, orderCode));
+        _sent.Enqueue(email);
         return Task.CompletedTask;
     }
 }

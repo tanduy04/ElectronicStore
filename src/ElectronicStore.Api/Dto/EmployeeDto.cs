@@ -1,65 +1,46 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ElectronicStore.Api.Common;
+using ElectronicStore.Application.Features.Employees;
 
-namespace ElectronicStore.Api.Dto
+namespace ElectronicStore.Api.Dto;
+
+/// <summary>Form an admin uses to edit an employee; validated by the use case.</summary>
+public sealed class EmployeeDto
 {
-    public class CreateEmployeeDto
-    {
-        [Required(ErrorMessage = "Full name is required")]
-        public string FullName { get; set; }
-        [Required(ErrorMessage = "Birth date is required")]
-        public DateOnly BirthDate { get; set; }
-        public string? Address { get; set; }
-        [Required(ErrorMessage = "Position is required")]
-        public string Position { get; set; }
-        [Required(ErrorMessage = "Salary is required")]
-        public decimal Salary { get; set; }
-        [Required(ErrorMessage = "Hire date is required")]
-        public DateOnly HireDate { get; set; }
-        public bool IsActive { get; set; } = true;
+    public string? Email { get; set; }
 
+    public string? PhoneNumber { get; set; }
 
-        // Thông tin account
-        [Required(ErrorMessage = "Username is required")]
-        public string Username { get; set; }
-        [Required(ErrorMessage = "Email is required")]
-        [EmailAddress(ErrorMessage = "Invalid email address")]
-        public string Email { get; set; }
+    public string? Position { get; set; }
 
-        [RegularExpression(@"^0\d{9}$", ErrorMessage = "Phone number must be 10 digits starting with 0")]
-        public string PhoneNumber { get; set; }
-    }
-    public class  EmployeeDto
-    {
-        [Required(ErrorMessage = "Email is required")]
-        [EmailAddress(ErrorMessage = "Invalid email address")]
-        public string Email { get; set; }
+    public decimal Salary { get; set; }
 
-        [RegularExpression(@"^0\d{9}$", ErrorMessage = "Phone number must be 10 digits starting with 0")]
-        public string PhoneNumber { get; set; }
-        [Required(ErrorMessage ="Position is required")]
-        public string Position { get; set; }
-        [Required(ErrorMessage ="Salary is required")]
-        public decimal Salary { get; set; }
-        [Required]
-        public DateOnly HireDate { get; set; }
+    public DateOnly HireDate { get; set; }
 
-        public bool IsActive { get; set; }
-        public string? Address { get; set; }
+    public bool IsActive { get; set; }
 
-        public string? FullName { get; set; }
-    
-    }
-    public class EmployeeProfileDto
-    {
-        [Required(ErrorMessage = "Email is required")]
-        [EmailAddress(ErrorMessage = "Invalid email address")]
-        public string Email { get; set; }
+    public string? Address { get; set; }
 
-        [RegularExpression(@"^0\d{9}$", ErrorMessage = "Phone number must be 10 digits starting with 0")]
-        public string PhoneNumber { get; set; }
-        public string? Address { get; set; }
-        public string? FullName { get; set; }
-        public IFormFile? Avatar { get; set; }
-        public DateOnly? BirthDate { get; set; }
-    }
-    }
+    public string? FullName { get; set; }
+
+    public UpdateEmployeeCommand ToCommand(int employeeId) =>
+        new(employeeId, Email, PhoneNumber, Position, Salary, HireDate, IsActive, Address, FullName);
+}
+
+/// <summary>Form an employee uses to edit their own profile; the avatar is optional.</summary>
+public sealed class EmployeeProfileDto
+{
+    public string? Email { get; set; }
+
+    public string? PhoneNumber { get; set; }
+
+    public string? Address { get; set; }
+
+    public string? FullName { get; set; }
+
+    public IFormFile? Avatar { get; set; }
+
+    public DateOnly? BirthDate { get; set; }
+
+    public UpdateMyEmployeeProfileCommand ToCommand() =>
+        new(Email, PhoneNumber, Address, FullName, BirthDate, Avatar.ToImageUpload());
+}

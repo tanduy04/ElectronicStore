@@ -15,7 +15,7 @@ namespace ElectronicStore.Application.Features.Products;
 /// </summary>
 internal sealed class ProductReader(IAppDbContext db, IImageStorage images, ICurrentUser user, TimeProvider clock)
 {
-    public async Task<ProductPage> GetPageAsync(
+    public async Task<PageResponse<ProductResponse>> GetPageAsync(
         IQueryable<Product> products,
         string? sortBy,
         string? sortOrder,
@@ -23,7 +23,7 @@ internal sealed class ProductReader(IAppDbContext db, IImageStorage images, ICur
         CancellationToken cancellationToken)
     {
         var page = await Project(products.SortBy(sortBy, sortOrder)).ToPagedListAsync(paging, cancellationToken);
-        return ProductPage.From(page.Map(ToResponse));
+        return PageResponse<ProductResponse>.From(page.Map(ToResponse));
     }
 
     public async Task<ProductResponse?> FindAsync(int productId, CancellationToken cancellationToken)

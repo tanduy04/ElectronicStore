@@ -9,7 +9,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
-- [ ] Phase 5: Chuyển từng module. Xong module 1–2 (Brand, Category, Banner, Supplier, Product), 197 test
+- [ ] Phase 5: Chuyển từng module. Xong module 1–3 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee), 225 test
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
 
@@ -92,7 +92,7 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 
 | # | Bug | Mức độ | Test |
 |---|---|---|---|
-| 1 | Endpoint quản trị không cần đăng nhập: ~~CRUD Supplier~~ (đã sửa ở Phase 5), xoá FlashSale và FlashSaleItem, tạo Employee, AdminController (Qdrant), hoàn tiền đơn (`Order/Refund`) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
+| 1 | Endpoint quản trị không cần đăng nhập: ~~CRUD Supplier~~, ~~tạo Employee~~ (đã sửa ở Phase 5), xoá FlashSale và FlashSaleItem, AdminController (Qdrant), hoàn tiền đơn (`Order/Refund`) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
 | 2 | ~~Chi tiết và danh sách sản phẩm trả về `CostPrice` (giá vốn) cho khách không đăng nhập~~ (đã sửa ở Phase 5) | Cao | `ProductTests.Cost_price_is_shown_to_staff_only` |
 | 3 | Callback VNPay không idempotent: gọi lại thì tạo thêm Payment | Cao | `VnPayTests.Repeated_callback_…` |
 | 4 | Quy đổi điểm không thống nhất: COD 1 điểm = 10.000đ, VNPay 1 điểm = 1.000đ | Trung bình | `CheckoutCodTests`, `VnPayTests` |
@@ -103,10 +103,10 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 | 9 | Checkout không bao giờ trừ số lượng voucher | Trung bình | `CheckoutCodTests.Amount_voucher_…_not_decremented` |
 | 10 | ~~Danh sách sản phẩm trả 500 nếu có sản phẩm không có nhà cung cấp~~ (đã sửa ở Phase 5) | Trung bình | `ProductTests.GetAll_lists_a_product_without_supplier` |
 | 11 | Checkout không đăng nhập không gửi mail xác nhận, kể cả khi số điện thoại thuộc khách có tài khoản | Thấp | `GuestCheckoutTests.Guest_order_reuses_…` |
-| 12 | Đăng ký bằng số điện thoại của khách vãng lai tạo ra 2 bản ghi Customer | Thấp | `AuthTests.Register_with_guest_phone_…` |
+| 12 | ~~Đăng ký bằng số điện thoại của khách vãng lai tạo ra 2 bản ghi Customer~~ (đã sửa ở Phase 5) | Thấp | `AuthTests.Register_with_guest_phone_links_the_guest_record` |
 | 13 | Thêm vào giỏ không kiểm tra sản phẩm đã ẩn (`IsActive = false`) | Thấp | `CartTests.Add_inactive_product_is_currently_allowed` |
 | 14 | Checkout COD gửi mail sau khi commit; nếu SMTP lỗi thì trả 500 dù đơn đã tạo | Thấp | (chưa có test: cần SMTP lỗi) |
-| 15 | Tạo nhân viên đặt mật khẩu mặc định bằng chính username | Cao | (chưa có test, sửa ở module Account) |
+| 15 | ~~Tạo nhân viên đặt mật khẩu mặc định bằng chính username~~ (đã sửa ở Phase 5) | Cao | `EmployeeTests.Admin_creates_an_employee_who_gets_a_random_password_by_email` |
 
 ### Chạy test
 
@@ -246,7 +246,7 @@ TimestampUtc, IpAddress, TraceId
 |---|---|---|
 | 1 ✅ | Brand, Category, Banner, Supplier | CRUD đơn giản, chốt cách làm chung |
 | 2 ✅ | Product + ProductImage | Dùng `IImageStorage` đã có từ module 1 |
-| 3 | Account/Auth, Customer, Employee | JWT, BCrypt nằm sau interface |
+| 3 ✅ | Account/Auth, Customer, Employee | JWT, BCrypt nằm sau interface |
 | 4 | ProductReview, QuestionAndAnswer | |
 | 5 | Voucher, FlashSale | Quy tắc giảm giá nằm trong Domain |
 | 6 | Cart | |
@@ -298,6 +298,26 @@ TimestampUtc, IpAddress, TraceId
   - Sửa sản phẩm xoá file ảnh cũ trước khi lưu DB; DB lỗi thì mất ảnh.
 - **Còn để lại:** review trong trang sản phẩm vẫn trả số điện thoại người đánh giá cho mọi người xem; xử lý ở module 4.
 
+### Kết quả module 3 (Auth, Customer, Employee)
+
+- BCrypt, JWT và SMTP nằm sau `IPasswordHasher`, `ITokenProvider`, `IEmailService` trong Application; bản cài đặt ở Infrastructure. `TokenService`, `EmailService` và `ImageHelper` trong Api đã xoá.
+- Account, AccountToken, Customer, Employee chỉ đổi qua factory và method (`Account.Create`, `Customer.Register`, `Customer.LinkAccount`, `Employee.Hire`...). `Customer.Point` còn setter public vì Checkout và Order đang cộng trừ điểm trực tiếp.
+- Đăng ký chạy trong một `SaveChanges` thay vì ba lần, không còn tài khoản dở dang khi lỗi giữa chừng.
+- **Thay đổi hành vi (có chủ ý):**
+  - Refresh token chỉ lưu dạng SHA-256 trong DB; lộ bảng `AccountTokens` không dùng lại được token. Token cũ đã cấp trước khi deploy sẽ không refresh được, người dùng phải đăng nhập lại một lần.
+  - Đổi mật khẩu và quên mật khẩu thu hồi mọi refresh token của tài khoản. Tài khoản bị khoá không refresh token được nữa.
+  - Quên mật khẩu tạo mật khẩu ngẫu nhiên bằng `RandomNumberGenerator`, luôn đủ chữ, số và ký tự đặc biệt; mail được gửi trước khi lưu, SMTP lỗi thì mật khẩu cũ vẫn dùng được.
+  - Tạo nhân viên cần quyền Admin (sửa một phần bug #1), mật khẩu đầu tiên ngẫu nhiên và gửi qua mail (sửa bug #15). Trường `isActive` khi tạo được dùng thay vì bị bỏ qua.
+  - Username hoặc email trùng trả 400 có `code` (trước đây username trùng trả 500). Số điện thoại bắt buộc khi đăng ký.
+  - Customer xem thông tin khách khác trả 403 (trước đây 500), kể cả khi id không tồn tại, để không lộ id nào có thật.
+  - Avatar không còn bắt buộc khi khách sửa hồ sơ; ảnh được kiểm tra chữ ký file như module 1.
+  - Staff sửa thông tin khách vãng lai cũng kiểm tra số điện thoại trùng.
+- **Bug đã sửa thêm:**
+  - Nhân viên sửa hồ sơ của mình tìm theo `EmployeeId = AccountId`, nên sửa nhầm người khác hoặc trả 404.
+  - Đăng ký bằng số của khách vãng lai tạo 2 bản ghi Customer (bug #12).
+  - Mail dùng port 587 và tài khoản cố định thay vì `EmailSettings.Port`, `EmailSettings.Username`; nội dung mail chưa encode HTML.
+- **Còn để lại:** quên mật khẩu đổi mật khẩu ngay khi có người gọi với email đúng, ai biết email cũng làm được; nên chuyển sang link đặt lại có hạn (Phase 7, cùng rate limiting).
+
 ## Phase 6: Domain event + Outbox (3–4 ngày)
 
 - **Việc phải đúng cùng lúc thì làm trong transaction**, ngay trong aggregate: trừ kho, trừ điểm, đánh dấu voucher đã dùng.
@@ -319,7 +339,7 @@ TimestampUtc, IpAddress, TraceId
 - Job dọn dẹp: xoá file ảnh của bản ghi đã xoá mềm quá lâu, lưu trữ hoặc xoá `AuditLogs` cũ.
 - Lưu thời gian dạng UTC thay vì `DateTime.Now` (cần migration chuyển dữ liệu cũ).
 - Serilog log có cấu trúc kèm TraceId; health check `/health` cho DB và Qdrant.
-- Rate limiting cho đăng nhập và OTP; CORS chỉ cho phép domain frontend; bỏ mount `docker.sock`.
+- Rate limiting cho đăng nhập, quên mật khẩu và OTP; quên mật khẩu chuyển sang link đặt lại có hạn; CORS chỉ cho phép domain frontend; bỏ mount `docker.sock`.
 - Giảm warning về 0 (hiện khoảng 210), rồi bật `TreatWarningsAsErrors`.
 - Docker: gom file `.bak` cần khôi phục vào một thư mục riêng (hiện mount thẳng `data.bak`, thiếu file thì Docker tạo thư mục rỗng cùng tên), tách tên file sao lưu khỏi tên file khôi phục (`init-from-bak.sh` có thể lấy nhầm `ElectronicStore.bak` do `backup-db.sh` tạo ra).
 

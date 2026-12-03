@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using ElectronicStore.Api.Common;
 using ElectronicStore.Api.Dto;
+using ElectronicStore.Application.Abstractions.Email;
 using ElectronicStore.Domain.Constants;
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
@@ -15,11 +16,11 @@ namespace ElectronicStore.Api.Controllers
     [ApiController]
     public class OrderController : ControllerBase
     {
-        private readonly EmailService _emailService;
+        private readonly IEmailService _emailService;
         private readonly IConfiguration _config;
         private readonly AppDbContext _context;
 
-        public OrderController(AppDbContext context, IConfiguration config, EmailService emailService)
+        public OrderController(AppDbContext context, IConfiguration config, IEmailService emailService)
         {
             _emailService= emailService;
             _config = config;
@@ -298,7 +299,7 @@ namespace ElectronicStore.Api.Controllers
 
                 await _context.SaveChangesAsync();
                 if(order.Customer.Account != null)
-                    _emailService.UpdateOrderStatus(order.Customer.Account.Email, order.OrderCode, nextStatus);
+                    _ = _emailService.SendOrderStatusAsync(order.Customer.Account.Email, order.OrderCode, nextStatus, CancellationToken.None);
                 return Ok(new { Message = "Order status updated successfully", OrderCode = OrderCode, NewStatus = newStatus });
             }
             catch (Exception ex)
@@ -347,7 +348,7 @@ namespace ElectronicStore.Api.Controllers
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
                 if(order.Customer.Account != null)
-                _emailService.UpdateOrderStatus(order.Customer.Account.Email, order.OrderCode, OrderStatus.Cancelled);
+                _ = _emailService.SendOrderStatusAsync(order.Customer.Account.Email, order.OrderCode, OrderStatus.Cancelled, CancellationToken.None);
                 return Ok(new { Message = "Order cancelled successfully", order.OrderCode });
             }
             catch (Exception ex)
