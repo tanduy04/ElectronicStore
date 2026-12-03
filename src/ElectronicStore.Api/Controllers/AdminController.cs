@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using ElectronicStore.Api.Models;
+﻿using ElectronicStore.Api.Models;
 using ElectronicStore.Api.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ElectronicStore.Api.Controllers
 {

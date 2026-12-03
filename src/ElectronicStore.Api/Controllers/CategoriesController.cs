@@ -1,6 +1,11 @@
 using ElectronicStore.Api.Common;
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Application.Features.Categories;
+using ElectronicStore.Application.Features.Categories.Commands.CreateCategory;
+using ElectronicStore.Application.Features.Categories.Commands.DeleteCategory;
+using ElectronicStore.Application.Features.Categories.Commands.UpdateCategory;
+using ElectronicStore.Application.Features.Categories.Queries.GetCategories;
+using ElectronicStore.Application.Features.Categories.Queries.GetCategoryById;
+using ElectronicStore.Application.Features.Categories.Queries.SearchCategories;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

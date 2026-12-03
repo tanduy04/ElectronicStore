@@ -1,6 +1,11 @@
 using ElectronicStore.Api.Common;
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Application.Features.Brands;
+using ElectronicStore.Application.Features.Brands.Commands.CreateBrand;
+using ElectronicStore.Application.Features.Brands.Commands.DeleteBrand;
+using ElectronicStore.Application.Features.Brands.Commands.UpdateBrand;
+using ElectronicStore.Application.Features.Brands.Queries.GetBrandById;
+using ElectronicStore.Application.Features.Brands.Queries.GetBrands;
+using ElectronicStore.Application.Features.Brands.Queries.SearchBrands;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

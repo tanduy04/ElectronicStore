@@ -11,7 +11,8 @@ ElectronicStore.sln
 ├── src/
 │   ├── ElectronicStore.Domain/          # Entity, enum, hằng số (không phụ thuộc gì)
 │   ├── ElectronicStore.Application/     # Use case: abstraction (IAppDbContext, ICurrentUser),
-│   │                                    #   Result/Error, pipeline MediatR (logging, validation)
+│   │                                    #   Result/Error, pipeline MediatR (logging, validation),
+│   │                                    #   Features/<Module>/{Commands,Queries}/<UseCase>/
 │   ├── ElectronicStore.Infrastructure/  # EF Core (DbContext, cấu hình, migration), lưu ảnh,
 │   │                                    #   settings có validate
 │   └── ElectronicStore.Api/             # Controller, DTO, xử lý lỗi (ProblemDetails), JWT, Swagger

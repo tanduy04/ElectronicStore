@@ -1,5 +1,7 @@
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Application.Features.Customers;
+using ElectronicStore.Application.Features.Customers.Queries.GetCustomerById;
+using ElectronicStore.Application.Features.Customers.Queries.GetCustomers;
+using ElectronicStore.Application.Features.Customers.Queries.SearchCustomers;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

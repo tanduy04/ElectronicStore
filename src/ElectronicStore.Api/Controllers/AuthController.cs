@@ -1,6 +1,10 @@
-using ElectronicStore.Application.Features.Auth;
-using ElectronicStore.Application.Features.Customers;
-using ElectronicStore.Application.Features.Employees;
+using ElectronicStore.Application.Features.Auth.Commands.ChangePassword;
+using ElectronicStore.Application.Features.Auth.Commands.ForgotPassword;
+using ElectronicStore.Application.Features.Auth.Commands.Login;
+using ElectronicStore.Application.Features.Auth.Commands.RefreshToken;
+using ElectronicStore.Application.Features.Auth.Commands.Register;
+using ElectronicStore.Application.Features.Customers.Queries.GetMyCustomerProfile;
+using ElectronicStore.Application.Features.Employees.Queries.GetMyEmployeeProfile;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

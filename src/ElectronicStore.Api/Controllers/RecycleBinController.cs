@@ -1,4 +1,6 @@
-using ElectronicStore.Application.Features.RecycleBin;
+using ElectronicStore.Application.Features.RecycleBin.Commands.RestoreDeletedRecord;
+using ElectronicStore.Application.Features.RecycleBin.Queries.GetDeletedRecords;
+using ElectronicStore.Application.Features.RecycleBin.Queries.GetRecycleBins;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

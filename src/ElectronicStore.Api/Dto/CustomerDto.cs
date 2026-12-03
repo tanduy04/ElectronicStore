@@ -1,5 +1,6 @@
-﻿using ElectronicStore.Api.Common;
-using ElectronicStore.Application.Features.Customers;
+using ElectronicStore.Api.Common;
+using ElectronicStore.Application.Features.Customers.Commands.UpdateCustomer;
+using ElectronicStore.Application.Features.Customers.Commands.UpdateMyCustomerProfile;
 
 namespace ElectronicStore.Api.Dto;
 

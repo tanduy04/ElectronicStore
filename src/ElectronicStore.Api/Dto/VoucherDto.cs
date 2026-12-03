@@ -1,4 +1,5 @@
-using ElectronicStore.Application.Features.Vouchers;
+using ElectronicStore.Application.Features.Vouchers.Commands.CreateVoucher;
+using ElectronicStore.Application.Features.Vouchers.Commands.UpdateVoucher;
 using ElectronicStore.Domain.Enums;
 
 namespace ElectronicStore.Api.Dto;

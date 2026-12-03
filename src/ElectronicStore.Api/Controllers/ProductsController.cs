@@ -1,5 +1,9 @@
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Application.Features.Products;
+using ElectronicStore.Application.Features.Products.Commands.DeleteProduct;
+using ElectronicStore.Application.Features.Products.Queries.GetProductById;
+using ElectronicStore.Application.Features.Products.Queries.GetProducts;
+using ElectronicStore.Application.Features.Products.Queries.GetProductStock;
+using ElectronicStore.Application.Features.Products.Queries.SearchProducts;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

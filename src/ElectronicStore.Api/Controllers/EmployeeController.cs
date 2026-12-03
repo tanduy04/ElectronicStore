@@ -1,5 +1,8 @@
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Application.Features.Employees;
+using ElectronicStore.Application.Features.Employees.Commands.CreateEmployee;
+using ElectronicStore.Application.Features.Employees.Queries.GetEmployeeById;
+using ElectronicStore.Application.Features.Employees.Queries.GetEmployees;
+using ElectronicStore.Application.Features.Employees.Queries.SearchEmployees;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

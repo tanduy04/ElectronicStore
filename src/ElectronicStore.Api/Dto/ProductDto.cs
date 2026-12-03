@@ -1,5 +1,6 @@
 using ElectronicStore.Api.Common;
-using ElectronicStore.Application.Features.Products;
+using ElectronicStore.Application.Features.Products.Commands.CreateProduct;
+using ElectronicStore.Application.Features.Products.Commands.UpdateProduct;
 
 namespace ElectronicStore.Api.Dto;
 

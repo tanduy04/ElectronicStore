@@ -1,5 +1,6 @@
-﻿using ElectronicStore.Api.Common;
-using ElectronicStore.Application.Features.Employees;
+using ElectronicStore.Api.Common;
+using ElectronicStore.Application.Features.Employees.Commands.UpdateEmployee;
+using ElectronicStore.Application.Features.Employees.Commands.UpdateMyEmployeeProfile;
 
 namespace ElectronicStore.Api.Dto;
 

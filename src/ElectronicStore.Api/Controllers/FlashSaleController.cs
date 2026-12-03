@@ -1,5 +1,12 @@
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Application.Features.FlashSales;
+using ElectronicStore.Application.Features.FlashSales.Commands.AddFlashSaleItem;
+using ElectronicStore.Application.Features.FlashSales.Commands.CreateFlashSale;
+using ElectronicStore.Application.Features.FlashSales.Commands.DeleteFlashSale;
+using ElectronicStore.Application.Features.FlashSales.Commands.DeleteFlashSaleItem;
+using ElectronicStore.Application.Features.FlashSales.Queries.GetFlashSaleById;
+using ElectronicStore.Application.Features.FlashSales.Queries.GetFlashSalePrice;
+using ElectronicStore.Application.Features.FlashSales.Queries.GetFlashSales;
+using ElectronicStore.Application.Features.FlashSales.Queries.GetUpcomingFlashSales;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

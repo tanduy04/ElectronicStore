@@ -1,4 +1,5 @@
-﻿using ElectronicStore.Application.Features.ProductReviews;
+using ElectronicStore.Application.Features.ProductReviews.Commands.CreateReview;
+using ElectronicStore.Application.Features.ProductReviews.Commands.ReplyToReview;
 
 namespace ElectronicStore.Api.Dto;
 

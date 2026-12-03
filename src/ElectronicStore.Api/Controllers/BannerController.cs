@@ -1,6 +1,10 @@
 using ElectronicStore.Api.Common;
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Application.Features.Banners;
+using ElectronicStore.Application.Features.Banners.Commands.CreateBanner;
+using ElectronicStore.Application.Features.Banners.Commands.DeleteBanner;
+using ElectronicStore.Application.Features.Banners.Commands.UpdateBanner;
+using ElectronicStore.Application.Features.Banners.Queries.GetBannerById;
+using ElectronicStore.Application.Features.Banners.Queries.GetBanners;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

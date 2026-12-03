@@ -1,5 +1,7 @@
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Application.Features.Vouchers;
+using ElectronicStore.Application.Features.Vouchers.Commands.DeleteVoucher;
+using ElectronicStore.Application.Features.Vouchers.Queries.GetVoucherById;
+using ElectronicStore.Application.Features.Vouchers.Queries.GetVouchers;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

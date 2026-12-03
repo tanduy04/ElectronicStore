@@ -1,4 +1,5 @@
-﻿using ElectronicStore.Application.Features.FlashSales;
+using ElectronicStore.Application.Features.FlashSales.Commands.UpdateFlashSale;
+using ElectronicStore.Application.Features.FlashSales.Commands.UpdateFlashSaleItem;
 
 namespace ElectronicStore.Api.Dto;
 

@@ -1,5 +1,9 @@
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Application.Features.Suppliers;
+using ElectronicStore.Application.Features.Suppliers.Commands.CreateSupplier;
+using ElectronicStore.Application.Features.Suppliers.Commands.DeleteSupplier;
+using ElectronicStore.Application.Features.Suppliers.Commands.UpdateSupplier;
+using ElectronicStore.Application.Features.Suppliers.Queries.GetSupplierById;
+using ElectronicStore.Application.Features.Suppliers.Queries.GetSuppliers;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

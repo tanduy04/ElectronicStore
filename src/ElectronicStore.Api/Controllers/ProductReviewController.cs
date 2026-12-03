@@ -1,5 +1,8 @@
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Application.Features.ProductReviews;
+using ElectronicStore.Application.Features.ProductReviews.Commands.DeleteReview;
+using ElectronicStore.Application.Features.ProductReviews.Commands.UpdateReview;
+using ElectronicStore.Application.Features.ProductReviews.Queries.GetProductReviews;
+using ElectronicStore.Application.Features.ProductReviews.Queries.GetReviews;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

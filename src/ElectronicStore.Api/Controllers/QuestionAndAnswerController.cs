@@ -1,5 +1,9 @@
 using ElectronicStore.Api.Dto;
-using ElectronicStore.Application.Features.QuestionAndAnswers;
+using ElectronicStore.Application.Features.QuestionAndAnswers.Commands.CreateQuestionAndAnswer;
+using ElectronicStore.Application.Features.QuestionAndAnswers.Commands.DeleteQuestionAndAnswer;
+using ElectronicStore.Application.Features.QuestionAndAnswers.Commands.UpdateQuestionAndAnswer;
+using ElectronicStore.Application.Features.QuestionAndAnswers.Queries.GetQuestionAndAnswerById;
+using ElectronicStore.Application.Features.QuestionAndAnswers.Queries.GetQuestionAndAnswers;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

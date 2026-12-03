@@ -260,7 +260,7 @@ TimestampUtc, IpAddress, TraceId
 
 ### Cách làm chung (chốt ở module 1)
 
-- Mỗi use case một file trong `Application/Features/<Module>/`: record request, validator và handler. Lỗi nghiệp vụ khai báo một chỗ trong `<Module>Errors`.
+- Mỗi use case một thư mục `Application/Features/<Module>/{Commands|Queries}/<UseCase>/`, mỗi type một file: `<UseCase>Command` (hoặc `Query`), `...Validator`, `...Handler`. Namespace theo thư mục. Phần dùng chung của module (`<Module>Errors`, response, mapping, rule) nằm ở gốc `Features/<Module>/`.
 - Entity không còn setter public: tạo bằng `Create(...)`, sửa bằng method (`Update`, `Rename`, `ChangeImage`), giá trị rỗng bị chặn ngay trong Domain.
 - Ảnh đi qua `IImageStorage` (`LocalImageStorage` ghi vào `wwwroot`). Tên file là GUID nên không trùng, không lấy tên do người dùng gửi, trình duyệt không bị cache ảnh cũ. Ảnh được kiểm tra cả đuôi file lẫn chữ ký nhị phân (JPEG, PNG, GIF, WebP) và tối đa 10 MB. File mới bị xoá nếu lưu DB lỗi; file cũ chỉ bị xoá sau khi lưu DB thành công.
 - Controller kế thừa `ApiController`, chỉ gửi request qua `ISender`. Endpoint cũ trả chuỗi thông báo vẫn trả đúng chuỗi đó.

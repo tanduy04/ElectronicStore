@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
-using ElectronicStore.Domain.Entities;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
+using ElectronicStore.Domain.Entities;
 
 namespace ElectronicStore.Api.IntegrationTests.Products;
 
