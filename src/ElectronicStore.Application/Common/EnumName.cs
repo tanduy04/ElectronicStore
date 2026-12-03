@@ -1,5 +1,5 @@
 
-namespace ElectronicStore.Api.Common;
+namespace ElectronicStore.Application.Common;
 
 public static class EnumName
 {

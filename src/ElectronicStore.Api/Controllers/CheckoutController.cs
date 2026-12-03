@@ -95,11 +95,13 @@ namespace ElectronicStore.Api.Controllers
                 if (!cartItems.Any())
                     return BadRequest("Empty cart");
                 decimal discountPoint = 0;
+                int pointsUsed = 0;
                 if (dto.usePoint == true)
                 {
                     var customer = await _context.Customers.FirstOrDefaultAsync(c => c.AccountId == int.Parse(accountId));
                     if (customer == null) return BadRequest("Customer not found.");
                     if (customer.Point <= 0) return BadRequest("You have no points to use");
+                    pointsUsed = customer.Point;
                     discountPoint = customer.Point * 10000;
                     customer.Point = 0;
                     _context.Customers.Update(customer);
@@ -153,6 +155,7 @@ namespace ElectronicStore.Api.Controllers
                     VoucherCode = dto.VoucherCode,
                     DiscountVoucher = discountVoucher,
                     UsePoint = dto.usePoint,
+                    PointsUsed = pointsUsed,
                     DiscountPoint = discountPoint,
                     // lấy từ khách hàng nếu có
                     TotalAmount = totalAmount
@@ -276,11 +279,13 @@ namespace ElectronicStore.Api.Controllers
                 }
                 if (!cartItems.Any()) return BadRequest("Cart is empty.");
                 decimal discountPoint = 0;
+                int pointsUsed = 0;
                 if (dto.usePoint == true)
                 {
                     var customer = await _context.Customers.FirstOrDefaultAsync(c => c.AccountId == int.Parse(accountId));
                     if (customer == null) return BadRequest("Customer not found.");
                     if (customer.Point <= 0) return BadRequest("You have no points to use");
+                    pointsUsed = customer.Point;
                     discountPoint = customer.Point * 1000;
                     customer.Point = 0;
                     _context.Customers.Update(customer);
@@ -332,6 +337,7 @@ namespace ElectronicStore.Api.Controllers
                     VoucherCode = dto.VoucherCode,
                     DiscountVoucher = discountVoucher,
                     UsePoint = dto.usePoint,
+                    PointsUsed = pointsUsed,
                     DiscountPoint = discountPoint
                 };
                 _context.Orders.Add(order);
@@ -464,9 +470,11 @@ namespace ElectronicStore.Api.Controllers
                 }
 
                 decimal discountPoint = 0;
+                int pointsUsed = 0;
                 if (dto.usePoint == true)
                 {
                     if (customer.Point <= 0) return BadRequest("You have no points to use");
+                    pointsUsed = customer.Point;
                     discountPoint = customer.Point * 10000;
                     customer.Point = 0;
                     _context.Customers.Update(customer);
@@ -525,6 +533,7 @@ namespace ElectronicStore.Api.Controllers
                         VoucherCode = dto.VoucherCode,
                         DiscountVoucher = discountVoucher,
                         UsePoint = dto.usePoint,
+                        PointsUsed = pointsUsed,
                         DiscountPoint = discountPoint,
                         // lấy từ khách hàng nếu có
                         TotalAmount = totalAmount
@@ -617,6 +626,7 @@ namespace ElectronicStore.Api.Controllers
                         VoucherCode = dto.VoucherCode,
                         DiscountVoucher = discountVoucher,
                         UsePoint = dto.usePoint,
+                        PointsUsed = pointsUsed,
                         DiscountPoint = discountPoint
                     };
                     _context.Orders.Add(order);

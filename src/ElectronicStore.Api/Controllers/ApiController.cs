@@ -26,6 +26,10 @@ public abstract class ApiController(ISender sender) : ControllerBase
     protected IActionResult FromResult(Result result, string successMessage) =>
         result.IsSuccess ? Ok(successMessage) : Problem(result.Error);
 
+    /// <summary>For endpoints whose clients expect a body describing what was done.</summary>
+    protected IActionResult FromResult(Result result, Func<object> toBody) =>
+        result.IsSuccess ? Ok(toBody()) : Problem(result.Error);
+
     protected IActionResult Problem(Error error)
     {
         var problem = ProblemDetailsFactory.CreateProblemDetails(

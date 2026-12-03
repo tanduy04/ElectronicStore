@@ -190,6 +190,7 @@ public class CheckoutCodTests(ApiFactory factory) : IntegrationTest(factory)
         Assert.Equal(150_000, body.GetProperty("discountPoint").GetDecimal());
         Assert.Equal(850_000, body.GetProperty("total").GetDecimal());
         Assert.Equal(0, await WithDbAsync(async db => (await db.Customers.FindAsync(customer.CustomerId))!.Point));
+        Assert.Equal(15, await WithDbAsync(db => db.Orders.Select(o => o.PointsUsed).SingleAsync()));
     }
 
     [Fact]

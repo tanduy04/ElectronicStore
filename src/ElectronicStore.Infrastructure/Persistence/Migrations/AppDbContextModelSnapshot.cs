@@ -819,6 +819,9 @@ namespace ElectronicStore.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(10)");
 
+                    b.Property<int>("PointsUsed")
+                        .HasColumnType("int");
+
                     b.Property<string>("ShippingAddress")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -1598,6 +1601,7 @@ namespace ElectronicStore.Infrastructure.Persistence.Migrations
                     b.HasOne("ElectronicStore.Domain.Entities.Product", "Product")
                         .WithMany("ProductImages")
                         .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired()
                         .HasConstraintName("FK_ProductImages_Products");
 

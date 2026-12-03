@@ -17,7 +17,7 @@ public class Customer : AuditableEntity
 
     public string Phone { get; private set; } = null!;
 
-    // Checkout and Order still change points directly; this turns private when those modules become use cases.
+    // Checkout still changes points directly; this turns private when it becomes a use case.
     public int Point { get; set; }
 
     public string? Address { get; private set; }
@@ -31,6 +31,12 @@ public class Customer : AuditableEntity
     public virtual ICollection<Order> Orders { get; private set; } = new List<Order>();
 
     public virtual ICollection<Payment> Payments { get; private set; } = new List<Payment>();
+
+    public void AddPoints(int points)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(points, nameof(points));
+        Point += points;
+    }
 
     /// <summary>A shopper who checks out without an account.</summary>
     public static Customer CreateGuest(string? fullName, string phone, string? address) => new()

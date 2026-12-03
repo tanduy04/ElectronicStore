@@ -31,11 +31,11 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
     }
 
     [Theory]
-    [InlineData("Pending", "Shipping")]
-    [InlineData("Shipping", "Processing")]
-    [InlineData("Pending", "Cancelled")]
-    [InlineData("Pending", "Unknown")]
-    public async Task Status_cannot_skip_go_back_or_use_unknown_values(string from, string to)
+    [InlineData("Pending", "Shipping", HttpStatusCode.Conflict)]
+    [InlineData("Shipping", "Processing", HttpStatusCode.Conflict)]
+    [InlineData("Pending", "Cancelled", HttpStatusCode.Conflict)]
+    [InlineData("Pending", "Unknown", HttpStatusCode.BadRequest)]
+    public async Task Status_cannot_skip_go_back_or_use_unknown_values(string from, string to, HttpStatusCode expected)
     {
         var (_, customer) = await Data.CustomerAsync();
         var order = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync(), status: from);
@@ -43,7 +43,7 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await staff.PutAsJsonAsync($"api/Order/update-status/{order.OrderCode}", to);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(expected, response.StatusCode);
         Assert.Equal(from, await StatusOfAsync(order.OrderCode));
     }
 
@@ -66,7 +66,7 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
     }
 
     [Fact]
-    public async Task Delivering_vnpay_order_awards_no_points()
+    public async Task Delivering_vnpay_order_awards_points_too()
     {
         var (_, customer) = await Data.CustomerAsync(point: 1);
         var product = await Data.ProductAsync(sellPrice: 5_000_000);
@@ -75,7 +75,7 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
 
         await staff.PutAsJsonAsync($"api/Order/update-status/{order.OrderCode}", "Delivered");
 
-        Assert.Equal(1, await WithDbAsync(async db => (await db.Customers.FindAsync(customer.CustomerId))!.Point));
+        Assert.Equal(6, await WithDbAsync(async db => (await db.Customers.FindAsync(customer.CustomerId))!.Point));
     }
 
     [Fact]
@@ -117,11 +117,11 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await staff.PostAsync($"api/Order/CancelOrder?OrderCode={order.OrderCode}", null);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, "Order.NotPending");
     }
 
     [Fact]
-    public async Task Cancelling_does_not_give_back_used_points()
+    public async Task Cancelling_gives_back_used_points()
     {
         var (account, customer) = await Data.CustomerAsync(point: 0);
         var order = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync());
@@ -129,6 +129,7 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
         {
             var o = await db.Orders.SingleAsync(x => x.OrderCode == order.OrderCode);
             o.UsePoint = true;
+            o.PointsUsed = 5;
             o.DiscountPoint = 50_000;
             await db.SaveChangesAsync();
         });
@@ -136,13 +137,12 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
 
         await client.PostAsync($"api/Order/CancelOrder?OrderCode={order.OrderCode}", null);
 
-        Assert.Equal(0, await WithDbAsync(async db => (await db.Customers.FindAsync(customer.CustomerId))!.Point));
+        Assert.Equal(5, await WithDbAsync(async db => (await db.Customers.FindAsync(customer.CustomerId))!.Point));
     }
 
     [Fact]
-    public async Task Refund_needs_cancelled_order_with_paid_payment_and_requires_no_login()
+    public async Task Refund_is_staff_only_and_needs_a_cancelled_paid_order()
     {
-        // Current behaviour (security gap): the refund endpoint has no [Authorize].
         var (_, customer) = await Data.CustomerAsync();
         var paid = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync(), status: "Cancelled", paymentMethod: "VNPay");
         await Data.PaymentAsync(paid, "Paid");
@@ -150,14 +150,18 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
         await Data.PaymentAsync(unpaid, "UnPaid");
         var active = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync(), status: "Pending");
 
-        var refunded = await Client.PutAsync($"api/Order/Refund?OrderCode={paid.OrderCode}", null);
-        var notPaid = await Client.PutAsync($"api/Order/Refund?OrderCode={unpaid.OrderCode}", null);
-        var notCancelled = await Client.PutAsync($"api/Order/Refund?OrderCode={active.OrderCode}", null);
+        var staff = await StaffAsync();
 
+        var anonymous = await Client.PutAsync($"api/Order/Refund?OrderCode={paid.OrderCode}", null);
+        var refunded = await staff.PutAsync($"api/Order/Refund?OrderCode={paid.OrderCode}", null);
+        var notPaid = await staff.PutAsync($"api/Order/Refund?OrderCode={unpaid.OrderCode}", null);
+        var notCancelled = await staff.PutAsync($"api/Order/Refund?OrderCode={active.OrderCode}", null);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
         Assert.Equal(HttpStatusCode.OK, refunded.StatusCode);
         Assert.Equal(PaymentStatus.Refunded, await WithDbAsync(db => db.Payments.Where(p => p.OrderCode == paid.OrderCode).Select(p => p.Status).SingleAsync()));
-        Assert.Equal(HttpStatusCode.BadRequest, notPaid.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, notCancelled.StatusCode);
+        await AssertProblemAsync(notPaid, HttpStatusCode.Conflict, "Order.NotRefundable");
+        await AssertProblemAsync(notCancelled, HttpStatusCode.Conflict, "Order.NotRefundable");
     }
 
     [Fact]
@@ -175,5 +179,32 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
             .Select(o => o.GetProperty("orderCode").GetString()).ToList();
 
         Assert.Equal([newer.OrderCode, older.OrderCode], orders);
+    }
+
+    [Fact]
+    public async Task Staff_page_through_orders_and_filter_by_status_in_any_case()
+    {
+        var (_, customer) = await Data.CustomerAsync();
+        var product = await Data.ProductAsync();
+        await Data.OrderAsync(customer.CustomerId, product, orderDate: DateTime.Now.AddDays(-1));
+        var newest = await Data.OrderAsync(customer.CustomerId, product, status: "Shipping");
+        var staff = await StaffAsync();
+
+        var page = await ReadJsonAsync(await staff.GetAsync("api/Order/getAll?pageNumber=1&pageSize=1"));
+        var shipping = await ReadJsonAsync(await staff.GetAsync("api/Order/filter?status=shipping"));
+        var unknown = await ReadJsonAsync(await staff.GetAsync("api/Order/filter?status=nope"));
+
+        Assert.Equal((2, 2), (page.GetProperty("totalRecords").GetInt32(), page.GetProperty("totalPages").GetInt32()));
+        Assert.Equal(newest.OrderCode, page.GetProperty("data")[0].GetProperty("orderCode").GetString());
+        Assert.Equal(1, shipping.GetProperty("totalRecords").GetInt32());
+        Assert.Equal(0, unknown.GetProperty("totalRecords").GetInt32());
+    }
+
+    [Fact]
+    public async Task Unknown_order_code_returns_404()
+    {
+        var staff = await StaffAsync();
+
+        await AssertProblemAsync(await staff.GetAsync("api/Order/getByOrderCode/NOPE"), HttpStatusCode.NotFound, "Order.NotFound");
     }
 }

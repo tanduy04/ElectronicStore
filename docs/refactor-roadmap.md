@@ -9,7 +9,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
-- [ ] Phase 5: Chuyển từng module. Xong module 1–7 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart, Import), 272 test
+- [ ] Phase 5: Chuyển từng module. Xong module 1–8 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart, Import, Order), 283 test
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
 
@@ -92,14 +92,14 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 
 | # | Bug | Mức độ | Test |
 |---|---|---|---|
-| 1 | Endpoint quản trị không cần đăng nhập: ~~CRUD Supplier~~, ~~tạo Employee~~, ~~xoá FlashSale và FlashSaleItem~~ (đã sửa ở Phase 5), AdminController (Qdrant), hoàn tiền đơn (`Order/Refund`) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
+| 1 | Endpoint quản trị không cần đăng nhập: ~~CRUD Supplier~~, ~~tạo Employee~~, ~~xoá FlashSale và FlashSaleItem~~, ~~hoàn tiền đơn (`Order/Refund`)~~ (đã sửa ở Phase 5), AdminController (Qdrant) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
 | 2 | ~~Chi tiết và danh sách sản phẩm trả về `CostPrice` (giá vốn) cho khách không đăng nhập~~ (đã sửa ở Phase 5) | Cao | `ProductTests.Cost_price_is_shown_to_staff_only` |
 | 3 | Callback VNPay không idempotent: gọi lại thì tạo thêm Payment | Cao | `VnPayTests.Repeated_callback_…` |
 | 4 | Quy đổi điểm không thống nhất: COD 1 điểm = 10.000đ, VNPay 1 điểm = 1.000đ | Trung bình | `CheckoutCodTests`, `VnPayTests` |
 | 5 | VNPay dùng điểm mà không dùng voucher: điểm bị trừ nhưng tổng tiền không giảm | Trung bình | `VnPayTests.Points_without_voucher_…` |
 | 6 | Thanh toán VNPay thất bại: đơn chuyển `UnPaid` nhưng không hoàn lại tồn kho | Trung bình | `VnPayTests.Callback_with_bad_signature_…` |
-| 7 | Huỷ đơn không hoàn lại điểm đã dùng | Trung bình | `OrderTests.Cancelling_does_not_give_back_used_points` |
-| 8 | Đơn VNPay giao thành công không được cộng điểm (chỉ COD được cộng) | Trung bình | `OrderTests.Delivering_vnpay_order_awards_no_points` |
+| 7 | ~~Huỷ đơn không hoàn lại điểm đã dùng~~ (đã sửa ở Phase 5) | Trung bình | `OrderTests.Cancelling_gives_back_used_points` |
+| 8 | ~~Đơn VNPay giao thành công không được cộng điểm (chỉ COD được cộng)~~ (đã sửa ở Phase 5) | Trung bình | `OrderTests.Delivering_vnpay_order_awards_points_too` |
 | 9 | Checkout không bao giờ trừ số lượng voucher | Trung bình | `CheckoutCodTests.Amount_voucher_…_not_decremented` |
 | 10 | ~~Danh sách sản phẩm trả 500 nếu có sản phẩm không có nhà cung cấp~~ (đã sửa ở Phase 5) | Trung bình | `ProductTests.GetAll_lists_a_product_without_supplier` |
 | 11 | Checkout không đăng nhập không gửi mail xác nhận, kể cả khi số điện thoại thuộc khách có tài khoản | Thấp | `GuestCheckoutTests.Guest_order_reuses_…` |
@@ -251,7 +251,7 @@ TimestampUtc, IpAddress, TraceId
 | 5 ✅ | Voucher, FlashSale | Quy tắc giảm giá nằm trong Domain |
 | 6 ✅ | Cart | |
 | 7 ✅ | Import | Tăng tồn kho |
-| 8 | Order | State machine: `order.Ship()`, `order.Cancel()` tự kiểm tra trạng thái hợp lệ |
+| 8 ✅ | Order | State machine: `order.Ship()`, `order.Cancel()` tự kiểm tra trạng thái hợp lệ |
 | 9 | Checkout + VNPay | `IPaymentGateway`, callback idempotent |
 | 10 | Statistics | Query chỉ đọc, `AsNoTracking` + projection |
 | 11 | Chatbot | Gemini, Qdrant sau `IChatModel`, `IVectorStore` |
@@ -360,6 +360,19 @@ TimestampUtc, IpAddress, TraceId
   - Mã phiếu không tồn tại trả 404 `Import.NotFound` (trước đây 200 với body rỗng).
   - Lỗi tạo phiếu trả ProblemDetails có `code`: `Import.SupplierNotFound`, `Import.MissingProduct`, `Import.ProductFromAnotherSupplier`, validation khi danh sách rỗng, trùng sản phẩm hoặc số lượng không dương (trước đây số lượng 0 hoặc âm vẫn lưu được).
   - Tài khoản staff không gắn với nhân viên (ví dụ admin) tạo phiếu nhận 403 `Import.NotAnEmployee` thay vì 500.
+
+### Kết quả module 8 (Order)
+
+- Máy trạng thái nằm trong `Order`: `CanMoveTo`/`MoveTo` chỉ cho đi tiếp một bước Pending → Processing → Shipping → Delivered; `Cancel` chỉ khi Pending, trả hàng về kho (`Product.Restock`) và hoàn điểm (`Customer.AddPoints`); `Refund` chỉ khi đơn đã huỷ và đã thanh toán. `Payment` có `MarkPaid`, `Refund`.
+- Cột mới `Orders.PointsUsed` ghi số điểm đã dùng, để hoàn đúng khi huỷ. Migration `AddOrderPointsUsed` tính lại cho đơn cũ theo tỉ lệ lúc đặt (COD 10.000đ/điểm, VNPay 1.000đ/điểm); Checkout ghi cột này khi đặt đơn.
+- Danh sách, lọc, chi tiết và đơn của khách dùng chung một projection, lấy ảnh chính trong cùng query (trước đây mỗi dòng sản phẩm một query: N+1). Mail báo trạng thái gửi sau khi lưu; mail lỗi chỉ ghi log, không làm hỏng request (trước đây fire-and-forget dùng `DbContext` đã dispose).
+- `Order`, `Payment.Status`, `Customer.Point` còn setter public vì Checkout tạo đơn trực tiếp; chuyển private ở module 9.
+- **Thay đổi hành vi (có chủ ý):**
+  - Huỷ đơn hoàn lại điểm đã dùng (sửa bug #7). Đơn giao thành công được cộng điểm với mọi phương thức thanh toán (sửa bug #8).
+  - `Order/Refund` cần quyền Staff (sửa phần hoàn tiền của bug #1).
+  - Chuyển trạng thái sai, huỷ đơn không còn Pending, hoàn tiền đơn không đủ điều kiện trả 409 có `code` (`Order.InvalidTransition`, `Order.NotPending`, `Order.NotRefundable`) thay vì 400/404. Trạng thái không hợp lệ vẫn trả 400.
+  - Phân trang dùng chung quy tắc: `pageNumber` < 1 hoặc `pageSize` ngoài 1–100 trả 400 (trước đây tự sửa về 1 và 10, `pageSize` không giới hạn).
+  - Sản phẩm không có ảnh chính có `productImage` là `null` thay vì đường dẫn thư mục. Đơn có sản phẩm đã xoá mềm vẫn hiện đủ.
 
 ## Phase 6: Domain event + Outbox (3–4 ngày)
 
