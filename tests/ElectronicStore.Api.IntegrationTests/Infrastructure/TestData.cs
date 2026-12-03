@@ -136,22 +136,26 @@ public sealed class TestData(ApiFactory factory)
     }
 
     public Task<ProductReview> ReviewAsync(
-        int productId, int rating, int? parentId = null, bool isActive = true, string fullName = "Khách hàng") =>
+        int productId, int rating, bool isActive = true, string phone = "0900000000") =>
         factory.WithDbAsync(async db =>
         {
-            var review = new ProductReview
-            {
-                ProductId = productId,
-                FullName = fullName,
-                Phone = "0900000000",
-                Rating = rating,
-                ParentId = parentId,
-                Content = "Sản phẩm tốt",
-                IsActive = isActive
-            };
+            var review = ProductReview.Submit(productId, "Khách hàng", phone, rating, "Sản phẩm tốt");
+            if (isActive)
+                review.Approve();
             db.ProductReviews.Add(review);
             await db.SaveChangesAsync();
             return review;
+        });
+
+    /// <summary>A staff reply to the review, which also approves it.</summary>
+    public Task<ProductReview> ReplyAsync(int reviewId, string content = "Cảm ơn bạn") =>
+        factory.WithDbAsync(async db =>
+        {
+            var review = await db.ProductReviews.SingleAsync(r => r.ReviewId == reviewId);
+            var reply = review.Reply(content);
+            db.ProductReviews.Add(reply);
+            await db.SaveChangesAsync();
+            return reply;
         });
 
     public Task<Voucher> VoucherAsync(

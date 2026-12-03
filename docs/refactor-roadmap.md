@@ -9,7 +9,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
-- [ ] Phase 5: Chuyển từng module. Xong module 1–3 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee), 225 test
+- [ ] Phase 5: Chuyển từng module. Xong module 1–4 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer), 244 test
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
 
@@ -247,7 +247,7 @@ TimestampUtc, IpAddress, TraceId
 | 1 ✅ | Brand, Category, Banner, Supplier | CRUD đơn giản, chốt cách làm chung |
 | 2 ✅ | Product + ProductImage | Dùng `IImageStorage` đã có từ module 1 |
 | 3 ✅ | Account/Auth, Customer, Employee | JWT, BCrypt nằm sau interface |
-| 4 | ProductReview, QuestionAndAnswer | |
+| 4 ✅ | ProductReview, QuestionAndAnswer | |
 | 5 | Voucher, FlashSale | Quy tắc giảm giá nằm trong Domain |
 | 6 | Cart | |
 | 7 | Import | Tăng tồn kho |
@@ -317,6 +317,17 @@ TimestampUtc, IpAddress, TraceId
   - Đăng ký bằng số của khách vãng lai tạo 2 bản ghi Customer (bug #12).
   - Mail dùng port 587 và tài khoản cố định thay vì `EmailSettings.Port`, `EmailSettings.Username`; nội dung mail chưa encode HTML.
 - **Còn để lại:** quên mật khẩu đổi mật khẩu ngay khi có người gọi với email đúng, ai biết email cũng làm được; nên chuyển sang link đặt lại có hạn (Phase 7, cùng rate limiting).
+
+### Kết quả module 4 (ProductReview, QuestionAndAnswer)
+
+- ProductReview chỉ đổi qua `Submit`, `Reply`, `Approve`, `EditContent`; câu trả lời của nhân viên do `review.Reply()` tạo ra, không tự lắp trong controller.
+- Danh sách review và review trong trang sản phẩm dùng chung một projection, câu trả lời mới nhất lấy ngay trong cùng query (trước đây mỗi review thêm 1 query).
+- **Thay đổi hành vi (có chủ ý):**
+  - Số điện thoại người đánh giá chỉ hiện đủ cho Staff; khách xem thấy dạng `091****333`, ở cả `ProductReview/ByProduct` và chi tiết sản phẩm.
+  - Gửi review phải có số điện thoại hợp lệ, số sao 1–5 và nội dung (trước đây không kiểm tra, số sao bất kỳ đều lưu).
+  - Trả lời một câu trả lời trả 400. Khách sửa review không phải của mình trả 403 có `code`.
+  - Q&A chỉ trả `id`, `question`, `answer`; không còn lộ các cột audit và xoá mềm. Câu hỏi tối đa 500 ký tự (trước đây quá dài thì 500).
+- **Bug đã sửa thêm:** `replyReview.createAt` trong `ProductReview/ByProduct` luôn là `0001-01-01`.
 
 ## Phase 6: Domain event + Outbox (3–4 ngày)
 

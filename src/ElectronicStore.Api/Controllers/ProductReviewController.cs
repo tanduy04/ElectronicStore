@@ -1,218 +1,43 @@
 using ElectronicStore.Api.Dto;
+using ElectronicStore.Application.Features.ProductReviews;
 using ElectronicStore.Domain.Constants;
-using ElectronicStore.Domain.Entities;
-using ElectronicStore.Infrastructure.Persistence;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
-namespace ElectronicStore.Api.Controllers
+namespace ElectronicStore.Api.Controllers;
+
+[Route("api/[controller]")]
+public sealed class ProductReviewController(ISender sender) : ApiController(sender)
 {
-    [Route("api/[controller]")]
-    [ApiController]
+    private const string CreatedMessage = "Review created successfully.";
 
-    public class ProductReviewController : ControllerBase
-    {
-        private readonly AppDbContext _context;
+    /// <summary>Reviews waiting for approval (<c>isactive=false</c>) or already shown.</summary>
+    [HttpGet]
+    [Authorize(Roles = RoleNames.Staff)]
+    public async Task<IActionResult> GetAllReviews(bool isactive = false, CancellationToken cancellationToken = default) =>
+        FromResult(await Sender.Send(new GetReviewsQuery(isactive), cancellationToken));
 
-        public ProductReviewController(AppDbContext context)
-        {
-            _context = context;
-        }
-        [HttpGet]
-        [Authorize(Roles = RoleNames.Staff)]
+    [HttpDelete]
+    [Authorize(Roles = RoleNames.Staff)]
+    public async Task<IActionResult> DeleteReview(int reviewId, CancellationToken cancellationToken) =>
+        FromResult(await Sender.Send(new DeleteReviewCommand(reviewId), cancellationToken), "Delete review successfully.");
 
-        public async Task<IActionResult> GetAllReviews(bool isactive = false)
-        {
-            try
-            {
-                var reviews = await _context.ProductReviews.Include(s => s.Product)
-                .Where(r => r.ParentId == null && r.IsActive == isactive)
-                .OrderByDescending(r => r.CreatedAt)
-                .Select(r => new ProductReviewDto
-                {
-                    ReviewId = r.ReviewId,
-                    ProductName = r.Product.ProductName,
-                    FullName = r.FullName,
-                    Phone = r.Phone,
-                    Rating = r.Rating,
-                    ParentId = r.ParentId,
-                    Content = r.Content,
-                    CreatedAt = r.CreatedAt,
-                    IsActive = r.IsActive
+    [HttpPost("replyReview")]
+    [Authorize(Roles = RoleNames.Staff)]
+    public async Task<IActionResult> ReplyReview([FromForm] ReplyReviewDto dto, CancellationToken cancellationToken) =>
+        FromResult(await Sender.Send(dto.ToCommand(), cancellationToken), CreatedMessage);
 
-                })
-                .ToListAsync();
-                if (reviews == null || reviews.Count == 0)
-                    return NotFound();
-                foreach (var review in reviews)
-                {
-                    var childReview = await _context.ProductReviews
-                         .Where(cr => cr.ParentId == review.ReviewId)
-                         .OrderByDescending(r => r.CreatedAt)
-                         .Select(r => new ViewReplyReview
-                         {
-                             ParentID = r.ParentId.Value,
-                             ReviewID = r.ReviewId,
-                             Name = r.FullName,
-                             Content = r.Content,
-                             createAt = r.CreatedAt
-                         })
-               .FirstOrDefaultAsync();
-                    if (childReview != null)
-                        review.ReplyReview = childReview;
-                }
-                return Ok(reviews);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, "Internal server error: " + ex.Message);
-            }
+    [HttpGet("ByProduct/{productId}")]
+    public async Task<IActionResult> GetReviewsByProductId(int productId, CancellationToken cancellationToken) =>
+        FromResult(await Sender.Send(new GetProductReviewsQuery(productId), cancellationToken));
 
-        }
-        [HttpDelete]
-        [Authorize(Roles = RoleNames.Staff)]
-        public async Task<IActionResult> DeleteReview(int reviewId)
-        {
-            try
-            {
-                var review = await _context.ProductReviews.FirstOrDefaultAsync(r => r.ReviewId == reviewId);
-                if (review == null)
-                    return NotFound();
-                _context.ProductReviews.Remove(review);
-                await _context.SaveChangesAsync();
-                return Ok("Delete review successfully.");
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, "Internal server error: " + ex.Message);
-            }
+    [HttpPost("create")]
+    public async Task<IActionResult> Create([FromForm] NewProductReviewDto dto, CancellationToken cancellationToken) =>
+        FromResult(await Sender.Send(dto.ToCommand(), cancellationToken), CreatedMessage);
 
-        }
-        [HttpPost("replyReview")]
-        [Authorize(Roles = RoleNames.Staff)]
-        public async Task<IActionResult> ReplyReview([FromForm] ReplyReview dto)
-        {
-            try
-            {
-                if (!ModelState.IsValid) return BadRequest(ModelState);
-                var reviewParent = await _context.ProductReviews.FirstOrDefaultAsync(r => r.ReviewId == dto.ParentID);
-                if (reviewParent == null) return NotFound();
-                ProductReview replyReview = new ProductReview();
-                replyReview.ProductId = reviewParent.ProductId;
-                replyReview.FullName = "Nhân viên Điện máy xanh";
-                replyReview.Phone = null;
-                replyReview.ParentId = dto.ParentID;
-                replyReview.Content = dto.Content;
-                replyReview.Rating = reviewParent.Rating;
-                replyReview.IsActive = true;
-                _context.ProductReviews.Add(replyReview);
-                reviewParent.IsActive = true;
-                await _context.SaveChangesAsync();
-                return Ok("Review created successfully.");
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, "Internal server error: " + ex.Message);
-            }
-        }
-        [HttpGet("ByProduct/{productId}")]
-        public async Task<IActionResult> GetReviewsByProductId(int productId)
-        {
-            var reviews = await _context.ProductReviews
-                .Where(r => r.ProductId == productId && r.ParentId == null && r.IsActive == true)
-                .OrderByDescending(r => r.CreatedAt)
-                .Select(r => new ProductReviewDto
-                {
-                    ReviewId = r.ReviewId,
-                    ProductName = r.Product.ProductName,
-                    FullName = r.FullName,
-                    Phone = r.Phone,
-                    Rating = r.Rating,
-                    ParentId = r.ParentId,
-                    Content = r.Content,
-                    CreatedAt = r.CreatedAt,
-                    IsActive = r.IsActive
-
-                })
-                .ToListAsync();
-            if (reviews == null || reviews.Count == 0)
-                return NotFound();
-            foreach (var review in reviews)
-            {
-                var childReview = await _context.ProductReviews
-                     .Where(cr => cr.ParentId == review.ReviewId)
-                     .OrderByDescending(r => r.CreatedAt)
-                     .Select(r => new ViewReplyReview
-                     {
-                         ParentID = r.ParentId.Value,
-                         ReviewID = r.ReviewId,
-                         Name = r.FullName,
-                         Content = r.Content,
-                     })
-           .FirstOrDefaultAsync();
-                if (childReview != null)
-                    review.ReplyReview = childReview;
-            }
-            return Ok(reviews);
-        }
-        [HttpPost("create")]
-        public async Task<IActionResult> Create([FromForm] NewProductReviewDto dto)
-        {
-            try
-            {
-                if (!ModelState.IsValid) return BadRequest(ModelState);
-                var productExist = await _context.Products.AnyAsync(p => p.ProductId == dto.ProductId);
-                if (!productExist) return NotFound("Product not found.");
-                ProductReview productReview = new ProductReview();
-                productReview.ProductId = dto.ProductId;
-                productReview.FullName = dto.FullName;
-                productReview.Phone = dto.Phone;
-                productReview.ParentId = null;
-                productReview.Content = dto.Content;
-                productReview.Rating = dto.Rating;
-                productReview.IsActive = false;
-                _context.ProductReviews.Add(productReview);
-                await _context.SaveChangesAsync();
-                return Ok("Review created successfully.");
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, "Internal server error: " + ex.Message);
-            }
-        }
-
-        [HttpPut("{id}")]
-        [Authorize]
-        public async Task<IActionResult> Update(int id, [FromForm] string content)
-        {
-            try
-            {
-                if (!ModelState.IsValid) return BadRequest();
-                if (string.IsNullOrEmpty(content)) return BadRequest();
-                int accountID = int.Parse(User.FindFirst("AccountID").Value);
-                var review = await _context.ProductReviews.FirstOrDefaultAsync(r => r.ReviewId == id);
-                if (review == null) return NotFound();
-                // Reviews are not linked to accounts, so a customer may only edit
-                // reviews left with the phone number on their own profile.
-                if (!User.IsInRole(RoleNames.Admin) && !User.IsInRole(RoleNames.Employee))
-                {
-                    var customer = await _context.Customers.FirstOrDefaultAsync(c => c.AccountId == accountID);
-                    if (customer == null || string.IsNullOrEmpty(customer.Phone) || customer.Phone != review.Phone)
-                        return Forbid();
-                }
-                review.Content = content;
-                _context.Update(review);
-                await _context.SaveChangesAsync();
-                return Ok("Update Success!");
-
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, "Internal server error: " + ex.Message);
-            }
-        }
-
-    }
-
+    [HttpPut("{id}")]
+    [Authorize]
+    public async Task<IActionResult> Update(int id, [FromForm] string? content, CancellationToken cancellationToken) =>
+        FromResult(await Sender.Send(new UpdateReviewCommand(id, content), cancellationToken), "Update Success!");
 }

@@ -36,6 +36,7 @@ internal sealed class ProductReader(IAppDbContext db, IImageStorage images, ICur
     {
         var onSale = FlashSaleRules.OnSaleAt(clock.GetLocalNow().DateTime);
         var showCostPrice = user.IsStaff();
+        var toReview = ProductReviewMappings.ToResponse(db.ProductReviews);
 
         return products
             .AsNoTracking()
@@ -61,25 +62,10 @@ internal sealed class ProductReader(IAppDbContext db, IImageStorage images, ICur
                     .Average(r => (double?)r.Rating) ?? 0,
                 AmountReview = p.ProductReviews.Count(r => r.ParentId == null),
                 SoldQuantity = p.OrderDetails.Sum(d => (int?)d.Quantity) ?? 0,
-                Reviews = p.ProductReviews
+                Reviews = p.ProductReviews.AsQueryable()
                     .Where(r => r.ParentId == null && r.IsActive)
                     .OrderByDescending(r => r.CreatedAt)
-                    .Select(r => new ProductReviewResponse(
-                        r.ReviewId,
-                        p.ProductName,
-                        r.FullName,
-                        r.Phone,
-                        r.Rating,
-                        r.ParentId,
-                        r.Content,
-                        p.ProductReviews
-                            .Where(reply => reply.ParentId == r.ReviewId)
-                            .OrderByDescending(reply => reply.CreatedAt)
-                            .Select(reply => new ReviewReplyResponse(
-                                reply.ReviewId, r.ReviewId, reply.FullName, reply.Content, reply.CreatedAt))
-                            .FirstOrDefault(),
-                        r.CreatedAt,
-                        r.IsActive))
+                    .Select(toReview)
                     .ToList(),
                 Images = p.ProductImages
                     .OrderBy(i => i.ImageId)
@@ -111,7 +97,7 @@ internal sealed class ProductReader(IAppDbContext db, IImageStorage images, ICur
         AverageRating = row.AverageRating,
         AmountReview = row.AmountReview,
         SoldQuantity = row.SoldQuantity,
-        ProductReview = row.Reviews.Count == 0 ? null : row.Reviews,
+        ProductReview = row.Reviews.Count == 0 ? null : row.Reviews.Select(r => r.ForViewer(user.IsStaff())).ToList(),
         MainImage = row.Images.FirstOrDefault(i => i.IsMain) is { } main ? ImageUrl(main) : null,
         SubImages = row.Images.Where(i => !i.IsMain).Select(ImageUrl).ToList(),
         CreatedAt = row.CreatedAt,

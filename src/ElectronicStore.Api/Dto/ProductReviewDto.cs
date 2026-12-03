@@ -1,55 +1,29 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ElectronicStore.Application.Features.ProductReviews;
 
-namespace ElectronicStore.Api.Dto
+namespace ElectronicStore.Api.Dto;
+
+/// <summary>Form a shopper sends to review a product; validated by the use case.</summary>
+public sealed class NewProductReviewDto
 {
-    public class NewProductReviewDto
-    {
-        [Required]
-        public int ProductId { get; set; }
-        [Required]
+    public int ProductId { get; set; }
 
-        public string FullName { get; set; }
-        [Required]
+    public string? FullName { get; set; }
 
-        public string Phone { get; set; }
-        [Required]
+    public string? Phone { get; set; }
 
-        public int Rating { get; set; }
-        public int? ParentID { get; set; }
-        [Required]
+    public int Rating { get; set; }
 
-        public string? Content { get; set; }
-    }
-    public class ReplyReview
-    {
-        [Required]
-        public int ParentID { get; set; }
-        [Required]
+    public string? Content { get; set; }
 
-        public string Content { get; set; }
-    }
-    public class ViewReplyReview
-    {
-        public int ReviewID { get; set; }
-        public int ParentID { get; set; }
-        public string Name { get; set; }
-        public string Content { get; set; }
-        public DateTime createAt { get; set; }
-    }
-    public class ProductReviewDto
-    {
-        public int ReviewId { get; set; }
-        public string ProductName { get; set; }
-        public string FullName { get; set; }
-        public string Phone { get; set; }
+    public CreateReviewCommand ToCommand() => new(ProductId, FullName, Phone, Rating, Content);
+}
 
-        [Range(1,5)]
-        public int Rating { get; set; }
-        public int? ParentId { get; set; }
-        public string? Content { get; set; }
-        public ViewReplyReview? ReplyReview { get; set; }
+/// <summary>Form staff send to answer a review.</summary>
+public sealed class ReplyReviewDto
+{
+    public int ParentID { get; set; }
 
-        public DateTime CreatedAt { get; set; }
-        public bool IsActive { get; set; }
-    }   
+    public string? Content { get; set; }
+
+    public ReplyToReviewCommand ToCommand() => new(ParentID, Content);
 }

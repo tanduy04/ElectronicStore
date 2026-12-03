@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using ElectronicStore.Domain.Entities;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
 
 namespace ElectronicStore.Api.IntegrationTests.Products;
@@ -159,7 +160,7 @@ public class ProductTests(ApiFactory factory) : IntegrationTest(factory)
     {
         var product = await Data.ProductAsync();
         var five = await Data.ReviewAsync(product.ProductId, rating: 5);
-        await Data.ReviewAsync(product.ProductId, rating: 5, parentId: five.ReviewId, fullName: "Staff");
+        await Data.ReplyAsync(five.ReviewId);
         await Data.ReviewAsync(product.ProductId, rating: 2);
         await Data.ReviewAsync(product.ProductId, rating: 1, isActive: false);
 
@@ -170,7 +171,7 @@ public class ProductTests(ApiFactory factory) : IntegrationTest(factory)
         var reviews = detail.GetProperty("productReview").EnumerateArray().ToList();
         Assert.Equal(2, reviews.Count);
         var replied = reviews.Single(r => r.GetProperty("reviewId").GetInt32() == five.ReviewId);
-        Assert.Equal("Staff", replied.GetProperty("replyReview").GetProperty("name").GetString());
+        Assert.Equal(ProductReview.StaffName, replied.GetProperty("replyReview").GetProperty("name").GetString());
         Assert.Equal(five.ReviewId, replied.GetProperty("replyReview").GetProperty("parentID").GetInt32());
     }
 

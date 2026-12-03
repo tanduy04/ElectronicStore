@@ -1,13 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿namespace ElectronicStore.Api.Dto;
 
-namespace ElectronicStore.Api.Dto
+/// <summary>JSON body for creating or updating a question; validated by the use case.</summary>
+public sealed class QuestionAndAnswerDto
 {
-    public class QuestionAndAnswerDto
-    {
-        [Required]
-        public string Question { get; set; }
+    public string? Question { get; set; }
 
-        [Required]
-        public string Answer { get; set; }
-    }
+    public string? Answer { get; set; }
 }
