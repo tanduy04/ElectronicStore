@@ -9,7 +9,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
-- [ ] Phase 5: Chuyển từng module. Xong module 1–4 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer), 244 test
+- [ ] Phase 5: Chuyển từng module. Xong module 1–5 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale), 263 test
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
 
@@ -92,7 +92,7 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 
 | # | Bug | Mức độ | Test |
 |---|---|---|---|
-| 1 | Endpoint quản trị không cần đăng nhập: ~~CRUD Supplier~~, ~~tạo Employee~~ (đã sửa ở Phase 5), xoá FlashSale và FlashSaleItem, AdminController (Qdrant), hoàn tiền đơn (`Order/Refund`) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
+| 1 | Endpoint quản trị không cần đăng nhập: ~~CRUD Supplier~~, ~~tạo Employee~~, ~~xoá FlashSale và FlashSaleItem~~ (đã sửa ở Phase 5), AdminController (Qdrant), hoàn tiền đơn (`Order/Refund`) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
 | 2 | ~~Chi tiết và danh sách sản phẩm trả về `CostPrice` (giá vốn) cho khách không đăng nhập~~ (đã sửa ở Phase 5) | Cao | `ProductTests.Cost_price_is_shown_to_staff_only` |
 | 3 | Callback VNPay không idempotent: gọi lại thì tạo thêm Payment | Cao | `VnPayTests.Repeated_callback_…` |
 | 4 | Quy đổi điểm không thống nhất: COD 1 điểm = 10.000đ, VNPay 1 điểm = 1.000đ | Trung bình | `CheckoutCodTests`, `VnPayTests` |
@@ -248,7 +248,7 @@ TimestampUtc, IpAddress, TraceId
 | 2 ✅ | Product + ProductImage | Dùng `IImageStorage` đã có từ module 1 |
 | 3 ✅ | Account/Auth, Customer, Employee | JWT, BCrypt nằm sau interface |
 | 4 ✅ | ProductReview, QuestionAndAnswer | |
-| 5 | Voucher, FlashSale | Quy tắc giảm giá nằm trong Domain |
+| 5 ✅ | Voucher, FlashSale | Quy tắc giảm giá nằm trong Domain |
 | 6 | Cart | |
 | 7 | Import | Tăng tồn kho |
 | 8 | Order | State machine: `order.Ship()`, `order.Cancel()` tự kiểm tra trạng thái hợp lệ |
@@ -328,6 +328,19 @@ TimestampUtc, IpAddress, TraceId
   - Trả lời một câu trả lời trả 400. Khách sửa review không phải của mình trả 403 có `code`.
   - Q&A chỉ trả `id`, `question`, `answer`; không còn lộ các cột audit và xoá mềm. Câu hỏi tối đa 500 ký tự (trước đây quá dài thì 500).
 - **Bug đã sửa thêm:** `replyReview.createAt` trong `ProductReview/ByProduct` luôn là `0001-01-01`.
+
+### Kết quả module 5 (Voucher, FlashSale)
+
+- Voucher, FlashSale, FlashSaleItem chỉ đổi qua factory và method. Quy tắc giảm giá nằm trong Domain: `Voucher.IsUsableAt`, `Voucher.DiscountFor` (giảm không vượt quá tổng tiền), sẽ được Checkout dùng ở module 9. `FlashSaleItem.Quantity` còn setter public vì Checkout đang trừ trực tiếp.
+- Tạo flash sale cùng các sản phẩm lưu trong một `SaveChanges`, kiểm tra mọi sản phẩm bằng một query (trước đây mỗi sản phẩm một query và một lần lưu). Danh sách flash sale dùng chung một projection có ảnh chính, thay cho ba đoạn code chép lại.
+- **Thay đổi hành vi (có chủ ý):**
+  - Xoá flash sale và xoá sản phẩm khỏi flash sale cần quyền Staff (sửa phần còn lại của bug #1 với FlashSale).
+  - Mã voucher trùng trả 400 có `code`, kể cả khi trùng với voucher đã xoá mềm (trước đây 500 vì unique index).
+  - Voucher kiểm tra giá trị: giảm theo phần trăm không quá 100, ngày kết thúc sau ngày bắt đầu, số lượng không âm.
+  - Hai flash sale trùng bất kỳ khoảng thời gian nào trong ngày đều bị từ chối (trước đây chỉ kiểm tra giờ bắt đầu, nên flash sale bắt đầu trước rồi chạy chồng lên vẫn lọt). Một sản phẩm chỉ xuất hiện một lần trong mỗi flash sale.
+  - Danh sách voucher chỉ trả các trường của voucher, không còn lộ cột audit và xoá mềm. Sản phẩm không có ảnh chính trong flash sale có `imageUrl` là `null` thay vì đường dẫn thư mục.
+  - `get-price-flashsale` với sản phẩm không tồn tại trả 404 có `code`.
+- **Bug đã sửa thêm:** tạo flash sale có sản phẩm không tồn tại vẫn để lại flash sale rỗng nếu lỗi xảy ra ngoài transaction.
 
 ## Phase 6: Domain event + Outbox (3–4 ngày)
 

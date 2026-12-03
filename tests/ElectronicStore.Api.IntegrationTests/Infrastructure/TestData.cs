@@ -167,35 +167,26 @@ public sealed class TestData(ApiFactory factory)
         DateTime? end = null,
         bool isActive = true) => factory.WithDbAsync(async db =>
     {
-        var voucher = new Voucher
-        {
-            VoucherCode = code,
-            VoucherName = $"Voucher {code}",
-            DiscountType = Enum.Parse<DiscountType>(discountType, ignoreCase: true),
-            DiscountValue = discountValue,
-            Quantity = quantity,
-            StartDate = start ?? DateTime.Now.AddDays(-1),
-            EndDate = end ?? DateTime.Now.AddDays(1),
-            IsActive = isActive
-        };
+        var voucher = Voucher.Create(new VoucherDetails(
+            code,
+            $"Voucher {code}",
+            Enum.Parse<DiscountType>(discountType, ignoreCase: true),
+            discountValue,
+            quantity,
+            start ?? DateTime.Now.AddDays(-1),
+            end ?? DateTime.Now.AddDays(1),
+            isActive));
         db.Vouchers.Add(voucher);
         await db.SaveChangesAsync();
         return voucher;
     });
 
-    /// <summary>A flash sale running today, around the current time.</summary>
+    /// <summary>A flash sale running all day today.</summary>
     public Task<FlashSaleItem> FlashSaleAsync(int productId, decimal salePrice, int quantity = 5) => factory.WithDbAsync(async db =>
     {
-        var now = DateTime.Now;
-        var flashSale = new FlashSale
-        {
-            FlashSaleName = "Flash sale",
-            DateSale = DateOnly.FromDateTime(now),
-            StartTime = new TimeOnly(0, 0),
-            EndTime = new TimeOnly(23, 59, 59)
-        };
-        var item = new FlashSaleItem { ProductId = productId, SellPrice = salePrice, Quantity = quantity };
-        flashSale.FlashSaleItems.Add(item);
+        var flashSale = FlashSale.Create(new FlashSaleSchedule(
+            "Flash sale", null, DateOnly.FromDateTime(DateTime.Now), new TimeOnly(0, 0), new TimeOnly(23, 59, 59)));
+        var item = flashSale.AddItem(productId, salePrice, quantity);
         db.FlashSales.Add(flashSale);
         await db.SaveChangesAsync();
         return item;

@@ -66,6 +66,30 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             Directory.Delete(directory, recursive: true);
     }
 
+    /// <summary>
+    /// Makes the database refuse every insert into <paramref name="table"/> until disposed, to test
+    /// failures that get past validation.
+    /// </summary>
+    public async Task<IAsyncDisposable> RejectInsertsAsync(string table)
+    {
+        var trigger = $"Reject_{table}";
+        await ExecuteSqlAsync($"CREATE TRIGGER [{trigger}] ON [{table}] INSTEAD OF INSERT AS THROW 50000, 'Insert rejected by test.', 1;");
+        return new AsyncDisposable(() => ExecuteSqlAsync($"DROP TRIGGER [{trigger}];"));
+    }
+
+    private async Task ExecuteSqlAsync(string sql)
+    {
+        await using var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync();
+    }
+
+    private sealed class AsyncDisposable(Func<Task> dispose) : IAsyncDisposable
+    {
+        public async ValueTask DisposeAsync() => await dispose();
+    }
+
     public async Task WithDbAsync(Func<AppDbContext, Task> action)
     {
         using var scope = Services.CreateScope();

@@ -55,7 +55,8 @@ public class AuditLogTests(ApiFactory factory) : IntegrationTest(factory)
         var product = await Data.ProductAsync();
         var item = await Data.FlashSaleAsync(product.ProductId, salePrice: 500_000);
 
-        await Client.DeleteAsync($"api/FlashSale/delete-flashsale-item?id={item.ItemId}");
+        var staff = await LoginAsync((await Data.EmployeeAsync()).Account);
+        await staff.DeleteAsync($"api/FlashSale/delete-flashsale-item?id={item.ItemId}");
 
         var log = (await LogsAsync(nameof(FlashSaleItem), item.ItemId.ToString())).Last();
         Assert.Equal(AuditAction.Delete, log.Action);
@@ -66,13 +67,14 @@ public class AuditLogTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task A_failed_save_leaves_no_log_entry()
     {
-        await Data.VoucherAsync("DUPLICATE");
+        await Data.VoucherAsync("FIRST");
+        await using var rejected = await Factory.RejectInsertsAsync("Voucher");
         var admin = await LoginAsync((await Data.AdminAsync()).Account);
 
         var response = await admin.PostAsJsonAsync("api/Voucher", new
         {
-            voucherCode = "DUPLICATE",
-            voucherName = "Duplicate",
+            voucherCode = "REJECTED",
+            voucherName = "Rejected",
             discountType = "amount",
             discountValue = 1000,
             quantity = 1,

@@ -25,14 +25,14 @@ public class StartupTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Unhandled_errors_return_problem_details_without_internal_details()
     {
-        // Current behaviour (bug): a duplicate voucher code is not checked, the unique index throws.
-        await Data.VoucherAsync("DUPLICATE");
+        await Data.VoucherAsync("FIRST");
+        await using var rejected = await Factory.RejectInsertsAsync("Voucher");
         var admin = await LoginAsync((await Data.AdminAsync()).Account);
 
         var response = await admin.PostAsJsonAsync("api/Voucher", new
         {
-            voucherCode = "DUPLICATE",
-            voucherName = "Duplicate",
+            voucherCode = "REJECTED",
+            voucherName = "Rejected",
             discountType = "amount",
             discountValue = 1000,
             quantity = 1,

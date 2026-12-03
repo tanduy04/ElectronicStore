@@ -1,33 +1,17 @@
 using System.Net;
 using System.Net.Http.Json;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
-using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Api.IntegrationTests.Security;
 
 /// <summary>
 /// Documents endpoints that currently accept anonymous callers although they change
 /// back-office data. When one gets [Authorize], flip its test to expect 401.
-/// See also OrderTests (refund) and ProductTests (cost price in public responses).
+/// See also OrderTests (refund).
 /// </summary>
 public class UnprotectedEndpointTests(ApiFactory factory) : IntegrationTest(factory)
 {
-    [Fact]
-    public async Task Anonymous_can_delete_a_flash_sale()
-    {
-        var product = await Data.ProductAsync();
-        var item = await Data.FlashSaleAsync(product.ProductId, salePrice: 500_000);
-        var flashSaleId = await WithDbAsync(db => db.FlashSaleItems.Where(i => i.ItemId == item.ItemId).Select(i => i.FlashSaleId).SingleAsync());
-
-        var response = await Client.DeleteAsync($"api/FlashSale?id={flashSaleId}");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(0, await WithDbAsync(db => db.FlashSales.CountAsync()));
-        Assert.True(await WithDbAsync(db => db.FlashSales.IgnoreQueryFilters().AnyAsync(f => f.IsDeleted)));
-    }
-
     [Theory]
-    [InlineData("DELETE", "api/FlashSale/delete-flashsale-item?id=1")]
     [InlineData("POST", "api/Admin/index")]
     [InlineData("DELETE", "api/Admin/clear")]
     public async Task Back_office_endpoint_does_not_require_login(string method, string url)

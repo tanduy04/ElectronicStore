@@ -44,7 +44,7 @@ public class SoftDeleteTests(ApiFactory factory) : IntegrationTest(factory)
         var flashSaleId = await WithDbAsync(db => db.FlashSaleItems.Where(i => i.ItemId == item.ItemId).Select(i => i.FlashSaleId).SingleAsync());
         var admin = await LoginAsync((await Data.AdminAsync()).Account);
 
-        await Client.DeleteAsync($"api/FlashSale?id={flashSaleId}");
+        await admin.DeleteAsync($"api/FlashSale?id={flashSaleId}");
         var hiddenItems = await WithDbAsync(db => db.FlashSaleItems.CountAsync());
         var restored = await admin.PostAsync($"api/recycle-bin/flash-sales/{flashSaleId}/restore", null);
 
