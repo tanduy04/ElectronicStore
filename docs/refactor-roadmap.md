@@ -9,7 +9,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
-- [ ] Phase 5: Chuyển từng module. Xong module 1–6 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart), 267 test
+- [ ] Phase 5: Chuyển từng module. Xong module 1–7 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart, Import), 272 test
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
 
@@ -250,7 +250,7 @@ TimestampUtc, IpAddress, TraceId
 | 4 ✅ | ProductReview, QuestionAndAnswer | |
 | 5 ✅ | Voucher, FlashSale | Quy tắc giảm giá nằm trong Domain |
 | 6 ✅ | Cart | |
-| 7 | Import | Tăng tồn kho |
+| 7 ✅ | Import | Tăng tồn kho |
 | 8 | Order | State machine: `order.Ship()`, `order.Cancel()` tự kiểm tra trạng thái hợp lệ |
 | 9 | Checkout + VNPay | `IPaymentGateway`, callback idempotent |
 | 10 | Statistics | Query chỉ đọc, `AsNoTracking` + projection |
@@ -350,6 +350,16 @@ TimestampUtc, IpAddress, TraceId
   - Thêm sản phẩm đã ẩn vào giỏ trả 400 `Cart.ProductUnavailable` (sửa bug #13).
   - Số lượng 0 hoặc âm khi thêm hoặc sửa giỏ trả 400 validation (trước đây lưu dòng có số lượng 0).
   - Lỗi trả ProblemDetails có `code` (`Cart.InsufficientStock`, `Cart.ItemNotFound`) thay vì chuỗi hoặc `{ message }`. Thông báo thành công giữ nguyên `{ message }`.
+
+### Kết quả module 7 (Import)
+
+- `Import` là aggregate: `Create` (chờ giao, chưa thanh toán), `AddLine` (tổng tiền tính trong Domain, mỗi sản phẩm một dòng), `Deliver`, `Cancel`, `MarkPaid`. Chuyển trạng thái sai bị chặn ngay trong Domain. Nhập kho dùng `Product.Restock`.
+- Tạo phiếu nhập kiểm tra mọi sản phẩm bằng một query và lưu một lần (trước đây mỗi sản phẩm hai query, ba lần lưu trong transaction). Giao hàng cộng kho và đổi trạng thái trong cùng một lần lưu (trước đây hai lần lưu, lỗi giữa chừng thì kho đã cộng mà phiếu vẫn chờ). Danh sách và chi tiết dùng chung một projection.
+- **Thay đổi hành vi (có chủ ý):**
+  - Giao, huỷ hoặc thanh toán phiếu không đúng trạng thái trả 409 (`Import.NotPending`, `Import.NotPayable`) thay vì 404 "Import not found".
+  - Mã phiếu không tồn tại trả 404 `Import.NotFound` (trước đây 200 với body rỗng).
+  - Lỗi tạo phiếu trả ProblemDetails có `code`: `Import.SupplierNotFound`, `Import.MissingProduct`, `Import.ProductFromAnotherSupplier`, validation khi danh sách rỗng, trùng sản phẩm hoặc số lượng không dương (trước đây số lượng 0 hoặc âm vẫn lưu được).
+  - Tài khoản staff không gắn với nhân viên (ví dụ admin) tạo phiếu nhận 403 `Import.NotAnEmployee` thay vì 500.
 
 ## Phase 6: Domain event + Outbox (3–4 ngày)
 

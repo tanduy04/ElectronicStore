@@ -230,27 +230,30 @@ public sealed class TestData(ApiFactory factory)
         return order;
     });
 
-    public Task<Import> ImportAsync(
+    /// <summary>An import of one unit of a new product that costs <paramref name="totalAmount"/>.</summary>
+    public async Task<Import> ImportAsync(
         int supplierId,
         int employeeId,
         decimal totalAmount,
         string status = "Delivered",
-        DateTime? importDate = null) => factory.WithDbAsync(async db =>
+        DateTime? importDate = null)
     {
-        var import = new Import
+        var product = await ProductAsync(costPrice: totalAmount);
+        return await factory.WithDbAsync(async db =>
         {
-            ImportCode = $"IM{Next():000000}",
-            SupplierId = supplierId,
-            EmployeeId = employeeId,
-            ImportDate = importDate ?? DateTime.Now,
-            TotalAmount = totalAmount,
-            Status = Enum.Parse<ImportStatus>(status),
-            PaymentStatus = PaymentStatus.UnPaid
-        };
-        db.Imports.Add(import);
-        await db.SaveChangesAsync();
-        return import;
-    });
+            var import = Import.Create($"IM{Next():000000}", supplierId, employeeId, importDate ?? DateTime.Now, note: null);
+            import.AddLine(product.ProductId, quantity: 1, totalAmount);
+            switch (Enum.Parse<ImportStatus>(status))
+            {
+                case ImportStatus.Delivered: import.Deliver(); break;
+                case ImportStatus.Cancelled: import.Cancel(); break;
+            }
+
+            db.Imports.Add(import);
+            await db.SaveChangesAsync();
+            return import;
+        });
+    }
 
     public Task<Payment> PaymentAsync(Order order, string status = "UnPaid", string? method = null) => factory.WithDbAsync(async db =>
     {

@@ -60,6 +60,13 @@ public class Product : SoftDeletableEntity
     /// <summary>Whether <paramref name="quantity"/> units can be taken from stock right now.</summary>
     public bool HasInStock(int quantity) => StockQuantity >= quantity;
 
+    /// <summary>Delivered goods go into stock.</summary>
+    public void Restock(int quantity)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity, nameof(quantity));
+        StockQuantity += quantity;
+    }
+
     public static Product Create(ProductDetails details)
     {
         var product = new Product();

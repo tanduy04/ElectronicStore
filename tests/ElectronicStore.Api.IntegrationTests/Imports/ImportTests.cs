@@ -67,7 +67,7 @@ public class ImportTests(ApiFactory factory) : IntegrationTest(factory)
             importDetails = new[] { new { productID = product.ProductId, quantity = 1 } }
         });
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Import.ProductFromAnotherSupplier");
         Assert.Equal(0, await WithDbAsync(db => db.Imports.CountAsync()));
     }
 
@@ -108,11 +108,11 @@ public class ImportTests(ApiFactory factory) : IntegrationTest(factory)
         var invalid = await client.PutAsync("api/Import/update-status", StatusForm(delivered.ImportId, "Cancelled"));
 
         Assert.Equal(HttpStatusCode.OK, cancelled.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, invalid.StatusCode);
+        await AssertProblemAsync(invalid, HttpStatusCode.Conflict, "Import.NotPending");
     }
 
     [Fact]
-    public async Task Unpaid_pending_import_cannot_be_paid()
+    public async Task Pending_import_cannot_be_paid()
     {
         var (staffAccount, staff) = await Data.EmployeeAsync();
         var supplier = await Data.SupplierAsync();
@@ -121,6 +121,51 @@ public class ImportTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.PutAsync($"api/Import/update-payment?importId={pending.ImportId}", null);
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, "Import.NotPayable");
+    }
+
+    [Fact]
+    public async Task Create_rejects_an_empty_or_repeated_product_list()
+    {
+        var (staffAccount, _) = await Data.EmployeeAsync();
+        var supplier = await Data.SupplierAsync();
+        var product = await Data.ProductAsync(supplierId: supplier.SupplierId);
+        var client = await LoginAsync(staffAccount);
+        var line = new { productID = product.ProductId, quantity = 1 };
+
+        var empty = await client.PostAsJsonAsync("api/Import/create",
+            new { supplierID = supplier.SupplierId, importDetails = Array.Empty<object>() });
+        var repeated = await client.PostAsJsonAsync("api/Import/create",
+            new { supplierID = supplier.SupplierId, importDetails = new[] { line, line } });
+
+        await AssertValidationErrorAsync(empty, "ImportDetails");
+        await AssertValidationErrorAsync(repeated, "ImportDetails");
+        Assert.Equal(0, await WithDbAsync(db => db.Imports.CountAsync()));
+    }
+
+    [Fact]
+    public async Task Unknown_import_code_returns_404()
+    {
+        var (staffAccount, _) = await Data.EmployeeAsync();
+        var client = await LoginAsync(staffAccount);
+
+        await AssertProblemAsync(await client.GetAsync("api/Import/NOPE"), HttpStatusCode.NotFound, "Import.NotFound");
+    }
+
+    [Fact]
+    public async Task Second_import_of_the_day_gets_the_next_code()
+    {
+        var (staffAccount, _) = await Data.EmployeeAsync();
+        var supplier = await Data.SupplierAsync();
+        var product = await Data.ProductAsync(supplierId: supplier.SupplierId);
+        var client = await LoginAsync(staffAccount);
+        var body = new { supplierID = supplier.SupplierId, importDetails = new[] { new { productID = product.ProductId, quantity = 1 } } };
+
+        await client.PostAsJsonAsync("api/Import/create", body);
+        await client.PostAsJsonAsync("api/Import/create", body);
+
+        var codes = await WithDbAsync(db => db.Imports.OrderBy(i => i.ImportCode).Select(i => i.ImportCode).ToListAsync());
+        var today = DateTime.Now.ToString("ddMMyyyy");
+        Assert.Equal([today + "1001", today + "1002"], codes);
     }
 }
