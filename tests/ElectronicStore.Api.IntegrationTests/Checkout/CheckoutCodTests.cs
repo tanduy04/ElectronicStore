@@ -113,7 +113,7 @@ public class CheckoutCodTests(ApiFactory factory) : IntegrationTest(factory)
     }
 
     [Fact]
-    public async Task Amount_voucher_is_subtracted_and_voucher_quantity_is_not_decremented()
+    public async Task Amount_voucher_is_subtracted_and_one_voucher_is_used_up()
     {
         var (account, _) = await Data.CustomerAsync();
         var product = await Data.ProductAsync(sellPrice: 2_000_000);
@@ -125,8 +125,7 @@ public class CheckoutCodTests(ApiFactory factory) : IntegrationTest(factory)
 
         Assert.Equal(1_900_000, body.GetProperty("total").GetDecimal());
         Assert.Equal(100_000, body.GetProperty("discountVoucher").GetDecimal());
-        // Current behaviour: COD checkout never decrements the voucher quantity.
-        Assert.Equal(3, await WithDbAsync(db => db.Vouchers.Where(v => v.VoucherCode == "GIAM100K").Select(v => v.Quantity).SingleAsync()));
+        Assert.Equal(2, await WithDbAsync(db => db.Vouchers.Where(v => v.VoucherCode == "GIAM100K").Select(v => v.Quantity).SingleAsync()));
     }
 
     [Fact]
@@ -173,8 +172,7 @@ public class CheckoutCodTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.PostAsJsonAsync("api/Checkout/cod", Shipping("OLD"));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains("Invalid voucher code", await response.Content.ReadAsStringAsync());
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Checkout.VoucherExpired");
     }
 
     [Fact]
@@ -249,5 +247,34 @@ public class CheckoutCodTests(ApiFactory factory) : IntegrationTest(factory)
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("api/Checkout/check-voucher/NOPE")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("api/Checkout/check-voucher/EMPTY")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("api/Checkout/check-voucher/OFF")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Only_customers_check_out_their_cart()
+    {
+        var (staff, _) = await Data.EmployeeAsync();
+        var client = await LoginAsync(staff);
+
+        var response = await client.PostAsJsonAsync("api/Checkout/cod", Shipping());
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Voucher_of_a_cancelled_order_can_be_used_again()
+    {
+        var (account, _) = await Data.CustomerAsync();
+        var product = await Data.ProductAsync(stock: 5);
+        await Data.VoucherAsync("AGAIN", quantity: 1);
+        var client = await LoginAsync(account);
+        await Data.CartItemAsync(account.AccountId, product.ProductId, 1);
+        var first = await ReadJsonAsync(await client.PostAsJsonAsync("api/Checkout/cod", Shipping("AGAIN")));
+        await client.PostAsync($"api/Order/CancelOrder?OrderCode={first.GetProperty("orderCode").GetString()}", null);
+
+        await Data.CartItemAsync(account.AccountId, product.ProductId, 1);
+        var second = await client.PostAsJsonAsync("api/Checkout/cod", Shipping("AGAIN"));
+
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        Assert.Equal(0, await WithDbAsync(db => db.Vouchers.Where(v => v.VoucherCode == "AGAIN").Select(v => v.Quantity).SingleAsync()));
     }
 }

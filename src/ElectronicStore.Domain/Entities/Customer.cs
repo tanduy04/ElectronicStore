@@ -17,8 +17,7 @@ public class Customer : AuditableEntity
 
     public string Phone { get; private set; } = null!;
 
-    // Checkout still changes points directly; this turns private when it becomes a use case.
-    public int Point { get; set; }
+    public int Point { get; private set; }
 
     public string? Address { get; private set; }
 
@@ -36,6 +35,15 @@ public class Customer : AuditableEntity
     {
         ArgumentOutOfRangeException.ThrowIfNegative(points, nameof(points));
         Point += points;
+    }
+
+    public void SpendPoints(int points)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(points, nameof(points));
+        if (points > Point)
+            throw new InvalidOperationException($"The customer has only {Point} points.");
+
+        Point -= points;
     }
 
     /// <summary>A shopper who checks out without an account.</summary>

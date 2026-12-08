@@ -53,7 +53,6 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
         var (_, customer) = await Data.CustomerAsync(point: 1);
         var product = await Data.ProductAsync(sellPrice: 2_500_000);
         var order = await Data.OrderAsync(customer.CustomerId, product, quantity: 1, status: "Shipping");
-        await Data.PaymentAsync(order);
         var staff = await StaffAsync();
 
         await staff.PutAsJsonAsync($"api/Order/update-status/{order.OrderCode}", "Delivered");
@@ -123,16 +122,9 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Cancelling_gives_back_used_points()
     {
-        var (account, customer) = await Data.CustomerAsync(point: 0);
-        var order = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync());
-        await WithDbAsync(async db =>
-        {
-            var o = await db.Orders.SingleAsync(x => x.OrderCode == order.OrderCode);
-            o.UsePoint = true;
-            o.PointsUsed = 5;
-            o.DiscountPoint = 50_000;
-            await db.SaveChangesAsync();
-        });
+        var (account, customer) = await Data.CustomerAsync(point: 5);
+        var order = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync(), usePoints: true);
+        Assert.Equal(0, await WithDbAsync(async db => (await db.Customers.FindAsync(customer.CustomerId))!.Point));
         var client = await LoginAsync(account);
 
         await client.PostAsync($"api/Order/CancelOrder?OrderCode={order.OrderCode}", null);
@@ -144,10 +136,8 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
     public async Task Refund_is_staff_only_and_needs_a_cancelled_paid_order()
     {
         var (_, customer) = await Data.CustomerAsync();
-        var paid = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync(), status: "Cancelled", paymentMethod: "VNPay");
-        await Data.PaymentAsync(paid, "Paid");
+        var paid = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync(), status: "Cancelled", paymentMethod: "VNPay", paid: true);
         var unpaid = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync(), status: "Cancelled");
-        await Data.PaymentAsync(unpaid, "UnPaid");
         var active = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync(), status: "Pending");
 
         var staff = await StaffAsync();

@@ -1,10 +1,12 @@
 using ElectronicStore.Application.Abstractions.Authentication;
 using ElectronicStore.Application.Abstractions.Data;
 using ElectronicStore.Application.Abstractions.Email;
+using ElectronicStore.Application.Abstractions.Payments;
 using ElectronicStore.Application.Abstractions.Storage;
 using ElectronicStore.Infrastructure.Authentication;
 using ElectronicStore.Infrastructure.Email;
 using ElectronicStore.Infrastructure.Options;
+using ElectronicStore.Infrastructure.Payments;
 using ElectronicStore.Infrastructure.Persistence;
 using ElectronicStore.Infrastructure.Persistence.Interceptors;
 using ElectronicStore.Infrastructure.Storage;
@@ -28,6 +30,7 @@ public static class DependencyInjection
             .AddSingleton<IPasswordHasher, BCryptPasswordHasher>()
             .AddSingleton<ITokenProvider, JwtTokenProvider>()
             .AddSingleton<IEmailService, SmtpEmailService>()
+            .AddSingleton<IPaymentGateway, VnPayGateway>()
             .AddSingleton(TimeProvider.System);
 
         return services;

@@ -78,4 +78,16 @@ public class Voucher : SoftDeletableEntity
 
         return Math.Min(discount, orderTotal);
     }
+
+    /// <summary>One voucher is used by an order.</summary>
+    public void Redeem()
+    {
+        if (Quantity is not > 0)
+            throw new InvalidOperationException($"Voucher {VoucherCode} is used up.");
+
+        Quantity--;
+    }
+
+    /// <summary>The voucher of a cancelled or unpaid order can be used again.</summary>
+    public void Release() => Quantity = (Quantity ?? 0) + 1;
 }

@@ -22,10 +22,9 @@ public class Product : SoftDeletableEntity
 
     public decimal OriginalPrice { get; private set; }
 
-    // Checkout still sets these two directly; they turn private when it becomes a use case.
-    public decimal SellPrice { get; set; }
+    public decimal SellPrice { get; private set; }
 
-    public int StockQuantity { get; set; }
+    public int StockQuantity { get; private set; }
 
     public int CategoryId { get; private set; }
 
@@ -60,7 +59,17 @@ public class Product : SoftDeletableEntity
     /// <summary>Whether <paramref name="quantity"/> units can be taken from stock right now.</summary>
     public bool HasInStock(int quantity) => StockQuantity >= quantity;
 
-    /// <summary>Delivered goods go into stock.</summary>
+    /// <summary>Sold units leave stock; selling more than is in stock is a programming error.</summary>
+    public void TakeFromStock(int quantity)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity, nameof(quantity));
+        if (!HasInStock(quantity))
+            throw new InvalidOperationException($"Only {StockQuantity} units of product {ProductId} are in stock.");
+
+        StockQuantity -= quantity;
+    }
+
+    /// <summary>Delivered or returned goods go into stock.</summary>
     public void Restock(int quantity)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity, nameof(quantity));

@@ -4,25 +4,33 @@ using Microsoft.Extensions.Logging;
 
 namespace ElectronicStore.Application.Features.Orders;
 
+/// <summary>
+/// Mails to members about their orders. The order is already saved when they go out, so a mail failure
+/// is logged rather than reported. They need the order's customer and account loaded; guests get none.
+/// </summary>
 internal static class OrderNotifications
 {
-    /// <summary>
-    /// Tells a member about the new status of their order. The change is already saved, so a mail
-    /// failure is logged rather than reported. Needs the order's customer and account loaded.
-    /// </summary>
-    public static async Task NotifyStatusAsync(
-        this IEmailService emails, Order order, ILogger logger, CancellationToken cancellationToken)
+    public static Task NotifyCreatedAsync(
+        this IEmailService emails, Order order, ILogger logger, CancellationToken cancellationToken) =>
+        TrySendAsync(order, logger, email => emails.SendOrderCreatedAsync(email, order.OrderCode, cancellationToken));
+
+    public static Task NotifyStatusAsync(
+        this IEmailService emails, Order order, ILogger logger, CancellationToken cancellationToken) =>
+        TrySendAsync(order, logger,
+            email => emails.SendOrderStatusAsync(email, order.OrderCode, order.Status, cancellationToken));
+
+    private static async Task TrySendAsync(Order order, ILogger logger, Func<string, Task> send)
     {
         if (order.Customer.Account is not { } account)
             return;
 
         try
         {
-            await emails.SendOrderStatusAsync(account.Email, order.OrderCode, order.Status, cancellationToken);
+            await send(account.Email);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            logger.LogWarning(exception, "Could not email the new status of order {OrderCode}", order.OrderCode);
+            logger.LogWarning(exception, "Could not email the customer of order {OrderCode}", order.OrderCode);
         }
     }
 }

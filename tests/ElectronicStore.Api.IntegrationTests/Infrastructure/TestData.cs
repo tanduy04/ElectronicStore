@@ -33,7 +33,8 @@ public sealed class TestData(ApiFactory factory)
             var account = await NewAccountAsync(db, RoleNames.Customer, username, isActive);
             var customer = Customer.Register(account, $"Customer {account.Username}", phone ?? $"09{Next():00000000}");
             customer.UpdateContact(customer.FullName, customer.Phone, "1 Test Street");
-            customer.Point = point;
+            if (point > 0)
+                customer.AddPoints(point);
             db.Customers.Add(customer);
             await db.SaveChangesAsync();
             return (account, customer);
@@ -198,37 +199,65 @@ public sealed class TestData(ApiFactory factory)
         await db.SaveChangesAsync();
     });
 
+    /// <summary>
+    /// An order of one product, brought to <paramref name="status"/> the way staff would. It does not use up the
+    /// product's stock, so tests can order more than a product holds. VNPay orders are paid when
+    /// <paramref name="paid"/>; cash on delivery owes its payment until delivered.
+    /// </summary>
     public Task<Order> OrderAsync(
         int customerId,
         Product product,
         int quantity = 1,
         string status = "Pending",
         string paymentMethod = "COD",
-        DateTime? orderDate = null) => factory.WithDbAsync(async db =>
+        DateTime? orderDate = null,
+        bool paid = false,
+        bool usePoints = false) => factory.WithDbAsync(async db =>
     {
-        var order = new Order
-        {
-            OrderCode = $"OD{Next():000000}",
-            CustomerId = customerId,
-            FullName = "Order Owner",
-            PhoneNumber = "0900000000",
-            ShippingAddress = "1 Test Street",
-            OrderDate = orderDate ?? DateTime.Now,
-            TotalAmount = product.SellPrice * quantity,
-            Status = Enum.Parse<OrderStatus>(status),
-            PaymentMethod = Enum.Parse<PaymentMethod>(paymentMethod)
-        };
-        order.OrderDetails.Add(new OrderDetail
-        {
-            ProductId = product.ProductId,
-            Quantity = quantity,
-            UnitPrice = product.SellPrice,
-            TotalPrice = product.SellPrice * quantity
-        });
+        var customer = await db.Customers.SingleAsync(c => c.CustomerId == customerId);
+        var stocked = await db.Products.SingleAsync(p => p.ProductId == product.ProductId);
+        stocked.Restock(quantity);
+
+        var order = Order.Place(
+            $"OD{Next():000000}",
+            customer,
+            new OrderRecipient("Order Owner", "0900000000", "1 Test Street"),
+            Enum.Parse<PaymentMethod>(paymentMethod),
+            orderDate ?? DateTime.Now);
+        order.AddLine(stocked, quantity, stocked.SellPrice);
+        if (usePoints)
+            order.RedeemPoints();
+
+        order.Submit();
+        if (paid)
+            order.ConfirmOnlinePayment("TEST-TXN", DateTime.Now);
+
+        BringTo(order, Enum.Parse<OrderStatus>(status));
         db.Orders.Add(order);
         await db.SaveChangesAsync();
         return order;
     });
+
+    private static void BringTo(Order order, OrderStatus status)
+    {
+        switch (status)
+        {
+            case OrderStatus.Cancelled:
+                order.Cancel(voucher: null);
+                return;
+            case OrderStatus.UnPaid:
+                order.MarkPaymentFailed(voucher: null);
+                return;
+        }
+
+        foreach (var next in new[] { OrderStatus.Processing, OrderStatus.Shipping, OrderStatus.Delivered })
+        {
+            if (order.Status == status)
+                return;
+
+            order.MoveTo(next);
+        }
+    }
 
     /// <summary>An import of one unit of a new product that costs <paramref name="totalAmount"/>.</summary>
     public async Task<Import> ImportAsync(
@@ -254,19 +283,4 @@ public sealed class TestData(ApiFactory factory)
             return import;
         });
     }
-
-    public Task<Payment> PaymentAsync(Order order, string status = "UnPaid", string? method = null) => factory.WithDbAsync(async db =>
-    {
-        var payment = new Payment
-        {
-            OrderCode = order.OrderCode,
-            CustomerId = order.CustomerId,
-            Amount = order.TotalAmount,
-            Status = Enum.Parse<PaymentStatus>(status),
-            Method = method is null ? order.PaymentMethod : Enum.Parse<PaymentMethod>(method)
-        };
-        db.Payments.Add(payment);
-        await db.SaveChangesAsync();
-        return payment;
-    });
 }

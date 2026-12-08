@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Web;
-using ElectronicStore.Api.Helper;
 using ElectronicStore.Api.IntegrationTests.Infrastructure;
 using ElectronicStore.Domain.Enums;
+using ElectronicStore.Infrastructure.Payments;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Api.IntegrationTests.Checkout;
@@ -20,16 +20,15 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
     };
 
     /// <summary>Builds the query VNPay sends back, signed with the given secret.</summary>
-    private static string CallbackUrl(string orderCode, string responseCode = "00", string secret = ApiFactory.VnPayHashSecret)
-    {
-        var vnpay = new VnPayLibrary();
-        vnpay.AddRequestData("vnp_TxnRef", orderCode);
-        vnpay.AddRequestData("vnp_ResponseCode", responseCode);
-        vnpay.AddRequestData("vnp_TransactionNo", "14000001");
-        vnpay.AddRequestData("vnp_Amount", "100000000");
-        vnpay.AddRequestData("vnp_TmnCode", ApiFactory.VnPayTmnCode);
-        return vnpay.CreateRequestUrl("api/Checkout/VnPayReturn", secret);
-    }
+    private static string CallbackUrl(string orderCode, string responseCode = "00", string secret = ApiFactory.VnPayHashSecret) =>
+        VnPaySignature.SignedUrl("api/Checkout/VnPayReturn", new Dictionary<string, string>
+        {
+            ["vnp_TxnRef"] = orderCode,
+            ["vnp_ResponseCode"] = responseCode,
+            ["vnp_TransactionNo"] = "14000001",
+            ["vnp_Amount"] = "100000000",
+            ["vnp_TmnCode"] = ApiFactory.VnPayTmnCode
+        }, secret);
 
     private async Task<string> PlaceVnPayOrderAsync(HttpClient client, string? voucherCode = null, bool usePoint = false)
     {
@@ -70,10 +69,8 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
     }
 
     [Fact]
-    public async Task Points_without_voucher_are_consumed_but_not_discounted()
+    public async Task Points_without_voucher_are_discounted_at_10000_each()
     {
-        // Current behaviour (bug): the discount is only subtracted inside the voucher branch,
-        // and VNPay values a point at 1,000 while COD values it at 10,000.
         var (account, customer) = await Data.CustomerAsync(point: 20);
         var product = await Data.ProductAsync(sellPrice: 1_000_000);
         await Data.CartItemAsync(account.AccountId, product.ProductId, 1);
@@ -84,8 +81,9 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
         await WithDbAsync(async db =>
         {
             var order = await db.Orders.SingleAsync(o => o.OrderCode == orderCode);
-            Assert.Equal(1_000_000, order.TotalAmount);
-            Assert.Equal(20_000, order.DiscountPoint);
+            Assert.Equal(800_000, order.TotalAmount);
+            Assert.Equal(200_000, order.DiscountPoint);
+            Assert.Equal(20, order.PointsUsed);
             Assert.Equal(0, (await db.Customers.FindAsync(customer.CustomerId))!.Point);
         });
     }
@@ -101,7 +99,7 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
 
         var orderCode = await PlaceVnPayOrderAsync(client, "VNP50K", usePoint: true);
 
-        Assert.Equal(930_000, await WithDbAsync(db => db.Orders.Where(o => o.OrderCode == orderCode).Select(o => o.TotalAmount).SingleAsync()));
+        Assert.Equal(750_000, await WithDbAsync(db => db.Orders.Where(o => o.OrderCode == orderCode).Select(o => o.TotalAmount).SingleAsync()));
     }
 
     [Fact]
@@ -138,22 +136,23 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
     }
 
     [Fact]
-    public async Task Repeated_callback_records_a_second_payment()
+    public async Task Repeated_callback_records_one_payment_and_one_email()
     {
-        // Current behaviour (bug): the callback is not idempotent.
         var (account, _) = await Data.CustomerAsync();
         var product = await Data.ProductAsync();
         await Data.CartItemAsync(account.AccountId, product.ProductId, 1);
         var orderCode = await PlaceVnPayOrderAsync(await LoginAsync(account));
 
         await Client.GetAsync(CallbackUrl(orderCode));
-        await Client.GetAsync(CallbackUrl(orderCode));
+        var again = await Client.GetAsync(CallbackUrl(orderCode));
 
-        Assert.Equal(2, await WithDbAsync(db => db.Payments.CountAsync(p => p.OrderCode == orderCode)));
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        Assert.Equal(1, await WithDbAsync(db => db.Payments.CountAsync(p => p.OrderCode == orderCode)));
+        Assert.Single(Factory.Emails.Sent, e => e.Kind == "OrderCreated");
     }
 
     [Fact]
-    public async Task Callback_with_bad_signature_marks_order_unpaid_and_keeps_stock_reserved()
+    public async Task Callback_with_bad_signature_changes_nothing()
     {
         var (account, _) = await Data.CustomerAsync();
         var product = await Data.ProductAsync(stock: 5);
@@ -162,27 +161,35 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await Client.GetAsync(CallbackUrl(orderCode, secret: "WRONGSECRET"));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Checkout.InvalidSignature");
         await WithDbAsync(async db =>
         {
-            Assert.Equal(OrderStatus.UnPaid, (await db.Orders.SingleAsync(o => o.OrderCode == orderCode)).Status);
+            Assert.Equal(OrderStatus.Pending, (await db.Orders.SingleAsync(o => o.OrderCode == orderCode)).Status);
             Assert.False(await db.Payments.AnyAsync(p => p.OrderCode == orderCode));
             Assert.Equal(3, (await db.Products.FindAsync(product.ProductId))!.StockQuantity);
         });
     }
 
     [Fact]
-    public async Task Callback_with_failed_response_code_marks_order_unpaid()
+    public async Task Failed_payment_marks_order_unpaid_and_gives_back_stock_points_and_voucher()
     {
-        var (account, _) = await Data.CustomerAsync();
-        var product = await Data.ProductAsync();
-        await Data.CartItemAsync(account.AccountId, product.ProductId, 1);
-        var orderCode = await PlaceVnPayOrderAsync(await LoginAsync(account));
+        var (account, customer) = await Data.CustomerAsync(point: 3);
+        var product = await Data.ProductAsync(stock: 5);
+        await Data.VoucherAsync("BACK", "amount", 50_000, quantity: 1);
+        await Data.CartItemAsync(account.AccountId, product.ProductId, 2);
+        var orderCode = await PlaceVnPayOrderAsync(await LoginAsync(account), "BACK", usePoint: true);
 
         var response = await Client.GetAsync(CallbackUrl(orderCode, responseCode: "24"));
+        await Client.GetAsync(CallbackUrl(orderCode, responseCode: "24"));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(OrderStatus.UnPaid, await WithDbAsync(db => db.Orders.Where(o => o.OrderCode == orderCode).Select(o => o.Status).SingleAsync()));
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Checkout.PaymentFailed");
+        await WithDbAsync(async db =>
+        {
+            Assert.Equal(OrderStatus.UnPaid, (await db.Orders.SingleAsync(o => o.OrderCode == orderCode)).Status);
+            Assert.Equal(5, (await db.Products.FindAsync(product.ProductId))!.StockQuantity);
+            Assert.Equal(3, (await db.Customers.FindAsync(customer.CustomerId))!.Point);
+            Assert.Equal(1, await db.Vouchers.Where(v => v.VoucherCode == "BACK").Select(v => v.Quantity).SingleAsync());
+        });
     }
 
     [Fact]

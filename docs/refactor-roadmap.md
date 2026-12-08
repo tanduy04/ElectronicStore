@@ -9,7 +9,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
-- [ ] Phase 5: Chuyển từng module. Xong module 1–8 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart, Import, Order), 283 test
+- [ ] Phase 5: Chuyển từng module. Xong module 1–9 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart, Import, Order, Checkout), 287 test
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
 
@@ -94,18 +94,18 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 |---|---|---|---|
 | 1 | Endpoint quản trị không cần đăng nhập: ~~CRUD Supplier~~, ~~tạo Employee~~, ~~xoá FlashSale và FlashSaleItem~~, ~~hoàn tiền đơn (`Order/Refund`)~~ (đã sửa ở Phase 5), AdminController (Qdrant) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
 | 2 | ~~Chi tiết và danh sách sản phẩm trả về `CostPrice` (giá vốn) cho khách không đăng nhập~~ (đã sửa ở Phase 5) | Cao | `ProductTests.Cost_price_is_shown_to_staff_only` |
-| 3 | Callback VNPay không idempotent: gọi lại thì tạo thêm Payment | Cao | `VnPayTests.Repeated_callback_…` |
-| 4 | Quy đổi điểm không thống nhất: COD 1 điểm = 10.000đ, VNPay 1 điểm = 1.000đ | Trung bình | `CheckoutCodTests`, `VnPayTests` |
-| 5 | VNPay dùng điểm mà không dùng voucher: điểm bị trừ nhưng tổng tiền không giảm | Trung bình | `VnPayTests.Points_without_voucher_…` |
-| 6 | Thanh toán VNPay thất bại: đơn chuyển `UnPaid` nhưng không hoàn lại tồn kho | Trung bình | `VnPayTests.Callback_with_bad_signature_…` |
+| 3 | ~~Callback VNPay không idempotent: gọi lại thì tạo thêm Payment~~ (đã sửa ở Phase 5) | Cao | `VnPayTests.Repeated_callback_records_one_payment_and_one_email` |
+| 4 | ~~Quy đổi điểm không thống nhất: COD 1 điểm = 10.000đ, VNPay 1 điểm = 1.000đ~~ (đã sửa ở Phase 5) | Trung bình | `CheckoutCodTests`, `VnPayTests` |
+| 5 | ~~VNPay dùng điểm mà không dùng voucher: điểm bị trừ nhưng tổng tiền không giảm~~ (đã sửa ở Phase 5) | Trung bình | `VnPayTests.Points_without_voucher_are_discounted_at_10000_each` |
+| 6 | ~~Thanh toán VNPay thất bại: đơn chuyển `UnPaid` nhưng không hoàn lại tồn kho~~ (đã sửa ở Phase 5) | Trung bình | `VnPayTests.Failed_payment_marks_order_unpaid_and_gives_back_stock_points_and_voucher` |
 | 7 | ~~Huỷ đơn không hoàn lại điểm đã dùng~~ (đã sửa ở Phase 5) | Trung bình | `OrderTests.Cancelling_gives_back_used_points` |
 | 8 | ~~Đơn VNPay giao thành công không được cộng điểm (chỉ COD được cộng)~~ (đã sửa ở Phase 5) | Trung bình | `OrderTests.Delivering_vnpay_order_awards_points_too` |
-| 9 | Checkout không bao giờ trừ số lượng voucher | Trung bình | `CheckoutCodTests.Amount_voucher_…_not_decremented` |
+| 9 | ~~Checkout không bao giờ trừ số lượng voucher~~ (đã sửa ở Phase 5) | Trung bình | `CheckoutCodTests.Amount_voucher_is_subtracted_and_one_voucher_is_used_up` |
 | 10 | ~~Danh sách sản phẩm trả 500 nếu có sản phẩm không có nhà cung cấp~~ (đã sửa ở Phase 5) | Trung bình | `ProductTests.GetAll_lists_a_product_without_supplier` |
-| 11 | Checkout không đăng nhập không gửi mail xác nhận, kể cả khi số điện thoại thuộc khách có tài khoản | Thấp | `GuestCheckoutTests.Guest_order_reuses_…` |
+| 11 | ~~Checkout không đăng nhập không gửi mail xác nhận, kể cả khi số điện thoại thuộc khách có tài khoản~~ (đã sửa ở Phase 5) | Thấp | `GuestCheckoutTests.Guest_order_reuses_…` |
 | 12 | ~~Đăng ký bằng số điện thoại của khách vãng lai tạo ra 2 bản ghi Customer~~ (đã sửa ở Phase 5) | Thấp | `AuthTests.Register_with_guest_phone_links_the_guest_record` |
 | 13 | ~~Thêm vào giỏ không kiểm tra sản phẩm đã ẩn (`IsActive = false`)~~ (đã sửa ở Phase 5) | Thấp | `CartTests.Add_hidden_product_returns_400` |
-| 14 | Checkout COD gửi mail sau khi commit; nếu SMTP lỗi thì trả 500 dù đơn đã tạo | Thấp | (chưa có test: cần SMTP lỗi) |
+| 14 | ~~Checkout COD gửi mail sau khi commit; nếu SMTP lỗi thì trả 500 dù đơn đã tạo~~ (đã sửa ở Phase 5) | Thấp | (chưa có test: cần SMTP lỗi) |
 | 15 | ~~Tạo nhân viên đặt mật khẩu mặc định bằng chính username~~ (đã sửa ở Phase 5) | Cao | `EmployeeTests.Admin_creates_an_employee_who_gets_a_random_password_by_email` |
 
 ### Chạy test
@@ -252,7 +252,7 @@ TimestampUtc, IpAddress, TraceId
 | 6 ✅ | Cart | |
 | 7 ✅ | Import | Tăng tồn kho |
 | 8 ✅ | Order | State machine: `order.Ship()`, `order.Cancel()` tự kiểm tra trạng thái hợp lệ |
-| 9 | Checkout + VNPay | `IPaymentGateway`, callback idempotent |
+| 9 ✅ | Checkout + VNPay | `IPaymentGateway`, callback idempotent |
 | 10 | Statistics | Query chỉ đọc, `AsNoTracking` + projection |
 | 11 | Chatbot | Gemini, Qdrant sau `IChatModel`, `IVectorStore` |
 
@@ -373,6 +373,22 @@ TimestampUtc, IpAddress, TraceId
   - Chuyển trạng thái sai, huỷ đơn không còn Pending, hoàn tiền đơn không đủ điều kiện trả 409 có `code` (`Order.InvalidTransition`, `Order.NotPending`, `Order.NotRefundable`) thay vì 400/404. Trạng thái không hợp lệ vẫn trả 400.
   - Phân trang dùng chung quy tắc: `pageNumber` < 1 hoặc `pageSize` ngoài 1–100 trả 400 (trước đây tự sửa về 1 và 10, `pageSize` không giới hạn).
   - Sản phẩm không có ảnh chính có `productImage` là `null` thay vì đường dẫn thư mục. Đơn có sản phẩm đã xoá mềm vẫn hiện đủ.
+
+### Kết quả module 9 (Checkout + VNPay)
+
+- `Order` là aggregate hoàn chỉnh, không còn setter public: `Place` → `AddLine` (trừ kho qua `Product.TakeFromStock`) → `ApplyVoucher` (`Voucher.Redeem`) → `RedeemPoints` (`Customer.SpendPoints`) → `Submit` (COD sinh khoản phải thu). Thanh toán online: `ConfirmOnlinePayment` (idempotent), `MarkPaymentFailed`. Huỷ đơn và thanh toán thất bại cùng trả lại kho, điểm và voucher. `Product.SellPrice`/`StockQuantity`, `FlashSaleItem.Quantity` (`Sell`), `Customer.Point`, `Payment` đều private.
+- Ba luồng đặt hàng (giỏ COD, giỏ VNPay, khách vãng lai) dùng chung `OrderPlacement`: một query sản phẩm, một query flash sale, kiểm tra hết rồi mới đổi dữ liệu, lưu một lần (trước đây mỗi sản phẩm 3–4 query và một lần `SaveChanges` trong vòng lặp, ba bản code chép nhau). Mã đơn và mã phiếu nhập dùng chung `DailyCodes`.
+- VNPay nằm sau `IPaymentGateway` (`VnPayGateway` ở Infrastructure, URL lấy từ cấu hình thay vì viết cứng). Chữ ký so sánh constant-time. Bỏ `VnPayLibrary`, `VNPayHelper`, `CheckoutDto`.
+- Mail xác nhận gửi sau khi lưu; lỗi SMTP chỉ ghi log.
+- **Thay đổi hành vi (có chủ ý):**
+  - Một điểm = 10.000đ cho mọi phương thức (sửa bug #4), VNPay dùng điểm không cần voucher vẫn được giảm (sửa bug #5). Chỉ tiêu số điểm cần để trả hết đơn, phần dư giữ lại (trước đây mất toàn bộ điểm).
+  - Callback VNPay gọi lại không tạo thêm Payment, không gửi thêm mail (sửa bug #3). Thanh toán thất bại trả lại kho, điểm, voucher, chỉ một lần (sửa bug #6).
+  - **Bảo mật:** callback sai chữ ký trả 400 `Checkout.InvalidSignature` và không đổi gì (trước đây ai cũng có thể chuyển đơn VNPay bất kỳ sang `UnPaid` bằng một request giả).
+  - Đặt hàng trừ số lượng voucher (sửa bug #9); huỷ đơn hoặc thanh toán thất bại trả lại voucher, và khách dùng lại được voucher đó.
+  - Khách vãng lai có số điện thoại của thành viên nhận mail xác nhận (sửa bug #11). Lỗi SMTP không còn làm request trả 500 (sửa bug #14).
+  - Khách vãng lai không dùng được điểm (trước đây ai biết số điện thoại của thành viên là tiêu được điểm của họ). Sản phẩm đã ẩn không mua được. Đặt hàng lỗi không còn để lại bản ghi khách vãng lai.
+  - `cod` chỉ cho vai trò Customer, như `CreateVnPayPayment` (trước đây staff gọi thì 500). `check-voucher` trả các trường của voucher thay vì cả entity.
+  - Lỗi trả ProblemDetails có `code` (`Checkout.EmptyCart`, `Checkout.OutOfStock`, `Checkout.ProductUnavailable`, `Checkout.VoucherUsed`, `Checkout.VoucherNotFound` 404, `Checkout.VoucherExpired`, `Checkout.VoucherOutOfStock`, `Checkout.NoPoints`, `Checkout.PaymentFailed`, `Checkout.PaymentClosed` 409). Voucher hết hạn báo "Voucher has expired." thay vì "Invalid voucher code".
 
 ## Phase 6: Domain event + Outbox (3–4 ngày)
 

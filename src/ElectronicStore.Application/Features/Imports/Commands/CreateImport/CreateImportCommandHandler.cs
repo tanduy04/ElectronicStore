@@ -1,5 +1,6 @@
 using ElectronicStore.Application.Abstractions.Data;
 using ElectronicStore.Application.Abstractions.Identity;
+using ElectronicStore.Application.Common;
 using ElectronicStore.Application.Common.Results;
 using ElectronicStore.Domain.Entities;
 using MediatR;
@@ -32,8 +33,8 @@ internal sealed class CreateImportCommandHandler(IAppDbContext db, ICurrentUser 
             .ToDictionaryAsync(p => p.ProductId, cancellationToken);
 
         var now = clock.GetLocalNow().DateTime;
-        var import = Import.Create(
-            await db.NextAsync(now, cancellationToken), request.SupplierId, employeeId.Value, now, request.Note);
+        var code = await DailyCodes.NextAsync(db.Imports.Select(i => i.ImportCode), now, cancellationToken);
+        var import = Import.Create(code, request.SupplierId, employeeId.Value, now, request.Note);
 
         foreach (var line in lines)
         {

@@ -15,8 +15,7 @@ public class StatusFieldContractTests(ApiFactory factory) : IntegrationTest(fact
     public async Task Order_list_returns_status_payment_method_and_payment_status_as_strings()
     {
         var (_, customer) = await Data.CustomerAsync();
-        var order = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync(), status: "Shipping", paymentMethod: "VNPay");
-        await Data.PaymentAsync(order, status: "Paid");
+        var order = await Data.OrderAsync(customer.CustomerId, await Data.ProductAsync(), status: "Shipping", paymentMethod: "VNPay", paid: true);
         var staff = await LoginAsync((await Data.EmployeeAsync()).Account);
 
         var page = await ReadJsonAsync(await staff.GetAsync("api/Order/getAll"));

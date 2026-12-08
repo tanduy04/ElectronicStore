@@ -44,7 +44,7 @@ public class GuestCheckoutTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Guest_order_reuses_existing_customer_with_same_phone()
     {
-        var (_, customer) = await Data.CustomerAsync(phone: "0977000222");
+        var (account, customer) = await Data.CustomerAsync(phone: "0977000222");
         var product = await Data.ProductAsync();
 
         var response = await Client.PostAsJsonAsync("api/Checkout/Payment-without-login",
@@ -53,9 +53,7 @@ public class GuestCheckoutTests(ApiFactory factory) : IntegrationTest(factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(1, await WithDbAsync(db => db.Customers.CountAsync(c => c.Phone == "0977000222")));
         Assert.Equal(customer.CustomerId, await WithDbAsync(db => db.Orders.Select(o => o.CustomerId).SingleAsync()));
-        // Current behaviour (bug): Account is never loaded here, so no confirmation email is sent
-        // even when the phone belongs to a registered customer.
-        Assert.Empty(Factory.Emails.Sent);
+        Assert.Contains(Factory.Emails.Sent, e => e.Kind == "OrderCreated" && e.To == account.Email);
     }
 
     [Fact]
@@ -91,7 +89,19 @@ public class GuestCheckoutTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await Client.PostAsJsonAsync("api/Checkout/Payment-without-login",
             Request("0977000555", "COD", (product.ProductId, 2)));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Checkout.OutOfStock");
         Assert.Equal(0, await WithDbAsync(db => db.Orders.CountAsync()));
+        Assert.Equal(0, await WithDbAsync(db => db.Customers.CountAsync()));
+    }
+
+    [Fact]
+    public async Task Hidden_product_cannot_be_bought()
+    {
+        var product = await Data.ProductAsync(isActive: false);
+
+        var response = await Client.PostAsJsonAsync("api/Checkout/Payment-without-login",
+            Request("0977000666", "COD", (product.ProductId, 1)));
+
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Checkout.ProductUnavailable");
     }
 }

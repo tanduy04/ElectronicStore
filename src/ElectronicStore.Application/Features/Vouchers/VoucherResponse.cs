@@ -21,6 +21,8 @@ internal static class VoucherMappings
     public static readonly Expression<Func<Voucher, VoucherResponse>> ToResponse = v => new VoucherResponse(
         v.VoucherId, v.VoucherCode, v.VoucherName, v.DiscountType, v.DiscountValue, v.Quantity,
         v.StartDate, v.EndDate, v.IsActive);
+
+    public static readonly Func<Voucher, VoucherResponse> Map = ToResponse.Compile();
 }
 
 internal static class VoucherErrors

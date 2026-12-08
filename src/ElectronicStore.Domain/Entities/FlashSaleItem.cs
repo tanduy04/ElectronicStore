@@ -15,8 +15,7 @@ public class FlashSaleItem
 
     public decimal SellPrice { get; private set; }
 
-    // Checkout still takes sold units off directly; this turns private when Checkout becomes a use case.
-    public int Quantity { get; set; }
+    public int Quantity { get; private set; }
 
     public virtual FlashSale FlashSale { get; private set; } = null!;
 
@@ -27,6 +26,16 @@ public class FlashSaleItem
         var item = new FlashSaleItem { ProductId = productId };
         item.Update(sellPrice, quantity);
         return item;
+    }
+
+    /// <summary>Units sold at the sale price leave the sale.</summary>
+    public void Sell(int quantity)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity, nameof(quantity));
+        if (quantity > Quantity)
+            throw new InvalidOperationException($"Only {Quantity} units are left at the sale price.");
+
+        Quantity -= quantity;
     }
 
     public void Update(decimal sellPrice, int quantity)

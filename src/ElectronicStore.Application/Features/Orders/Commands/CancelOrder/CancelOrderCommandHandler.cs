@@ -15,13 +15,7 @@ internal sealed class CancelOrderCommandHandler(
 {
     public async Task<Result> Handle(CancelOrderCommand request, CancellationToken cancellationToken)
     {
-        var orders = db.Orders
-            // Goods of products deleted since the order still go back to stock.
-            .IgnoreQueryFilters()
-            .Include(o => o.OrderDetails).ThenInclude(d => d.Product)
-            .Include(o => o.Customer).ThenInclude(c => c.Account)
-            .AsSplitQuery()
-            .Where(o => o.OrderCode == request.OrderCode);
+        var orders = db.Orders.WithReservations().Where(o => o.OrderCode == request.OrderCode);
 
         if (user.IsInRole(RoleNames.Customer))
         {
@@ -36,7 +30,7 @@ internal sealed class CancelOrderCommandHandler(
         if (!order.IsPending)
             return OrderErrors.NotPending;
 
-        order.Cancel();
+        order.Cancel(await db.FindVoucherOfAsync(order, cancellationToken));
         await db.SaveChangesAsync(cancellationToken);
 
         await emails.NotifyStatusAsync(order, logger, cancellationToken);
