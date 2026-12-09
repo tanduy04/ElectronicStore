@@ -76,6 +76,18 @@ public class OutboxTests(ApiFactory factory) : IntegrationTest(factory)
     }
 
     [Fact]
+    public async Task Two_processors_running_at_once_send_each_mail_only_once()
+    {
+        var orderCode = await PlaceCodOrderAsync();
+        var processor = Factory.Services.GetRequiredService<OutboxProcessor>();
+
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => processor.ProcessAsync(CancellationToken.None)));
+
+        Assert.Single(Factory.Emails.Sent, e => e.Detail == orderCode);
+        Assert.NotNull(Assert.Single(await MessagesAsync()).ProcessedOnUtc);
+    }
+
+    [Fact]
     public async Task The_background_service_sends_without_being_asked()
     {
         await using var polling = Factory.WithWebHostBuilder(builder => builder

@@ -1,5 +1,6 @@
 using ElectronicStore.Application.Abstractions.Chat;
 using ElectronicStore.Application.Abstractions.Email;
+using ElectronicStore.Infrastructure.Maintenance;
 using ElectronicStore.Infrastructure.Outbox;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -129,8 +130,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Qdrant:Host", "127.0.0.1");
         builder.UseSetting("Qdrant:Port", "1");
 
-        // Tests run the outbox themselves, so they know when the side effects happened.
+        // Tests run the outbox and the clean-up themselves, so they know when the side effects happened.
         builder.UseSetting("Outbox:Enabled", "false");
+        builder.UseSetting("Maintenance:Enabled", "false");
 
         // A folder that exists in the SQL Server container.
         builder.UseSetting("Backup:Directory", "/var/opt/mssql/data");
@@ -166,6 +168,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
         }
     }
+
+    /// <summary>Runs the clean-up once, as the background service would.</summary>
+    public Task RunMaintenanceAsync() =>
+        Services.GetRequiredService<MaintenanceJob>().RunAsync(CancellationToken.None);
 
     public FakeChatModel ChatModel => Services.GetRequiredService<FakeChatModel>();
 

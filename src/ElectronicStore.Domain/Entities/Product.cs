@@ -132,4 +132,12 @@ public class Product : SoftDeletableEntity
 
         return current.Select(image => image.UrlProductImage).ToList();
     }
+
+    /// <summary>Drops every image, main and sub, and returns their files. Needs <see cref="ProductImages"/> loaded.</summary>
+    public IReadOnlyList<string> RemoveImages()
+    {
+        var removed = ProductImages.Select(image => image.UrlProductImage).ToList();
+        ProductImages.Clear();
+        return removed;
+    }
 }

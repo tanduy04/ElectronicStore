@@ -1,3 +1,4 @@
+| `Maintenance:*` | Job dọn dẹp hằng ngày: số ngày giữ audit log, mail outbox đã gửi, ảnh của bản ghi đã xoá mềm |
 # ElectronicStore API
 
 Backend cho website bán đồ điện máy: ASP.NET Core 8 Web API, SQL Server, JWT, thanh toán VNPay và chatbot RAG (Gemini + Qdrant).

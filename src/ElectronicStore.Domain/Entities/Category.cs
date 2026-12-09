@@ -33,4 +33,12 @@ public class Category : SoftDeletableEntity
     }
 
     public void ChangeImage(string fileName) => CategoryImage = Guard.NotBlank(fileName, nameof(fileName));
+
+    /// <summary>Drops the image and returns its file, if there was one.</summary>
+    public string? RemoveImage()
+    {
+        var removed = CategoryImage;
+        CategoryImage = null;
+        return removed;
+    }
 }

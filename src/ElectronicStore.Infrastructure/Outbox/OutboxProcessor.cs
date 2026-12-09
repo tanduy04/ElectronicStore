@@ -30,10 +30,14 @@ public sealed class OutboxProcessor(
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
+        // Lock the batch until it is saved; another instance skips locked rows instead of sending them twice.
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var messages = await db.OutboxMessages
-            .Where(m => m.ProcessedOnUtc == null && m.Attempts < _settings.MaxAttempts)
-            .OrderBy(m => m.OccurredOnUtc)
-            .Take(_settings.BatchSize)
+            .FromSql($"""
+                SELECT TOP ({_settings.BatchSize}) * FROM [OutboxMessages] WITH (UPDLOCK, READPAST, ROWLOCK)
+                WHERE [ProcessedOnUtc] IS NULL AND [Attempts] < {_settings.MaxAttempts}
+                ORDER BY [OccurredOnUtc]
+                """)
             .ToListAsync(cancellationToken);
 
         var handled = 0;
@@ -53,6 +57,7 @@ public sealed class OutboxProcessor(
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return handled;
     }
 

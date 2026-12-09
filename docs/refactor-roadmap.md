@@ -474,6 +474,11 @@ TimestampUtc, IpAddress, TraceId
 - Thời gian nghiệp vụ vẫn là giờ cửa hàng (ngày đặt đơn, ngày nhập, khung giờ flash sale/voucher, mã đơn `ddMMyyyy…`, thống kê theo ngày/tháng/năm), vì frontend gửi và hiển thị chúng như giờ Việt Nam không kèm múi giờ; đổi sang UTC sẽ phải đổi API. Giờ cửa hàng lấy từ `AppSettings:TimeZone` (mặc định `Asia/Ho_Chi_Minh`) qua `StoreTimeProvider`, không còn phụ thuộc `TZ` của container, nên bỏ đoạn đặt `TZ` trong `Dockerfile`.
 - Không có migration chuyển dữ liệu: database production chưa từng chạy code Phase 4 trở đi (các dòng cũ chỉ có `CreatedAt` mặc định, vốn đã là UTC). Database dev đã chạy Phase 4–6 có thể lệch 7 giờ ở các cột trên với những dòng tạo trước thay đổi này.
 
+**Dọn dẹp**
+
+- Job chạy nền mỗi `Maintenance:IntervalHours` (mặc định 24 giờ): xoá mail outbox đã gửi quá `ProcessedOutboxRetentionDays` (7 ngày), audit log quá `AuditLogRetentionDays` (365 ngày), và file ảnh của thương hiệu, danh mục, banner, sản phẩm đã xoá mềm quá `DeletedImageRetentionDays` (90 ngày). Bản ghi vẫn giữ (đơn hàng và lịch sử còn trỏ tới), khôi phục được nhưng không còn ảnh.
+- Outbox khoá dòng khi lấy (`UPDLOCK, READPAST, ROWLOCK` trong transaction): chạy nhiều instance API thì mỗi mail vẫn chỉ gửi một lần.
+
 ---
 
 ## Quy tắc mỗi PR

@@ -25,4 +25,12 @@ public class Banner : SoftDeletableEntity
     public void Rename(string name) => BannerName = Guard.NotBlank(name, nameof(name));
 
     public void ChangeImage(string fileName) => ImageUrl = Guard.NotBlank(fileName, nameof(fileName));
+
+    /// <summary>Drops the image and returns its file, if there was one.</summary>
+    public string? RemoveImage()
+    {
+        var removed = ImageUrl;
+        ImageUrl = null;
+        return removed;
+    }
 }

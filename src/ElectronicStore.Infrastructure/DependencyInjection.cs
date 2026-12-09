@@ -38,6 +38,7 @@ public static class DependencyInjection
             .AddPersistence(configuration)
             .AddChatbot()
             .AddOutbox()
+            .AddMaintenance()
             .AddHealth()
             .AddSingleton<IImageStorage, LocalImageStorage>()
             .AddSingleton<IPasswordHasher, BCryptPasswordHasher>()
@@ -68,6 +69,15 @@ public static class DependencyInjection
     {
         services.AddSingleton<OutboxProcessor>();
         services.AddHostedService<OutboxBackgroundService>();
+
+        return services;
+    }
+
+    /// <summary>Clears out data that is only kept for a while.</summary>
+    private static IServiceCollection AddMaintenance(this IServiceCollection services)
+    {
+        services.AddSingleton<MaintenanceJob>();
+        services.AddHostedService<MaintenanceBackgroundService>();
 
         return services;
     }
@@ -123,6 +133,7 @@ public static class DependencyInjection
         .AddValidatedOptions<QdrantSettings>(QdrantSettings.SectionName)
         .AddValidatedOptions<OutboxSettings>(OutboxSettings.SectionName)
         .AddValidatedOptions<BackupSettings>(BackupSettings.SectionName)
+        .AddValidatedOptions<MaintenanceSettings>(MaintenanceSettings.SectionName)
         .AddValidatedOptions<ImageSettings>(ImageSettings.SectionName);
 
     private static IServiceCollection AddValidatedOptions<TOptions>(this IServiceCollection services, string sectionName)
