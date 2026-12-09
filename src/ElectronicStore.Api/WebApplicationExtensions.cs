@@ -1,3 +1,4 @@
+using ElectronicStore.Api.Observability;
 using ElectronicStore.Api.Security;
 using ElectronicStore.Application.Abstractions.Chat;
 using Microsoft.Extensions.Options;
@@ -16,6 +17,7 @@ public static class WebApplicationExtensions
     public static WebApplication UsePresentation(this WebApplication app)
     {
         app.UseForwardedHeaders();
+        app.UseRequestLogging();
         app.UseExceptionHandler();
 
         if (app.Environment.IsDevelopment())
@@ -32,6 +34,7 @@ public static class WebApplicationExtensions
         app.UseAuthorization();
         app.UseRateLimiter();
         app.MapControllers();
+        app.MapHealthEndpoints();
 
         return app;
     }

@@ -463,6 +463,11 @@ TimestampUtc, IpAddress, TraceId
 - `Product` và `FlashSaleItem` có cột `rowversion`. Hai request cùng trừ kho một sản phẩm (hai người mua món cuối, flash sale) thì request lưu sau bị từ chối thay vì ghi đè số tồn của request trước; cả đơn hàng của request đó không được lưu.
 - `DbUpdateConcurrencyException` trả 409 `Concurrency.Conflict` ("please try again") thay vì 500. Sửa sản phẩm từ trang quản trị dựa trên dữ liệu cũ cũng nhận 409 như vậy.
 
+**Log và health check**
+
+- Serilog thay logger mặc định, cấu hình ở mục `Serilog`: production ghi JSON có cấu trúc (mỗi dòng kèm `@tr` là TraceId, đúng TraceId trả về trong ProblemDetails lỗi), Development ghi dạng dễ đọc. Mỗi request có một dòng log tóm tắt (method, path, status, thời gian).
+- `GET /health/live`: tiến trình còn chạy. `GET /health`: `{status, checks: {database, qdrant}}`; database hỏng thì 503, Qdrant không tới được chỉ `Degraded` (200) vì chỉ chatbot cần nó. Không lộ chi tiết lỗi hay địa chỉ máy chủ.
+
 ---
 
 ## Quy tắc mỗi PR

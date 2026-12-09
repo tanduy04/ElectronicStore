@@ -1,9 +1,11 @@
 using ElectronicStore.Api;
+using ElectronicStore.Api.Observability;
 using ElectronicStore.Application;
 using ElectronicStore.Infrastructure;
 using ElectronicStore.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddStructuredLogging();
 
 builder.Services
     .AddApplication()

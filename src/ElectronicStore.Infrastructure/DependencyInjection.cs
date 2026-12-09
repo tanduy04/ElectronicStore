@@ -8,6 +8,7 @@ using ElectronicStore.Application.Abstractions.Storage;
 using ElectronicStore.Infrastructure.Authentication;
 using ElectronicStore.Infrastructure.Chat;
 using ElectronicStore.Infrastructure.Email;
+using ElectronicStore.Infrastructure.Health;
 using ElectronicStore.Infrastructure.Maintenance;
 using ElectronicStore.Infrastructure.Options;
 using ElectronicStore.Infrastructure.Outbox;
@@ -19,6 +20,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Qdrant.Client;
 
@@ -35,6 +37,7 @@ public static class DependencyInjection
             .AddPersistence(configuration)
             .AddChatbot()
             .AddOutbox()
+            .AddHealth()
             .AddSingleton<IImageStorage, LocalImageStorage>()
             .AddSingleton<IPasswordHasher, BCryptPasswordHasher>()
             .AddSingleton<ITokenProvider, JwtTokenProvider>()
@@ -42,6 +45,18 @@ public static class DependencyInjection
             .AddSingleton<IPaymentGateway, VnPayGateway>()
             .AddScoped<IDatabaseBackup, SqlServerDatabaseBackup>()
             .AddSingleton(TimeProvider.System);
+
+        return services;
+    }
+
+    /// <summary>
+    /// The database is required; Qdrant only degrades the app, because everything but the chatbot works without it.
+    /// </summary>
+    private static IServiceCollection AddHealth(this IServiceCollection services)
+    {
+        services.AddHealthChecks()
+            .AddDbContextCheck<AppDbContext>("database", tags: [HealthTags.Ready])
+            .AddCheck<QdrantHealthCheck>("qdrant", HealthStatus.Degraded, [HealthTags.Ready], TimeSpan.FromSeconds(5));
 
         return services;
     }
