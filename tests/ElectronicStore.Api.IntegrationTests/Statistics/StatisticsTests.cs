@@ -67,4 +67,31 @@ public class StatisticsTests(ApiFactory factory) : IntegrationTest(factory)
 
         AssertTotals(body, revenue: 11_000_000, expense: 1_500_000);
     }
+
+    [Fact]
+    public async Task By_month_rejects_a_month_out_of_range()
+    {
+        var (staffAccount, _) = await Data.EmployeeAsync();
+        var client = await LoginAsync(staffAccount);
+
+        await AssertValidationErrorAsync(await client.GetAsync("api/Statistics/by-month?month=13&year=2026"), "Month");
+    }
+
+    [Fact]
+    public async Task By_year_rejects_a_year_out_of_range()
+    {
+        var (staffAccount, _) = await Data.EmployeeAsync();
+        var client = await LoginAsync(staffAccount);
+
+        await AssertValidationErrorAsync(await client.GetAsync("api/Statistics/by-year?year=0"), "Year");
+    }
+
+    [Fact]
+    public async Task Customers_cannot_read_statistics()
+    {
+        var (account, _) = await Data.CustomerAsync();
+        var client = await LoginAsync(account);
+
+        Assert.Equal(System.Net.HttpStatusCode.Forbidden, (await client.GetAsync("api/Statistics/by-year")).StatusCode);
+    }
 }

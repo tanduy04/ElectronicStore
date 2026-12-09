@@ -9,7 +9,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
-- [ ] Phase 5: Chuyển từng module. Xong module 1–9 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart, Import, Order, Checkout), 287 test
+- [ ] Phase 5: Chuyển từng module. Xong module 1–10 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart, Import, Order, Checkout, Statistics), 290 test
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
 
@@ -253,7 +253,7 @@ TimestampUtc, IpAddress, TraceId
 | 7 ✅ | Import | Tăng tồn kho |
 | 8 ✅ | Order | State machine: `order.Ship()`, `order.Cancel()` tự kiểm tra trạng thái hợp lệ |
 | 9 ✅ | Checkout + VNPay | `IPaymentGateway`, callback idempotent |
-| 10 | Statistics | Query chỉ đọc, `AsNoTracking` + projection |
+| 10 ✅ | Statistics | Query chỉ đọc, `AsNoTracking` + projection |
 | 11 | Chatbot | Gemini, Qdrant sau `IChatModel`, `IVectorStore` |
 
 **Mỗi PR xong khi:** controller chỉ gọi MediatR, có validator, test Phase 1 vẫn xanh, thêm unit test cho Domain, route không đổi.
@@ -389,6 +389,11 @@ TimestampUtc, IpAddress, TraceId
   - Khách vãng lai không dùng được điểm (trước đây ai biết số điện thoại của thành viên là tiêu được điểm của họ). Sản phẩm đã ẩn không mua được. Đặt hàng lỗi không còn để lại bản ghi khách vãng lai.
   - `cod` chỉ cho vai trò Customer, như `CreateVnPayPayment` (trước đây staff gọi thì 500). `check-voucher` trả các trường của voucher thay vì cả entity.
   - Lỗi trả ProblemDetails có `code` (`Checkout.EmptyCart`, `Checkout.OutOfStock`, `Checkout.ProductUnavailable`, `Checkout.VoucherUsed`, `Checkout.VoucherNotFound` 404, `Checkout.VoucherExpired`, `Checkout.VoucherOutOfStock`, `Checkout.NoPoints`, `Checkout.PaymentFailed`, `Checkout.PaymentClosed` 409). Voucher hết hạn báo "Voucher has expired." thay vì "Invalid voucher code".
+
+### Kết quả module 10 (Statistics)
+
+- Ba query `GetDailyStatistics`, `GetMonthlyStatistics`, `GetYearlyStatistics` dùng chung `StatisticsCalculator`: lọc theo khoảng `[from, to)` thay vì `.Date`/`.Month`/`.Year` nên SQL dùng được index. Ngày mặc định lấy từ `TimeProvider`. Bỏ `StatisticsResultDto`; controller chỉ gửi query.
+- **Thay đổi hành vi (có chủ ý):** tháng ngoài 1–12 hoặc năm ngoài 1–9998 trả 400 ValidationProblemDetails (trước đây trả về 0 như thể kỳ đó không có doanh thu).
 
 ## Phase 6: Domain event + Outbox (3–4 ngày)
 
