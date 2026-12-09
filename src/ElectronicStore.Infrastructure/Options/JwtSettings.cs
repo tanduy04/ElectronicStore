@@ -21,4 +21,8 @@ public sealed class JwtSettings
 
     [Range(1, 365)]
     public int RefreshTokenExpirationDays { get; init; }
+
+    /// <summary>How long a password reset link works.</summary>
+    [Range(5, 24 * 60)]
+    public int PasswordResetTokenMinutes { get; init; } = 30;
 }

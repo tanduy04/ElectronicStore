@@ -12,7 +12,7 @@ internal sealed class RefreshTokenCommandHandler(IAppDbContext db, ITokenProvide
 {
     public async Task<Result<TokenResponse>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
     {
-        var tokenHash = tokenProvider.HashRefreshToken(request.RefreshToken!);
+        var tokenHash = tokenProvider.HashToken(request.RefreshToken!);
         var session = await db.AccountTokens
             .Include(t => t.Account).ThenInclude(a => a.Role)
             .FirstOrDefaultAsync(t => t.RefreshToken == tokenHash, cancellationToken);

@@ -65,6 +65,13 @@ namespace ElectronicStore.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<DateTime?>("PasswordResetExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PasswordResetTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<int>("RoleId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
@@ -84,6 +91,9 @@ namespace ElectronicStore.Infrastructure.Persistence.Migrations
 
                     b.HasKey("AccountId")
                         .HasName("PK__Accounts__349DA5862E333233");
+
+                    b.HasIndex("PasswordResetTokenHash")
+                        .HasFilter("[PasswordResetTokenHash] IS NOT NULL");
 
                     b.HasIndex("RoleId");
 

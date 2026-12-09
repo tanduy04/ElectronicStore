@@ -1,6 +1,8 @@
+using ElectronicStore.Api.Security;
 using ElectronicStore.Application.Features.Chatbot.Queries.AskChatbot;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ElectronicStore.Api.Controllers;
 
@@ -9,6 +11,7 @@ namespace ElectronicStore.Api.Controllers;
 public sealed class ChatbotController(ISender sender) : ApiController(sender)
 {
     [HttpPost("send")]
+    [EnableRateLimiting(RateLimitPolicies.Chatbot)]
     public async Task<IActionResult> AskQuestion([FromBody] AskChatbotQuery query, CancellationToken cancellationToken) =>
         Ok(await Sender.Send(query, cancellationToken));
 }

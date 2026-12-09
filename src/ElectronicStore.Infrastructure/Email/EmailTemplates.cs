@@ -20,6 +20,16 @@ internal static class EmailTemplates
             <p style='color: red;'>Vui lòng đổi mật khẩu sau khi đăng nhập để bảo mật tài khoản.</p>
             """));
 
+    public static EmailContent PasswordReset(string username, string link, DateTime expiresAt) => new(
+        "Đặt lại mật khẩu",
+        Layout($"""
+            <h3>Đặt lại mật khẩu</h3>
+            <p>Xin chào <b>{Encode(username)}</b>,</p>
+            <p>Bấm vào liên kết dưới đây để đặt mật khẩu mới. Liên kết có hiệu lực đến {expiresAt:HH:mm dd/MM/yyyy}.</p>
+            <p><a href='{Encode(link)}'>Đặt lại mật khẩu</a></p>
+            <p>Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này; mật khẩu hiện tại vẫn dùng được.</p>
+            """));
+
     public static EmailContent OrderStatusChanged(string orderCode, OrderStatus status) => new(
         "Cập nhật trạng thái đơn hàng",
         Layout($"""

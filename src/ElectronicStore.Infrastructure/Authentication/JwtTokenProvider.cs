@@ -15,6 +15,9 @@ internal sealed class JwtTokenProvider : ITokenProvider
 {
     private const int RefreshTokenBytes = 64;
 
+    /// <summary>Hex encoded, so the token can go into a link as is.</summary>
+    private const int PasswordResetTokenBytes = 32;
+
     private static readonly JwtSecurityTokenHandler TokenHandler = new();
 
     private readonly JwtSettings _settings;
@@ -49,19 +52,27 @@ internal sealed class JwtTokenProvider : ITokenProvider
         return TokenHandler.WriteToken(token);
     }
 
-    public IssuedRefreshToken CreateRefreshToken()
+    public IssuedToken CreateRefreshToken()
     {
         var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(RefreshTokenBytes));
         // Expiry stays in server local time like the rest of the data until the move to UTC.
         var expiresAt = _timeProvider.GetLocalNow().DateTime.AddDays(_settings.RefreshTokenExpirationDays);
 
-        return new IssuedRefreshToken(token, HashRefreshToken(token), expiresAt);
+        return new IssuedToken(token, HashToken(token), expiresAt);
+    }
+
+    public IssuedToken CreatePasswordResetToken()
+    {
+        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(PasswordResetTokenBytes)).ToLowerInvariant();
+        var expiresAt = _timeProvider.GetLocalNow().DateTime.AddMinutes(_settings.PasswordResetTokenMinutes);
+
+        return new IssuedToken(token, HashToken(token), expiresAt);
     }
 
     /// <summary>
-    /// The token is 512 random bits, so a fast unsalted hash is enough: a leaked table cannot be
+    /// Tokens are at least 256 random bits, so a fast unsalted hash is enough: a leaked table cannot be
     /// replayed, and lookups stay a simple equality on an indexed column.
     /// </summary>
-    public string HashRefreshToken(string refreshToken) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken)));
+    public string HashToken(string token) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 }

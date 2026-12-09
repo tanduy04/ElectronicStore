@@ -1,7 +1,9 @@
+using ElectronicStore.Api.Security;
 using ElectronicStore.Application.Features.Chatbot.Commands.SendChatMessage;
 using ElectronicStore.Application.Features.Chatbot.Queries.GetChatHistory;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ElectronicStore.Api.Controllers;
 
@@ -14,6 +16,7 @@ public sealed class ChatbotBaseController(ISender sender) : ApiController(sender
         Ok(await Sender.Send(new GetChatHistoryQuery(), cancellationToken));
 
     [HttpPost("send")]
+    [EnableRateLimiting(RateLimitPolicies.Chatbot)]
     public async Task<IActionResult> SendMessage([FromBody] SendChatMessageCommand command, CancellationToken cancellationToken) =>
         FromResult(await Sender.Send(command, cancellationToken));
 }

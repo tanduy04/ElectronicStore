@@ -222,25 +222,77 @@ public class AuthTests(ApiFactory factory) : IntegrationTest(factory)
     }
 
     [Fact]
-    public async Task Forgot_password_emails_a_strong_password_that_works()
+    public async Task Forgot_password_emails_a_reset_link_and_the_old_password_works_until_it_is_used()
     {
         var (account, _) = await Data.CustomerAsync();
+        var session = await Client.PostAsJsonAsync("api/Auth/login", new { username = account.Username, password = TestData.Password });
+        var refreshToken = (await ReadJsonAsync(session)).GetProperty("refreshToken").GetString();
 
         var response = await Client.PostAsJsonAsync("api/Auth/forgot-password", new { email = account.Email });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var email = Assert.Single(Factory.Emails.Sent);
-        Assert.Equal(("NewPassword", account.Email), (email.Kind, email.To));
-        Assert.Matches(@"^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$", email.Detail);
-        await LoginAsync(account.Username, email.Detail);
+        Assert.Equal(("PasswordReset", account.Email), (email.Kind, email.To));
+        await LoginAsync(account.Username);
+
+        var reset = await Client.PostAsJsonAsync("api/Auth/reset-password", new { token = email.Detail, newPassword = "N3w@Password" });
+
+        Assert.Equal(HttpStatusCode.OK, reset.StatusCode);
+        await LoginAsync(account.Username, "N3w@Password");
+        var oldLogin = await Client.PostAsJsonAsync("api/Auth/login", new { username = account.Username, password = TestData.Password });
+        Assert.Equal(HttpStatusCode.Unauthorized, oldLogin.StatusCode);
+        var refresh = await Client.PostAsJsonAsync("api/Auth/refresh-token", new { refreshToken });
+        Assert.Equal(HttpStatusCode.Unauthorized, refresh.StatusCode);
     }
 
     [Fact]
-    public async Task Forgot_password_with_unknown_email_returns_400()
+    public async Task A_reset_link_works_once()
     {
-        var response = await Client.PostAsJsonAsync("api/Auth/forgot-password", new { email = "nobody@test.local" });
+        var (account, _) = await Data.CustomerAsync();
+        await Client.PostAsJsonAsync("api/Auth/forgot-password", new { email = account.Email });
+        var token = Assert.Single(Factory.Emails.Sent).Detail;
+        await Client.PostAsJsonAsync("api/Auth/reset-password", new { token, newPassword = "N3w@Password" });
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Auth.EmailNotFound");
+        var again = await Client.PostAsJsonAsync("api/Auth/reset-password", new { token, newPassword = "0ther@Password" });
+
+        await AssertProblemAsync(again, HttpStatusCode.BadRequest, "Auth.InvalidResetToken");
+    }
+
+    [Fact]
+    public async Task An_expired_reset_link_is_rejected()
+    {
+        var (account, _) = await Data.CustomerAsync();
+        await Client.PostAsJsonAsync("api/Auth/forgot-password", new { email = account.Email });
+        var token = Assert.Single(Factory.Emails.Sent).Detail;
+        await WithDbAsync(db => db.Accounts
+            .Where(a => a.AccountId == account.AccountId)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.PasswordResetExpiresAt, DateTime.Now.AddMinutes(-1))));
+
+        var reset = await Client.PostAsJsonAsync("api/Auth/reset-password", new { token, newPassword = "N3w@Password" });
+
+        await AssertProblemAsync(reset, HttpStatusCode.BadRequest, "Auth.InvalidResetToken");
+        await LoginAsync(account.Username);
+    }
+
+    [Fact]
+    public async Task Reset_password_needs_a_strong_new_password()
+    {
+        var response = await Client.PostAsJsonAsync("api/Auth/reset-password", new { token = "abc", newPassword = "weak" });
+
+        await AssertValidationErrorAsync(response, "NewPassword");
+    }
+
+    [Fact]
+    public async Task Forgot_password_with_unknown_email_answers_the_same_and_sends_nothing()
+    {
+        var (account, _) = await Data.CustomerAsync();
+        var known = await Client.PostAsJsonAsync("api/Auth/forgot-password", new { email = account.Email });
+        Factory.Emails.Clear();
+
+        var unknown = await Client.PostAsJsonAsync("api/Auth/forgot-password", new { email = "nobody@test.local" });
+
+        Assert.Equal(HttpStatusCode.OK, unknown.StatusCode);
+        Assert.Equal(await known.Content.ReadAsStringAsync(), await unknown.Content.ReadAsStringAsync());
         Assert.Empty(Factory.Emails.Sent);
     }
 

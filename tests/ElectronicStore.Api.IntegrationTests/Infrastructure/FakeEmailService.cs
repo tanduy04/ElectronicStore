@@ -25,6 +25,10 @@ public sealed class FakeEmailService : IEmailService
     public Task SendNewPasswordAsync(string email, string username, string newPassword, CancellationToken cancellationToken) =>
         Record(new SentEmail("NewPassword", email, newPassword));
 
+    public Task SendPasswordResetAsync(
+        string email, string username, string resetToken, DateTime expiresAt, CancellationToken cancellationToken) =>
+        Record(new SentEmail("PasswordReset", email, resetToken));
+
     public Task SendOrderStatusAsync(string email, string orderCode, OrderStatus status, CancellationToken cancellationToken) =>
         Record(new SentEmail("OrderStatus", email, $"{orderCode}:{status}"));
 

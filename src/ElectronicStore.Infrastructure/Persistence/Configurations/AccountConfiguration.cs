@@ -24,6 +24,8 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
             .HasMaxLength(20)
             .HasDefaultValue("Local");
         builder.Property(e => e.PasswordHash).HasMaxLength(500);
+        builder.Property(e => e.PasswordResetTokenHash).HasMaxLength(64);
+        builder.HasIndex(e => e.PasswordResetTokenHash).HasFilter("[PasswordResetTokenHash] IS NOT NULL");
         builder.Property(e => e.RoleId)
             .HasDefaultValue(3)
             .HasColumnName("RoleID");

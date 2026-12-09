@@ -1,31 +1,25 @@
 using ElectronicStore.Application.Abstractions.Authentication;
 using ElectronicStore.Application.Abstractions.Data;
 using ElectronicStore.Application.Abstractions.Email;
-using ElectronicStore.Application.Common.Results;
-using ElectronicStore.Application.Features.Accounts;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Application.Features.Auth.Commands.ForgotPassword;
 
-internal sealed class ForgotPasswordCommandHandler(IAppDbContext db, IPasswordHasher passwordHasher, IEmailService emails)
-    : IRequestHandler<ForgotPasswordCommand, Result>
+internal sealed class ForgotPasswordCommandHandler(IAppDbContext db, ITokenProvider tokens, IEmailService emails)
+    : IRequestHandler<ForgotPasswordCommand>
 {
-    public async Task<Result> Handle(ForgotPasswordCommand request, CancellationToken cancellationToken)
+    public async Task Handle(ForgotPasswordCommand request, CancellationToken cancellationToken)
     {
-        var account = await db.Accounts.FirstOrDefaultAsync(a => a.Email == request.Email, cancellationToken);
+        var account = await db.Accounts.FirstOrDefaultAsync(a => a.Email == request.Email && a.IsActive, cancellationToken);
         if (account is null)
-            return AccountErrors.EmailNotFound;
+            return;
 
-        var newPassword = PasswordGenerator.Generate();
-
-        // Mail first: when it cannot be sent, the old password keeps working instead of locking the user out.
-        await emails.SendNewPasswordAsync(account.Email, account.Username, newPassword, cancellationToken);
-
-        account.ChangePassword(passwordHasher.Hash(newPassword));
-        await db.RevokeSessionsAsync(account.AccountId, cancellationToken);
+        // The password only changes once the link is used, so a stranger asking for a reset locks nobody out.
+        var reset = tokens.CreatePasswordResetToken();
+        account.RequestPasswordReset(reset.Hash, reset.ExpiresAt);
         await db.SaveChangesAsync(cancellationToken);
 
-        return Result.Success();
+        await emails.SendPasswordResetAsync(account.Email, account.Username, reset.Token, reset.ExpiresAt, cancellationToken);
     }
 }

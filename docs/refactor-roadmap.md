@@ -445,6 +445,18 @@ TimestampUtc, IpAddress, TraceId
 - Giảm warning về 0 (hiện khoảng 210), rồi bật `TreatWarningsAsErrors`.
 - Docker: gom file `.bak` cần khôi phục vào một thư mục riêng (hiện mount thẳng `data.bak`, thiếu file thì Docker tạo thư mục rỗng cùng tên), tách tên file sao lưu khỏi tên file khôi phục (`init-from-bak.sh` có thể lấy nhầm `ElectronicStore.bak` do `backup-db.sh` tạo ra).
 
+### Kết quả Phase 7
+
+**Bảo mật**
+
+- Quên mật khẩu không đổi mật khẩu ngay nữa: `forgot-password` gửi link `{AppSettings:FrontendUrl}reset-password?token=…` (token 256 bit, DB chỉ lưu hash SHA-256, hết hạn sau `JwtSettings:PasswordResetTokenMinutes`, mặc định 30 phút). `POST api/Auth/reset-password` `{token, newPassword}` đặt mật khẩu mới, huỷ link và đăng xuất mọi thiết bị; link sai, đã dùng hoặc hết hạn trả 400 `Auth.InvalidResetToken`. Mật khẩu cũ vẫn dùng được cho tới khi link được dùng, nên người lạ yêu cầu reset không khoá được ai.
+- `forgot-password` trả cùng một câu trả lời 200 dù email có đăng ký hay không (trước đây trả 400 `Auth.EmailNotFound`, ai cũng dò được email nào có tài khoản). Tài khoản bị khoá không nhận link.
+- Rate limiting theo IP (`RateLimiting:*`): đăng nhập/đăng ký/refresh 10 lần mỗi phút, quên/đặt lại mật khẩu 5 lần mỗi 15 phút, chatbot 20 câu mỗi phút. Vượt thì trả 429 `RateLimit.Exceeded` kèm `Retry-After`.
+- CORS chỉ cho các domain trong `Cors:AllowedOrigins` (trước đây mọi domain), có `AllowCredentials` để cookie session của chatbot đi được.
+- Forwarded headers: IP client và scheme lấy từ `X-Forwarded-For`/`X-Forwarded-Proto` của các proxy khai báo trong `ForwardedHeaders:KnownProxies`/`KnownNetworks` (mặc định chỉ loopback), nên `AuditLogs.IpAddress` và rate limit dùng IP thật mà client không giả được.
+- Bỏ mount `/var/run/docker.sock` vào container API (ai chiếm được API là điều khiển được cả máy).
+- **Thay đổi API (có chủ ý):** frontend cần trang `reset-password` đọc `token` trên URL và gọi endpoint mới; câu trả lời của `forgot-password` đổi thành "If the email is registered, a password reset link has been sent to it.".
+
 ---
 
 ## Quy tắc mỗi PR

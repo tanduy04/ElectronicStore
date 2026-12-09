@@ -6,11 +6,14 @@ public interface ITokenProvider
     string CreateAccessToken(int accountId, string email, string roleName);
 
     /// <summary>A new random refresh token, its hash for storage and its expiry.</summary>
-    IssuedRefreshToken CreateRefreshToken();
+    IssuedToken CreateRefreshToken();
 
-    /// <summary>The hash a refresh token is stored under, used to look it up.</summary>
-    string HashRefreshToken(string refreshToken);
+    /// <summary>A new random, short-lived token for a password reset link.</summary>
+    IssuedToken CreatePasswordResetToken();
+
+    /// <summary>The hash a token is stored under, used to look it up.</summary>
+    string HashToken(string token);
 }
 
 /// <summary>The token goes to the client; only the hash is stored.</summary>
-public sealed record IssuedRefreshToken(string Token, string Hash, DateTime ExpiresAt);
+public sealed record IssuedToken(string Token, string Hash, DateTime ExpiresAt);

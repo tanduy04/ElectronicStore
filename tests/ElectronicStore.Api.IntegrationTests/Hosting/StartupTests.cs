@@ -13,6 +13,9 @@ public class StartupTests(ApiFactory factory) : IntegrationTest(factory)
     [InlineData("JwtSettings:SecretKey", "too-short")]
     [InlineData("VNPay:HashSecret", "")]
     [InlineData("AppSettings:BaseUrl", "not-a-url")]
+    [InlineData("AppSettings:FrontendUrl", "not-a-url")]
+    [InlineData("ForwardedHeaders:KnownNetworks:0", "not-a-network")]
+    [InlineData("ForwardedHeaders:KnownProxies:0", "not-an-ip")]
     public void Startup_fails_fast_on_invalid_settings(string key, string value)
     {
         using var broken = Factory.WithWebHostBuilder(builder => builder.UseSetting(key, value));

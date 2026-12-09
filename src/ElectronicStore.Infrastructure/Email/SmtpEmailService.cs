@@ -8,12 +8,22 @@ using Microsoft.Extensions.Options;
 
 namespace ElectronicStore.Infrastructure.Email;
 
-internal sealed class SmtpEmailService(IOptions<EmailSettings> settings) : IEmailService
+internal sealed class SmtpEmailService(IOptions<EmailSettings> settings, IOptions<AppSettings> appSettings) : IEmailService
 {
+    private const string ResetPasswordPath = "reset-password";
+
     private readonly EmailSettings _settings = settings.Value;
+    private readonly Uri _frontend = new(appSettings.Value.FrontendUrl);
 
     public Task SendNewPasswordAsync(string email, string username, string newPassword, CancellationToken cancellationToken) =>
         SendAsync(email, EmailTemplates.NewPassword(username, newPassword), cancellationToken);
+
+    public Task SendPasswordResetAsync(
+        string email, string username, string resetToken, DateTime expiresAt, CancellationToken cancellationToken)
+    {
+        var link = new Uri(_frontend, $"{ResetPasswordPath}?token={Uri.EscapeDataString(resetToken)}");
+        return SendAsync(email, EmailTemplates.PasswordReset(username, link.AbsoluteUri, expiresAt), cancellationToken);
+    }
 
     public Task SendOrderStatusAsync(string email, string orderCode, OrderStatus status, CancellationToken cancellationToken) =>
         SendAsync(email, EmailTemplates.OrderStatusChanged(orderCode, status), cancellationToken);

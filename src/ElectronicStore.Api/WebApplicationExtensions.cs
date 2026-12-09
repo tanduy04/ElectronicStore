@@ -1,3 +1,4 @@
+using ElectronicStore.Api.Security;
 using ElectronicStore.Application.Abstractions.Chat;
 using Microsoft.Extensions.Options;
 
@@ -14,6 +15,7 @@ public static class WebApplicationExtensions
 
     public static WebApplication UsePresentation(this WebApplication app)
     {
+        app.UseForwardedHeaders();
         app.UseExceptionHandler();
 
         if (app.Environment.IsDevelopment())
@@ -22,12 +24,13 @@ public static class WebApplicationExtensions
             app.UseSwaggerUI();
         }
 
-        app.UseCors(DependencyInjection.CorsPolicy);
+        app.UseCors(SecurityExtensions.CorsPolicy);
         app.UseStaticFiles();
         app.UseSession();
         app.UseHttpsRedirection();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseRateLimiter();
         app.MapControllers();
 
         return app;

@@ -40,6 +40,16 @@ Secrets **không** nằm trong `appsettings.json`. Các giá trị trong file đ
 | `VNPAY_TMN_CODE` | `VNPay:TmnCode` |
 | `VNPAY_HASH_SECRET` | `VNPay:HashSecret` |
 
+Các mục không bí mật có giá trị mặc định trong `appsettings.json`, đổi khi deploy nơi khác:
+
+| Key cấu hình | Ý nghĩa |
+|---|---|
+| `AppSettings:FrontendUrl` | Địa chỉ website, dùng trong link đặt lại mật khẩu gửi qua mail |
+| `Cors:AllowedOrigins` | Các domain frontend được gọi API từ trình duyệt |
+| `ForwardedHeaders:KnownProxies`, `ForwardedHeaders:KnownNetworks` | IP hoặc dải mạng (CIDR) của reverse proxy đứng trước API; chỉ khai báo proxy của mình, nếu không client có thể giả IP. Để trống thì chỉ tin proxy chạy trên cùng máy (loopback) |
+| `RateLimiting:*` | Số request mỗi IP cho đăng nhập, quên mật khẩu, chatbot |
+| `Outbox:*` | Chu kỳ gửi mail đơn hàng chạy nền và số lần thử lại |
+
 ## Chạy local
 
 Yêu cầu: .NET 8 SDK, SQL Server.

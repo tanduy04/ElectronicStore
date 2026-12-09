@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using ElectronicStore.Api.Common;
 using ElectronicStore.Api.ExceptionHandling;
 using ElectronicStore.Api.Identity;
+using ElectronicStore.Api.Security;
 using ElectronicStore.Api.Chat;
 using ElectronicStore.Application.Abstractions.Auditing;
 using ElectronicStore.Application.Abstractions.Chat;
@@ -17,8 +18,6 @@ namespace ElectronicStore.Api;
 
 public static class DependencyInjection
 {
-    public const string CorsPolicy = "OpenCorsPolicy";
-
     private const string BearerScheme = "Bearer";
 
     public static IServiceCollection AddPresentation(this IServiceCollection services)
@@ -42,7 +41,10 @@ public static class DependencyInjection
         return services
             .AddSwagger()
             .AddJwtAuthentication()
-            .AddSessionAndCors();
+            .AddChatSession()
+            .AddFrontendCors()
+            .AddTrustedProxies()
+            .AddRateLimitPolicies();
     }
 
     private static IServiceCollection AddSwagger(this IServiceCollection services)
@@ -101,7 +103,8 @@ public static class DependencyInjection
         return services;
     }
 
-    private static IServiceCollection AddSessionAndCors(this IServiceCollection services)
+    /// <summary>The session only holds the chatbot conversation.</summary>
+    private static IServiceCollection AddChatSession(this IServiceCollection services)
     {
         services.AddDistributedMemoryCache();
         services.AddSession(options =>
@@ -110,11 +113,6 @@ public static class DependencyInjection
             options.Cookie.HttpOnly = true;
             options.Cookie.IsEssential = true;
         });
-
-        services.AddCors(options => options.AddPolicy(CorsPolicy, policy => policy
-            .AllowAnyOrigin()
-            .AllowAnyHeader()
-            .AllowAnyMethod()));
 
         return services;
     }

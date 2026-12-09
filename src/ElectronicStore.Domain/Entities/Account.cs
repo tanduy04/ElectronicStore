@@ -31,6 +31,12 @@ public class Account : AuditableEntity
 
     public bool IsActive { get; private set; }
 
+    /// <summary>Hash of the token in the password reset link last sent, until it is used or expires.</summary>
+    [AuditIgnore]
+    public string? PasswordResetTokenHash { get; private set; }
+
+    public DateTime? PasswordResetExpiresAt { get; private set; }
+
     public virtual ICollection<AccountLoginProvider> AccountLoginProviders { get; private set; } = new List<AccountLoginProvider>();
 
     public virtual ICollection<AccountToken> AccountTokens { get; private set; } = new List<AccountToken>();
@@ -57,7 +63,22 @@ public class Account : AuditableEntity
         IsActive = true
     };
 
-    public void ChangePassword(string passwordHash) => PasswordHash = Guard.NotBlank(passwordHash, nameof(passwordHash));
+    /// <summary>Sets a new password; a reset link still pending stops working.</summary>
+    public void ChangePassword(string passwordHash)
+    {
+        PasswordHash = Guard.NotBlank(passwordHash, nameof(passwordHash));
+        PasswordResetTokenHash = null;
+        PasswordResetExpiresAt = null;
+    }
+
+    /// <summary>Remembers the token of a new reset link; an older link stops working.</summary>
+    public void RequestPasswordReset(string tokenHash, DateTime expiresAt)
+    {
+        PasswordResetTokenHash = Guard.NotBlank(tokenHash, nameof(tokenHash));
+        PasswordResetExpiresAt = expiresAt;
+    }
+
+    public bool CanResetPassword(DateTime now) => PasswordResetTokenHash is not null && PasswordResetExpiresAt > now;
 
     public void ChangeEmail(string email) => Email = Guard.NotBlank(email, nameof(email));
 

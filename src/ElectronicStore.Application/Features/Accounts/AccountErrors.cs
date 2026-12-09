@@ -23,5 +23,6 @@ internal static class AccountErrors
     public static readonly Error IncorrectOldPassword =
         Error.Validation("Auth.IncorrectOldPassword", "Incorrect old password");
 
-    public static readonly Error EmailNotFound = Error.Validation("Auth.EmailNotFound", "Email doesn't exist");
+    public static readonly Error InvalidResetToken =
+        Error.Validation("Auth.InvalidResetToken", "The password reset link is invalid or has expired.");
 }
