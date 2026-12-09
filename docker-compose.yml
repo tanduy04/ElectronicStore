@@ -33,6 +33,8 @@ services:
     ports:
       - "8080:8080"
     environment:
+      # Development turns on Swagger and allows a frontend on localhost; servers keep Production.
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Production}"
       ConnectionStrings__ElectronicStoreConnection: "Server=sqlserver;Database=ElectronicStore;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=true"
       JwtSettings__SecretKey: "${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}"
       EmailSettings__Password: "${MAIL_PASSWORD:?MAIL_PASSWORD is required}"
