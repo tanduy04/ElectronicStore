@@ -17,7 +17,7 @@ public sealed class BannerController(ISender sender) : ApiController(sender)
 {
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetBannersQuery(), cancellationToken));
+        Success(await Sender.Send(new GetBannersQuery(), cancellationToken));
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken) =>

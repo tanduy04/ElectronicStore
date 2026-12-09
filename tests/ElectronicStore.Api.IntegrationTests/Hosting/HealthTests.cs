@@ -18,7 +18,7 @@ public class HealthTests(ApiFactory factory) : IntegrationTest(factory)
     {
         // The tests point Qdrant at a closed port.
         var response = await Client.GetAsync("health");
-        var body = await ReadJsonAsync(response);
+        var body = await ReadBodyAsync(response);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("Degraded", body.GetProperty("status").GetString());

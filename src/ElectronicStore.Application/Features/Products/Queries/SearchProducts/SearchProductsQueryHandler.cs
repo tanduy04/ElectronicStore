@@ -6,9 +6,9 @@ using MediatR;
 namespace ElectronicStore.Application.Features.Products.Queries.SearchProducts;
 
 internal sealed class SearchProductsQueryHandler(IAppDbContext db, ProductReader reader)
-    : IRequestHandler<SearchProductsQuery, PageResponse<ProductResponse>>
+    : IRequestHandler<SearchProductsQuery, PagedList<ProductResponse>>
 {
-    public Task<PageResponse<ProductResponse>> Handle(SearchProductsQuery request, CancellationToken cancellationToken) =>
+    public Task<PagedList<ProductResponse>> Handle(SearchProductsQuery request, CancellationToken cancellationToken) =>
         reader.GetPageAsync(
             db.Products.Where(p => p.ProductName.Contains(request.Search!)),
             request.SortBy,

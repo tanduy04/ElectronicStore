@@ -13,5 +13,5 @@ public sealed class BackupController(ISender sender) : ApiController(sender)
     /// <summary>Backs the database up now; the uploader then copies the file off the server.</summary>
     [HttpPost("start")]
     public async Task<IActionResult> StartBackup(CancellationToken cancellationToken) =>
-        Ok($"Backup '{await Sender.Send(new BackupDatabaseCommand(), cancellationToken)}' created successfully.");
+        Success(await Sender.Send(new BackupDatabaseCommand(), cancellationToken), "Backup created successfully.");
 }

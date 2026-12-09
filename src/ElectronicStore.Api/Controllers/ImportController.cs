@@ -16,11 +16,11 @@ namespace ElectronicStore.Api.Controllers;
 [Authorize(Roles = RoleNames.Staff)]
 public sealed class ImportController(ISender sender) : ApiController(sender)
 {
-    private const string StatusUpdated = "Status updated successfully";
+    private const string StatusUpdated = "Import status updated successfully.";
 
     [HttpGet("getall")]
     public async Task<IActionResult> GetAllImports(CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetImportsQuery(), cancellationToken));
+        Success(await Sender.Send(new GetImportsQuery(), cancellationToken));
 
     [HttpGet("{importCode}")]
     public async Task<IActionResult> GetByImportCode(string importCode, CancellationToken cancellationToken) =>
@@ -28,7 +28,7 @@ public sealed class ImportController(ISender sender) : ApiController(sender)
 
     [HttpPost("create")]
     public async Task<IActionResult> Create([FromBody] CreateImportCommand command, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(command, cancellationToken), "Created Success");
+        FromResult(await Sender.Send(command, cancellationToken), "Import created successfully.");
 
     /// <summary>Only the exact names "Delivered" and "Cancelled" are accepted.</summary>
     [HttpPut("update-status")]

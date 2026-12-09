@@ -11,10 +11,9 @@ public class BackupTests(ApiFactory factory) : IntegrationTest(factory)
         var admin = await LoginAsync((await Data.AdminAsync()).Account);
 
         var response = await admin.PostAsync("api/Backup/start", null);
-        var message = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Matches(@"ElectronicStoreTests-\d{8}-\d{6}\.bak", message);
+        Assert.Matches(@"^ElectronicStoreTests-\d{8}-\d{6}\.bak$", (await ReadJsonAsync(response)).GetString());
     }
 
     [Fact]

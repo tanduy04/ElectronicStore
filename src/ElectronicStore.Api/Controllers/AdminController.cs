@@ -15,25 +15,19 @@ public sealed class AdminController(ISender sender) : ApiController(sender)
 {
     [HttpPost("index")]
     public async Task<IActionResult> IndexData(CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(new IndexKnowledgeBaseCommand(), cancellationToken), result => new
-        {
-            Success = true,
-            result.TotalDocuments,
-            result.IndexedDocuments,
-            Message = "Indexing completed successfully"
-        });
+        FromResult(await Sender.Send(new IndexKnowledgeBaseCommand(), cancellationToken), "Indexing completed successfully.");
 
     [HttpDelete("clear")]
     public async Task<IActionResult> ClearData(CancellationToken cancellationToken)
     {
         await Sender.Send(new ClearKnowledgeBaseCommand(), cancellationToken);
-        return Ok(new { Success = true, Message = "Collection cleared successfully" });
+        return Success("Collection cleared successfully.");
     }
 
     [HttpPost("search")]
     public async Task<IActionResult> TestSearch([FromBody] SearchKnowledgeBaseQuery query, CancellationToken cancellationToken)
     {
         var contexts = await Sender.Send(query, cancellationToken);
-        return Ok(new { Query = query.Message, FoundContexts = contexts.Count, Contexts = contexts });
+        return Success(contexts);
     }
 }

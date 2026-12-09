@@ -19,7 +19,7 @@ public class StatusFieldContractTests(ApiFactory factory) : IntegrationTest(fact
         var staff = await LoginAsync((await Data.EmployeeAsync()).Account);
 
         var page = await ReadJsonAsync(await staff.GetAsync("api/Order/getAll"));
-        var json = page.GetProperty("data")[0];
+        var json = page.GetProperty("items")[0];
 
         Assert.Equal("Shipping", json.GetProperty("status").GetString());
         Assert.Equal("VNPay", json.GetProperty("paymentMethod").GetString());
@@ -40,7 +40,7 @@ public class StatusFieldContractTests(ApiFactory factory) : IntegrationTest(fact
 
         var page = await ReadJsonAsync(await staff.GetAsync($"api/Order/filter?status={status}"));
 
-        Assert.Equal(expected, page.GetProperty("data").GetArrayLength());
+        Assert.Equal(expected, page.GetProperty("items").GetArrayLength());
     }
 
     // Status changes compare in C#, so they are case-sensitive.

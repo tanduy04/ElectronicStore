@@ -163,7 +163,7 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await Client.GetAsync(CallbackUrl(orderCode, secret: "WRONGSECRET"));
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Checkout.InvalidSignature");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Checkout.InvalidSignature");
         await WithDbAsync(async db =>
         {
             Assert.Equal(OrderStatus.Pending, (await db.Orders.SingleAsync(o => o.OrderCode == orderCode)).Status);
@@ -184,7 +184,7 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await Client.GetAsync(CallbackUrl(orderCode, responseCode: "24"));
         await Client.GetAsync(CallbackUrl(orderCode, responseCode: "24"));
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Checkout.PaymentFailed");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Checkout.PaymentFailed");
         await WithDbAsync(async db =>
         {
             Assert.Equal(OrderStatus.UnPaid, (await db.Orders.SingleAsync(o => o.OrderCode == orderCode)).Status);

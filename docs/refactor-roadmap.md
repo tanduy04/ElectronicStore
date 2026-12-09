@@ -490,6 +490,33 @@ TimestampUtc, IpAddress, TraceId
 - `backup-db.sh` không còn ghi đè `ElectronicStore.bak`: mỗi lần một file `ElectronicStore_<giờ UTC>.bak`, ghi tạm rồi đổi tên để uploader không đẩy file dở, thêm `CHECKSUM`, báo lỗi đúng khi `BACKUP` thất bại. `backup-scheduler.sh` gọi lại `backup-db.sh` thay vì chép logic. `sqlserver-backup` chỉ chạy khi gọi (`--profile backup`), không chạy mỗi lần `up`.
 - `.gitattributes` giữ LF cho `*.sh`, nên clone trên Windows vẫn chạy được trong container Linux.
 
+### Response chung (sau Phase 7)
+
+**Thay đổi API (có chủ ý, frontend phải sửa mọi chỗ gọi API).** Mọi response, thành công hay lỗi, đều có cùng một khung:
+
+```json
+{ "success": true, "data": { ... }, "message": null, "error": null, "traceId": "00-4bf9..." }
+{ "success": false, "data": null, "message": "Brand not found.", "error": { "code": "Brand.NotFound", "details": null }, "traceId": "..." }
+```
+
+- `data` là dữ liệu trước đây nằm thẳng trong body. `message` là câu thông báo cho người dùng (trước đây là chuỗi trần hoặc `{ message }`). `error.code` là mã ổn định để frontend rẽ nhánh, `error.details` liệt kê lỗi theo từng trường khi dữ liệu không hợp lệ (`Validation.Failed`).
+- Lỗi do framework sinh ra cũng dùng khung này: 401 `Auth.Unauthenticated`, 403 `Auth.Forbidden`, route không tồn tại 404 `Request.NotFound`, 405, 415, 429 `RateLimit.Exceeded`, JSON hỏng 400 `Validation.Failed`, lỗi không bắt được 500 `Server.Error`. Không còn `application/problem+json`.
+- Code: `Api/Responses` (`ApiResponse`, `ApiError`, `ApiErrorCodes`). Controller chỉ dùng `Success`/`FromResult`/`Failure` của `ApiController`. Lỗi ngoài controller đi qua `ApiResponseProblemWriter` (thay writer ProblemDetails mặc định) và `UseStatusCodePages`, lỗi model binding qua `InvalidModelStateResponseFactory`.
+- `/health` và `/health/live` giữ dạng riêng `{ status, checks }` vì dành cho Docker/giám sát, không phải frontend.
+
+Những endpoint đổi thêm ngoài việc bọc khung:
+
+- Phân trang thống nhất một dạng `data: { items, page, pageSize, totalCount, totalPages, hasNextPage }` cho sản phẩm, khách hàng, nhân viên, đơn hàng, audit log, thùng rác. Trước đây có ba dạng (`{ totalItems, pageNumber, pageSize, totalPages, data }`, `{ pageNumber, pageSize, totalRecords, totalPages, data }` của đơn hàng, và dạng của `PagedList`).
+- `GET api/Cart` luôn trả mảng: giỏ trống là `data: []` kèm `message: "Your cart is empty."` (trước đây trả `{ message }` thay cho mảng).
+- `POST api/Products`, `POST api/Employee`: id mới nằm ở `data` (trước đây `{ productId, message }`, `{ message, employeeID }`).
+- `POST api/Checkout/cod`: đơn vừa đặt ở `data`, `message: "Order placed successfully."`. `POST api/Checkout/Payment-without-login`: `data: { order, paymentUrl }` (một trong hai có giá trị). `GET api/Checkout/VnPayReturn`: đơn đã thanh toán ở `data`. `POST api/Checkout/CreateVnPayPayment`: `data: { paymentUrl }`.
+- `PUT api/Order/update-status`, `POST api/Order/CancelOrder`, `PUT api/Order/Refund`: chỉ còn `message` (bỏ `orderCode`/`newStatus` lặp lại từ request).
+- `POST api/Admin/index`: `data: { totalDocuments, indexedDocuments }`. `POST api/Admin/search`: `data` là mảng câu hỏi/đáp tìm được (bỏ `query`, `foundContexts`). Bỏ cờ `success` riêng của các endpoint Admin chatbot.
+- `POST api/Backup/start`: `data` là tên file backup.
+- `GET api/FlashSale/get-price-flashsale`: `data` là giá (trước đây là số trần).
+- `PUT api/Voucher/{id}` và `POST api/recycle-bin/{bin}/{id}/restore` trả 200 kèm `message` thay vì 204.
+- Sửa câu thông báo cho đúng chính tả và đồng nhất (`"Delete susscess"`, `"Created Success"`, `"Update Success!"`... thành `"<Đối tượng> created/updated/deleted successfully."`).
+
 ---
 
 ## Quy tắc mỗi PR

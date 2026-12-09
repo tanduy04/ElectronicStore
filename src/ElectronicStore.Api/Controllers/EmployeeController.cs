@@ -20,7 +20,7 @@ public sealed class EmployeeController(ISender sender) : ApiController(sender)
     [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> GetAll(
         int pageNumber = 1, int pageSize = EmployeePageSize, CancellationToken cancellationToken = default) =>
-        Ok(await Sender.Send(new GetEmployeesQuery(pageNumber, pageSize), cancellationToken));
+        Success(await Sender.Send(new GetEmployeesQuery(pageNumber, pageSize), cancellationToken));
 
     [HttpGet("{id}")]
     [Authorize(Roles = RoleNames.Staff)]
@@ -44,7 +44,7 @@ public sealed class EmployeeController(ISender sender) : ApiController(sender)
         [FromBody] CreateEmployeeCommand command, CancellationToken cancellationToken) =>
         FromResult(
             await Sender.Send(command, cancellationToken),
-            employeeId => new { message = "Add new employee success", EmployeeID = employeeId });
+            "Employee created successfully.");
 
     [HttpPut("EditMyProfile")]
     [Authorize(Roles = RoleNames.Staff)]

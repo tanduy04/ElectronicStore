@@ -17,12 +17,12 @@ namespace ElectronicStore.Api.Controllers;
 [Route("api/[controller]")]
 public sealed class FlashSaleController(ISender sender) : ApiController(sender)
 {
-    private const string CreatedMessage = "Create Success";
-    private const string DeletedMessage = "Delete Success";
+    private const string CreatedMessage = "Flash sale saved successfully.";
+    private const string DeletedMessage = "Flash sale deleted successfully.";
 
     [HttpGet("get-all")]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetFlashSalesQuery(), cancellationToken));
+        Success(await Sender.Send(new GetFlashSalesQuery(), cancellationToken));
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetFlashSaleById(int id, CancellationToken cancellationToken) =>
@@ -51,7 +51,7 @@ public sealed class FlashSaleController(ISender sender) : ApiController(sender)
     [HttpPut]
     [Authorize(Roles = RoleNames.Staff)]
     public async Task<IActionResult> Edit(int id, [FromBody] FlashSaleEditDto dto, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(dto.ToCommand(id), cancellationToken), "Update Success");
+        FromResult(await Sender.Send(dto.ToCommand(id), cancellationToken), "Flash sale updated successfully.");
 
     [HttpPut("edit-flashsale-item")]
     [Authorize(Roles = RoleNames.Staff)]

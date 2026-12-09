@@ -43,11 +43,12 @@ public class KnowledgeBaseTests(ApiFactory factory) : IntegrationTest(factory)
         ]);
         var admin = await AdminAsync();
 
-        var body = await ReadJsonAsync(await admin.PostAsync("api/Admin/index", null));
+        var body = await ReadBodyAsync(await admin.PostAsync("api/Admin/index", null));
+        var result = body.GetProperty("data");
 
-        Assert.True(body.GetProperty("success").GetBoolean());
-        Assert.Equal(2, body.GetProperty("totalDocuments").GetInt32());
-        Assert.Equal(2, body.GetProperty("indexedDocuments").GetInt32());
+        Assert.Equal("Indexing completed successfully.", body.GetProperty("message").GetString());
+        Assert.Equal(2, result.GetProperty("totalDocuments").GetInt32());
+        Assert.Equal(2, result.GetProperty("indexedDocuments").GetInt32());
         Assert.Contains(new KnowledgeEntry("Bảo hành bao lâu?", "12 tháng."), Factory.KnowledgeBase.Entries);
     }
 
@@ -56,7 +57,7 @@ public class KnowledgeBaseTests(ApiFactory factory) : IntegrationTest(factory)
     {
         var admin = await AdminAsync();
 
-        await AssertProblemAsync(await admin.PostAsync("api/Admin/index", null),
+        await AssertErrorAsync(await admin.PostAsync("api/Admin/index", null),
             HttpStatusCode.NotFound, "Chatbot.KnowledgeSourceNotFound");
     }
 
@@ -69,9 +70,8 @@ public class KnowledgeBaseTests(ApiFactory factory) : IntegrationTest(factory)
         var found = await ReadJsonAsync(await admin.SendAsync(Request("POST", "api/Admin/search")));
         var cleared = await admin.DeleteAsync("api/Admin/clear");
 
-        Assert.Equal("Phí giao hàng?", found.GetProperty("query").GetString());
-        Assert.Equal(1, found.GetProperty("foundContexts").GetInt32());
-        Assert.Equal("Miễn phí trong nội thành.", found.GetProperty("contexts")[0].GetProperty("answer").GetString());
+        Assert.Equal(1, found.GetArrayLength());
+        Assert.Equal("Miễn phí trong nội thành.", found[0].GetProperty("answer").GetString());
         Assert.Equal(HttpStatusCode.OK, cleared.StatusCode);
         Assert.Empty(Factory.KnowledgeBase.Entries);
     }

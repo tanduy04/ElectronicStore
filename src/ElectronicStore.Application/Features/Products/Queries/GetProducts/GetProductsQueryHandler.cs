@@ -6,9 +6,9 @@ using MediatR;
 namespace ElectronicStore.Application.Features.Products.Queries.GetProducts;
 
 internal sealed class GetProductsQueryHandler(IAppDbContext db, ProductReader reader)
-    : IRequestHandler<GetProductsQuery, PageResponse<ProductResponse>>
+    : IRequestHandler<GetProductsQuery, PagedList<ProductResponse>>
 {
-    public Task<PageResponse<ProductResponse>> Handle(GetProductsQuery request, CancellationToken cancellationToken)
+    public Task<PagedList<ProductResponse>> Handle(GetProductsQuery request, CancellationToken cancellationToken)
     {
         var products = db.Products.AsQueryable();
 

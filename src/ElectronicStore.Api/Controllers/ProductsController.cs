@@ -25,7 +25,7 @@ public sealed class ProductsController(ISender sender) : ApiController(sender)
         int pageNumber = 1,
         int pageSize = ProductPageSize,
         CancellationToken cancellationToken = default) =>
-        Ok(await Sender.Send(
+        Success(await Sender.Send(
             new GetProductsQuery(categoryId, brandId, null, sortBy, sortOrder, pageNumber, pageSize), cancellationToken));
 
     [HttpGet("Search")]
@@ -36,7 +36,7 @@ public sealed class ProductsController(ISender sender) : ApiController(sender)
         int pageNumber = 1,
         int pageSize = ProductPageSize,
         CancellationToken cancellationToken = default) =>
-        Ok(await Sender.Send(
+        Success(await Sender.Send(
             new SearchProductsQuery(search, sortBy, sortOrder, pageNumber, pageSize), cancellationToken));
 
     [HttpGet("FilterBySupllierID{id}")]
@@ -48,7 +48,7 @@ public sealed class ProductsController(ISender sender) : ApiController(sender)
         int pageNumber = 1,
         int pageSize = ProductPageSize,
         CancellationToken cancellationToken = default) =>
-        Ok(await Sender.Send(
+        Success(await Sender.Send(
             new GetProductsQuery(null, null, id, sortBy, sortOrder, pageNumber, pageSize), cancellationToken));
 
     [HttpGet("{id}")]
@@ -64,7 +64,7 @@ public sealed class ProductsController(ISender sender) : ApiController(sender)
     public async Task<IActionResult> Create([FromForm] ProductDto dto, CancellationToken cancellationToken) =>
         FromResult(
             await Sender.Send(dto.ToCreateCommand(), cancellationToken),
-            productId => new { productId, message = "Product created successfully" });
+            "Product created successfully.");
 
     [HttpPut("{id}")]
     [Authorize(Roles = RoleNames.Staff)]

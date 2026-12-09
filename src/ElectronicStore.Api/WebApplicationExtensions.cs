@@ -19,6 +19,8 @@ public static class WebApplicationExtensions
         app.UseForwardedHeaders();
         app.UseRequestLogging();
         app.UseExceptionHandler();
+        // Gives empty error responses (401, 403, unknown routes) the same body as every other error.
+        app.UseStatusCodePages();
 
         if (app.Environment.IsDevelopment())
         {

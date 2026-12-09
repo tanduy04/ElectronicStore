@@ -17,9 +17,9 @@ public class CustomerTests(ApiFactory factory) : IntegrationTest(factory)
 
         var page = await ReadJsonAsync(await client.GetAsync("api/Customers"));
 
-        Assert.Equal(2, page.GetProperty("totalItems").GetInt32());
+        Assert.Equal(2, page.GetProperty("totalCount").GetInt32());
         Assert.Equal(10, page.GetProperty("pageSize").GetInt32());
-        var data = page.GetProperty("data");
+        var data = page.GetProperty("items");
         Assert.Equal(guest.CustomerId, data[0].GetProperty("customerId").GetInt32());
         Assert.Equal(JsonValueKind.Null, data[0].GetProperty("email").ValueKind);
         Assert.Equal(member.CustomerId, data[1].GetProperty("customerId").GetInt32());
@@ -47,7 +47,7 @@ public class CustomerTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.GetAsync($"api/Customers/{other.CustomerId}");
 
-        await AssertProblemAsync(response, HttpStatusCode.Forbidden, "Customer.Forbidden");
+        await AssertErrorAsync(response, HttpStatusCode.Forbidden, "Customer.Forbidden");
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class CustomerTests(ApiFactory factory) : IntegrationTest(factory)
         var empty = await client.GetAsync("api/Customers/search");
 
         Assert.Equal(1, found.GetArrayLength());
-        await AssertProblemAsync(missing, HttpStatusCode.NotFound, "Customer.NoMatch");
+        await AssertErrorAsync(missing, HttpStatusCode.NotFound, "Customer.NoMatch");
         await AssertValidationErrorAsync(empty, "Phone");
     }
 
@@ -96,7 +96,7 @@ public class CustomerTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await client.PutAsync($"api/Customers/{customer.CustomerId}", Forms.Multipart(
             ("Email", other.Email), ("PhoneNumber", "0900000002"), ("IsActive", "true")));
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Account.EmailTaken");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Account.EmailTaken");
     }
 
     [Fact]

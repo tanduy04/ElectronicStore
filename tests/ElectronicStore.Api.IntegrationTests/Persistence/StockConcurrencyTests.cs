@@ -30,7 +30,7 @@ public class StockConcurrencyTests(ApiFactory factory) : IntegrationTest(factory
         var response = await client.PostAsJsonAsync("api/Checkout/cod",
             new { fullName = "Nguyen Van A", phoneNumber = "0901234567", address = "HCMC" });
 
-        await AssertProblemAsync(response, HttpStatusCode.Conflict, "Concurrency.Conflict");
+        await AssertErrorAsync(response, HttpStatusCode.Conflict, "Concurrency.Conflict");
         Assert.Equal(4, await WithDbAsync(db => db.Products.Where(p => p.ProductId == product.ProductId)
             .Select(p => p.StockQuantity).SingleAsync()));
         Assert.False(await WithDbAsync(db => db.Orders.AnyAsync()));

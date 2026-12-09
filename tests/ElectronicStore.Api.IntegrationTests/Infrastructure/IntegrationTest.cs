@@ -9,8 +9,7 @@ namespace ElectronicStore.Api.IntegrationTests.Infrastructure;
 
 /// <summary>
 /// Base class for API tests. Every test starts from an empty database (roles only).
-/// These tests pin down the CURRENT behaviour of the API, quirks included, so the
-/// Clean Architecture refactor can be checked against them.
+/// These tests pin down the behaviour of the API, so refactoring can be checked against them.
 /// </summary>
 [Collection(nameof(ApiCollection))]
 public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
@@ -34,30 +33,49 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
     {
         var response = await Client.PostAsJsonAsync("api/Auth/login", new { username, password });
         response.EnsureSuccessStatusCode();
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var tokens = await ReadJsonAsync(response);
 
         var client = Factory.CreateClient();
         client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", body.GetProperty("accessToken").GetString());
+            new AuthenticationHeaderValue("Bearer", tokens.GetProperty("accessToken").GetString());
         return client;
     }
 
     protected Task<HttpClient> LoginAsync(Account account) => LoginAsync(account.Username);
 
-    protected static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response) =>
+    /// <summary>The whole body: <c>{ success, data, message, error, traceId }</c>.</summary>
+    protected static async Task<JsonElement> ReadBodyAsync(HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<JsonElement>(Json);
 
-    /// <summary>Asserts an error in the ProblemDetails shape and returns its body.</summary>
-    protected static async Task<JsonElement> AssertProblemAsync(
+    /// <summary>Asserts a successful response and returns its <c>data</c>.</summary>
+    protected static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response)
+    {
+        var body = await ReadBodyAsync(response);
+        Assert.True(body.GetProperty("success").GetBoolean(), body.ToString());
+        return body.GetProperty("data");
+    }
+
+    /// <summary>Asserts a successful response and returns its <c>message</c>.</summary>
+    protected static async Task<string?> ReadMessageAsync(HttpResponseMessage response)
+    {
+        var body = await ReadBodyAsync(response);
+        Assert.True(body.GetProperty("success").GetBoolean(), body.ToString());
+        return body.GetProperty("message").GetString();
+    }
+
+    /// <summary>Asserts a failed response with the given status and error code, and returns its body.</summary>
+    protected static async Task<JsonElement> AssertErrorAsync(
         HttpResponseMessage response, HttpStatusCode status, string code)
     {
         Assert.Equal(status, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
 
-        var problem = await ReadJsonAsync(response);
-        Assert.Equal(code, problem.GetProperty("code").GetString());
+        var body = await ReadBodyAsync(response);
+        Assert.False(body.GetProperty("success").GetBoolean());
+        Assert.Equal(code, body.GetProperty("error").GetProperty("code").GetString());
+        Assert.False(string.IsNullOrEmpty(body.GetProperty("message").GetString()));
+        Assert.False(string.IsNullOrEmpty(body.GetProperty("traceId").GetString()));
 
-        return problem;
+        return body;
     }
 
     /// <summary>Asserts a 400 from request validation that names every invalid field.</summary>
@@ -65,7 +83,9 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
     {
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
-        var errors = (await ReadJsonAsync(response)).GetProperty("errors");
+        var body = await ReadBodyAsync(response);
+        Assert.Equal("Validation.Failed", body.GetProperty("error").GetProperty("code").GetString());
+        var errors = body.GetProperty("error").GetProperty("details");
         Assert.All(fields, field => Assert.True(errors.TryGetProperty(field, out _), $"No error for '{field}'."));
     }
 }

@@ -19,7 +19,7 @@ public sealed class CustomersController(ISender sender) : ApiController(sender)
     [Authorize(Roles = RoleNames.Staff)]
     public async Task<IActionResult> GetAll(
         int pageNumber = 1, int pageSize = CustomerPageSize, CancellationToken cancellationToken = default) =>
-        Ok(await Sender.Send(new GetCustomersQuery(pageNumber, pageSize), cancellationToken));
+        Success(await Sender.Send(new GetCustomersQuery(pageNumber, pageSize), cancellationToken));
 
     /// <summary>Staff see any customer; a customer sees only their own record.</summary>
     [HttpGet("{id}")]

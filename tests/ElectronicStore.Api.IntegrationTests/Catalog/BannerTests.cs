@@ -54,8 +54,8 @@ public class BannerTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.DeleteAsync($"api/Banner/{id}");
 
-        Assert.Equal("Banner deleted successfully.", await response.Content.ReadAsStringAsync());
+        Assert.Equal("Banner deleted successfully.", await ReadMessageAsync(response));
         Assert.Equal(0, (await ReadJsonAsync(await Client.GetAsync("api/Banner"))).GetArrayLength());
-        await AssertProblemAsync(await Client.GetAsync($"api/Banner/{id}"), HttpStatusCode.NotFound, "Banner.NotFound");
+        await AssertErrorAsync(await Client.GetAsync($"api/Banner/{id}"), HttpStatusCode.NotFound, "Banner.NotFound");
     }
 }

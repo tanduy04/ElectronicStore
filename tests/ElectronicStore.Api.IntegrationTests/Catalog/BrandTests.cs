@@ -17,7 +17,7 @@ public class BrandTests(ApiFactory factory) : IntegrationTest(factory)
             Forms.Multipart(("brandName", " Sony "), ("isActive", "true")).WithFile("brandImage", "../../sony.PNG"));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Brand created successfully.", await response.Content.ReadAsStringAsync());
+        Assert.Equal("Brand created successfully.", await ReadMessageAsync(response));
         var brand = await WithDbAsync(db => db.Brands.SingleAsync());
         Assert.Equal("Sony", brand.BrandName);
         Assert.Matches("^[0-9a-f]{32}\\.png$", brand.BrandImage);
@@ -62,7 +62,7 @@ public class BrandTests(ApiFactory factory) : IntegrationTest(factory)
             Forms.Multipart(("brandName", "Sony Group"), ("isActive", "false")).WithFile("brandImage"));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Brand updated successfully.", await response.Content.ReadAsStringAsync());
+        Assert.Equal("Brand updated successfully.", await ReadMessageAsync(response));
         var updated = await WithDbAsync(db => db.Brands.SingleAsync());
         Assert.Equal("Sony Group", updated.BrandName);
         Assert.False(updated.IsActive);
@@ -92,10 +92,10 @@ public class BrandTests(ApiFactory factory) : IntegrationTest(factory)
         var update = await client.PutAsync("api/Brands/999", Forms.Multipart(("brandName", "X")));
         var delete = await client.DeleteAsync("api/Brands/999");
 
-        var problem = await AssertProblemAsync(get, HttpStatusCode.NotFound, "Brand.NotFound");
-        Assert.Equal("Brand not found.", problem.GetProperty("detail").GetString());
-        await AssertProblemAsync(update, HttpStatusCode.NotFound, "Brand.NotFound");
-        await AssertProblemAsync(delete, HttpStatusCode.NotFound, "Brand.NotFound");
+        var problem = await AssertErrorAsync(get, HttpStatusCode.NotFound, "Brand.NotFound");
+        Assert.Equal("Brand not found.", problem.GetProperty("message").GetString());
+        await AssertErrorAsync(update, HttpStatusCode.NotFound, "Brand.NotFound");
+        await AssertErrorAsync(delete, HttpStatusCode.NotFound, "Brand.NotFound");
     }
 
     [Fact]
@@ -106,9 +106,9 @@ public class BrandTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.DeleteAsync($"api/Brands/{product.BrandId}");
 
-        var problem = await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Brand.HasProducts");
+        var problem = await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Brand.HasProducts");
         Assert.Equal("Cannot delete brand because there are products associated with it.",
-            problem.GetProperty("detail").GetString());
+            problem.GetProperty("message").GetString());
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class BrandTests(ApiFactory factory) : IntegrationTest(factory)
         var blank = await Client.GetAsync("api/Brands/search?name=");
 
         Assert.Equal("Samsung", (await ReadJsonAsync(found)).EnumerateArray().Single().GetProperty("brandName").GetString());
-        await AssertProblemAsync(none, HttpStatusCode.NotFound, "Brand.NoMatch");
+        await AssertErrorAsync(none, HttpStatusCode.NotFound, "Brand.NoMatch");
         await AssertValidationErrorAsync(blank, "Name");
     }
 

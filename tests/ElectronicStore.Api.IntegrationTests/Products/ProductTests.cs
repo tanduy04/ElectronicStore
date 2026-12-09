@@ -8,7 +8,7 @@ namespace ElectronicStore.Api.IntegrationTests.Products;
 public class ProductTests(ApiFactory factory) : IntegrationTest(factory)
 {
     private static List<int> Ids(JsonElement page) =>
-        page.GetProperty("data").EnumerateArray().Select(p => p.GetProperty("productId").GetInt32()).ToList();
+        page.GetProperty("items").EnumerateArray().Select(p => p.GetProperty("productId").GetInt32()).ToList();
 
     [Fact]
     public async Task GetAll_pages_twelve_by_default_newest_first()
@@ -21,7 +21,7 @@ public class ProductTests(ApiFactory factory) : IntegrationTest(factory)
         var first = await ReadJsonAsync(await Client.GetAsync("api/Products/GetAll"));
         var second = await ReadJsonAsync(await Client.GetAsync("api/Products/GetAll?pageNumber=2"));
 
-        Assert.Equal(15, first.GetProperty("totalItems").GetInt32());
+        Assert.Equal(15, first.GetProperty("totalCount").GetInt32());
         Assert.Equal(2, first.GetProperty("totalPages").GetInt32());
         Assert.Equal(12, Ids(first).Count);
         Assert.Equal(3, Ids(second).Count);
@@ -65,7 +65,7 @@ public class ProductTests(ApiFactory factory) : IntegrationTest(factory)
         var page = await ReadJsonAsync(await Client.GetAsync("api/Products/GetAll"));
 
         Assert.Equal([product.ProductId], Ids(page));
-        Assert.Equal(JsonValueKind.Null, page.GetProperty("data")[0].GetProperty("supplierId").ValueKind);
+        Assert.Equal(JsonValueKind.Null, page.GetProperty("items")[0].GetProperty("supplierId").ValueKind);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public class ProductTests(ApiFactory factory) : IntegrationTest(factory)
         var list = await ReadJsonAsync(await Client.GetAsync("api/Products/GetAll"));
         var detail = await ReadJsonAsync(await Client.GetAsync($"api/Products/{product.ProductId}"));
 
-        Assert.Equal(750_000, list.GetProperty("data")[0].GetProperty("sellPrice").GetDecimal());
+        Assert.Equal(750_000, list.GetProperty("items")[0].GetProperty("sellPrice").GetDecimal());
         Assert.Equal(750_000, detail.GetProperty("sellPrice").GetDecimal());
         Assert.Equal(1_000_000, detail.GetProperty("originalPrice").GetDecimal());
     }
@@ -151,7 +151,7 @@ public class ProductTests(ApiFactory factory) : IntegrationTest(factory)
         var asStaff = await ReadJsonAsync(await staff.GetAsync($"api/Products/{product.ProductId}"));
 
         Assert.False(anonymous.TryGetProperty("costPrice", out _));
-        Assert.False(asCustomer.GetProperty("data")[0].TryGetProperty("costPrice", out _));
+        Assert.False(asCustomer.GetProperty("items")[0].TryGetProperty("costPrice", out _));
         Assert.Equal(650_000, asStaff.GetProperty("costPrice").GetDecimal());
     }
 
@@ -195,7 +195,7 @@ public class ProductTests(ApiFactory factory) : IntegrationTest(factory)
         var unknown = await Client.GetAsync("api/Products/getStockQuantity/999");
 
         Assert.Equal(7, stock.GetProperty("stockQuantity").GetInt32());
-        await AssertProblemAsync(unknown, HttpStatusCode.NotFound, "Product.NotFound");
+        await AssertErrorAsync(unknown, HttpStatusCode.NotFound, "Product.NotFound");
     }
 
     [Fact]
@@ -203,6 +203,6 @@ public class ProductTests(ApiFactory factory) : IntegrationTest(factory)
     {
         var response = await Client.GetAsync("api/Products/999");
 
-        await AssertProblemAsync(response, HttpStatusCode.NotFound, "Product.NotFound");
+        await AssertErrorAsync(response, HttpStatusCode.NotFound, "Product.NotFound");
     }
 }

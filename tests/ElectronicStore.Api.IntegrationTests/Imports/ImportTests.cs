@@ -67,7 +67,7 @@ public class ImportTests(ApiFactory factory) : IntegrationTest(factory)
             importDetails = new[] { new { productID = product.ProductId, quantity = 1 } }
         });
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Import.ProductFromAnotherSupplier");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Import.ProductFromAnotherSupplier");
         Assert.Equal(0, await WithDbAsync(db => db.Imports.CountAsync()));
     }
 
@@ -108,7 +108,7 @@ public class ImportTests(ApiFactory factory) : IntegrationTest(factory)
         var invalid = await client.PutAsync("api/Import/update-status", StatusForm(delivered.ImportId, "Cancelled"));
 
         Assert.Equal(HttpStatusCode.OK, cancelled.StatusCode);
-        await AssertProblemAsync(invalid, HttpStatusCode.Conflict, "Import.NotPending");
+        await AssertErrorAsync(invalid, HttpStatusCode.Conflict, "Import.NotPending");
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public class ImportTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.PutAsync($"api/Import/update-payment?importId={pending.ImportId}", null);
 
-        await AssertProblemAsync(response, HttpStatusCode.Conflict, "Import.NotPayable");
+        await AssertErrorAsync(response, HttpStatusCode.Conflict, "Import.NotPayable");
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public class ImportTests(ApiFactory factory) : IntegrationTest(factory)
         var (staffAccount, _) = await Data.EmployeeAsync();
         var client = await LoginAsync(staffAccount);
 
-        await AssertProblemAsync(await client.GetAsync("api/Import/NOPE"), HttpStatusCode.NotFound, "Import.NotFound");
+        await AssertErrorAsync(await client.GetAsync("api/Import/NOPE"), HttpStatusCode.NotFound, "Import.NotFound");
     }
 
     [Fact]

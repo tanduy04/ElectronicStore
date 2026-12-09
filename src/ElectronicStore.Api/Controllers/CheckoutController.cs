@@ -14,7 +14,7 @@ namespace ElectronicStore.Api.Controllers;
 [Route("api/[controller]")]
 public sealed class CheckoutController(ISender sender) : ApiController(sender)
 {
-    private const string OrderPlaced = "Order successful";
+    private const string OrderPlaced = "Order placed successfully.";
 
     [HttpGet("check-voucher/{voucherCode}")]
     [Authorize]
@@ -24,7 +24,7 @@ public sealed class CheckoutController(ISender sender) : ApiController(sender)
     [HttpPost("cod")]
     [Authorize(Roles = RoleNames.Customer)]
     public async Task<IActionResult> CheckoutCod(PlaceCodOrderCommand command, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(command, cancellationToken), PlacedBody);
+        FromResult(await Sender.Send(command, cancellationToken), OrderPlaced);
 
     [HttpPost("CreateVnPayPayment")]
     [Authorize(Roles = RoleNames.Customer)]
@@ -35,23 +35,13 @@ public sealed class CheckoutController(ISender sender) : ApiController(sender)
 
     [HttpPost("Payment-without-login")]
     public async Task<IActionResult> CheckoutAsGuest(PlaceGuestOrderCommand command, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(command with { ClientIp = ClientIp }, cancellationToken),
-            placed => placed.PaymentUrl is { } url ? new { PaymentUrl = url } : PlacedBody(placed.Order!));
+        FromResult(await Sender.Send(command with { ClientIp = ClientIp }, cancellationToken), OrderPlaced);
 
     /// <summary>VNPay sends the buyer back here with the outcome in the query string.</summary>
     [HttpGet("VnPayReturn")]
     public async Task<IActionResult> VnPayReturn([FromQuery] Dictionary<string, string> query, CancellationToken cancellationToken) =>
         FromResult(await Sender.Send(new ConfirmVnPayPaymentCommand(query), cancellationToken),
-            order => new { Message = "Payment successful", Order = order });
+            "Payment successful.");
 
     private string ClientIp => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
-
-    private static object PlacedBody(PlacedOrderResponse order) => new
-    {
-        order.OrderCode,
-        order.Total,
-        order.DiscountVoucher,
-        order.DiscountPoint,
-        Message = OrderPlaced
-    };
 }

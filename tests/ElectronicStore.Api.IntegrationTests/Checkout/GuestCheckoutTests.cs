@@ -27,7 +27,7 @@ public class GuestCheckoutTests(ApiFactory factory) : IntegrationTest(factory)
             Request("0977000111", "COD", (product.ProductId, 2)));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var orderCode = (await ReadJsonAsync(response)).GetProperty("orderCode").GetString();
+        var orderCode = (await ReadJsonAsync(response)).GetProperty("order").GetProperty("orderCode").GetString();
         await WithDbAsync(async db =>
         {
             var customer = await db.Customers.SingleAsync(c => c.Phone == "0977000111");
@@ -91,7 +91,7 @@ public class GuestCheckoutTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await Client.PostAsJsonAsync("api/Checkout/Payment-without-login",
             Request("0977000555", "COD", (product.ProductId, 2)));
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Checkout.OutOfStock");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Checkout.OutOfStock");
         Assert.Equal(0, await WithDbAsync(db => db.Orders.CountAsync()));
         Assert.Equal(0, await WithDbAsync(db => db.Customers.CountAsync()));
     }
@@ -104,6 +104,6 @@ public class GuestCheckoutTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await Client.PostAsJsonAsync("api/Checkout/Payment-without-login",
             Request("0977000666", "COD", (product.ProductId, 1)));
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Checkout.ProductUnavailable");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Checkout.ProductUnavailable");
     }
 }

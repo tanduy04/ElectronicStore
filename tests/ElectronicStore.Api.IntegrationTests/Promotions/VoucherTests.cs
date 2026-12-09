@@ -52,7 +52,7 @@ public class VoucherTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.PostAsJsonAsync("api/Voucher", Body("TAKEN"));
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Voucher.CodeTaken");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Voucher.CodeTaken");
     }
 
     [Fact]
@@ -68,14 +68,14 @@ public class VoucherTests(ApiFactory factory) : IntegrationTest(factory)
     }
 
     [Fact]
-    public async Task Update_changes_the_voucher_and_returns_204()
+    public async Task Update_changes_the_voucher()
     {
         var voucher = await Data.VoucherAsync("OLDCODE");
         var client = await StaffAsync();
 
         var response = await client.PutAsJsonAsync($"api/Voucher/{voucher.VoucherId}", Body("NEWCODE", value: 20_000));
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var stored = await WithDbAsync(db => db.Vouchers.SingleAsync());
         Assert.Equal(("NEWCODE", 20_000m), (stored.VoucherCode, stored.DiscountValue));
     }
@@ -85,6 +85,6 @@ public class VoucherTests(ApiFactory factory) : IntegrationTest(factory)
     {
         var client = await StaffAsync();
 
-        await AssertProblemAsync(await client.GetAsync("api/Voucher/999"), HttpStatusCode.NotFound, "Voucher.NotFound");
+        await AssertErrorAsync(await client.GetAsync("api/Voucher/999"), HttpStatusCode.NotFound, "Voucher.NotFound");
     }
 }

@@ -1,3 +1,4 @@
+using ElectronicStore.Api.Responses;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ElectronicStore.Api.ExceptionHandling;
 
 /// <summary>
-/// Turns unhandled exceptions into ProblemDetails responses. Internal details never reach the client.
+/// Turns unhandled exceptions into error responses. Internal details never reach the client.
 /// </summary>
 public sealed class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService,
@@ -49,7 +50,7 @@ public sealed class GlobalExceptionHandler(
         Status = StatusCodes.Status409Conflict,
         Title = "The data was changed by another request.",
         Detail = "Someone else changed this data at the same time, please try again.",
-        Extensions = { ["code"] = "Concurrency.Conflict" }
+        Extensions = { ["code"] = ApiErrorCodes.Concurrency }
     };
 
     private static ValidationProblemDetails CreateValidationProblem(ValidationException exception)
@@ -61,7 +62,8 @@ public sealed class GlobalExceptionHandler(
         return new ValidationProblemDetails(errors)
         {
             Status = StatusCodes.Status400BadRequest,
-            Title = "One or more validation errors occurred."
+            Title = "One or more validation errors occurred.",
+            Extensions = { ["code"] = ApiErrorCodes.ValidationFailed }
         };
     }
 }

@@ -13,5 +13,5 @@ public sealed class ChatbotController(ISender sender) : ApiController(sender)
     [HttpPost("send")]
     [EnableRateLimiting(RateLimitPolicies.Chatbot)]
     public async Task<IActionResult> AskQuestion([FromBody] AskChatbotQuery query, CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(query, cancellationToken));
+        Success(await Sender.Send(query, cancellationToken));
 }

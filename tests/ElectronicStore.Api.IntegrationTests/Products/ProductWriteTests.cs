@@ -21,9 +21,9 @@ public class ProductWriteTests(ApiFactory factory) : IntegrationTest(factory)
                 .WithFile("subImages", "b.png"));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = await ReadJsonAsync(response);
-        Assert.Equal("Product created successfully", body.GetProperty("message").GetString());
-        var productId = body.GetProperty("productId").GetInt32();
+        var body = await ReadBodyAsync(response);
+        Assert.Equal("Product created successfully.", body.GetProperty("message").GetString());
+        var productId = body.GetProperty("data").GetInt32();
         var product = await WithDbAsync(db => db.Products.Include(p => p.ProductImages).SingleAsync());
         Assert.Equal(productId, product.ProductId);
         Assert.Equal("Tivi Sony", product.ProductName);
@@ -49,7 +49,7 @@ public class ProductWriteTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await client.PutAsync($"api/Products/{productId}",
             Form(categoryId, brandId, supplierId, name: "Tivi Sony 2026").WithFile("subImages", "new.png"));
 
-        Assert.Equal("Product updated successfully.", await response.Content.ReadAsStringAsync());
+        Assert.Equal("Product updated successfully.", await ReadMessageAsync(response));
         var after = await WithDbAsync(db => db.ProductImages.AsNoTracking().ToListAsync());
         var oldMain = before.Single(i => i.ImageMain);
         Assert.Equal(oldMain.UrlProductImage, after.Single(i => i.ImageMain).UrlProductImage);
@@ -74,7 +74,7 @@ public class ProductWriteTests(ApiFactory factory) : IntegrationTest(factory)
 
         await AssertValidationErrorAsync(noDescription, "Description");
         await AssertValidationErrorAsync(fakeSubImage, "SubImages[0]");
-        await AssertProblemAsync(unknownBrand, HttpStatusCode.BadRequest, "Product.BrandNotFound");
+        await AssertErrorAsync(unknownBrand, HttpStatusCode.BadRequest, "Product.BrandNotFound");
         Assert.False(await WithDbAsync(db => db.Products.IgnoreQueryFilters().AnyAsync()));
         Assert.False(Directory.Exists(ProductFolder) && Directory.EnumerateFiles(ProductFolder).Any());
     }
@@ -89,8 +89,8 @@ public class ProductWriteTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.DeleteAsync($"api/Products/{product.ProductId}");
 
-        var problem = await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Product.Purchased");
-        Assert.Equal("This product has been purchased and cannot be deleted.", problem.GetProperty("detail").GetString());
+        var problem = await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Product.Purchased");
+        Assert.Equal("This product has been purchased and cannot be deleted.", problem.GetProperty("message").GetString());
     }
 
     [Fact]

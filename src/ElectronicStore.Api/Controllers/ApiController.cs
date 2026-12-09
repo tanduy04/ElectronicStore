@@ -1,10 +1,14 @@
+using ElectronicStore.Api.Common;
+using ElectronicStore.Api.Responses;
 using ElectronicStore.Application.Common.Results;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ElectronicStore.Api.Controllers;
 
-/// <summary>Base for controllers that hand requests to use cases and turn their results into HTTP responses.</summary>
+/// <summary>
+/// Base for controllers that hand requests to use cases. Every response is an <see cref="ApiResponse{T}"/>.
+/// </summary>
 [ApiController]
 public abstract class ApiController(ISender sender) : ControllerBase
 {
@@ -12,36 +16,27 @@ public abstract class ApiController(ISender sender) : ControllerBase
 
     protected ISender Sender { get; } = sender;
 
-    protected IActionResult FromResult<TValue>(Result<TValue> result) =>
-        result.IsSuccess ? Ok(result.Value) : Problem(result.Error);
+    protected IActionResult Success<T>(T data, string? message = null) =>
+        Ok(ApiResponse.Ok(data, message, HttpContext.GetTraceId()));
 
-    /// <summary>For endpoints whose clients expect the value wrapped in another body.</summary>
-    protected IActionResult FromResult<TValue>(Result<TValue> result, Func<TValue, object> toBody) =>
-        result.IsSuccess ? Ok(toBody(result.Value)) : Problem(result.Error);
+    /// <summary>For actions that only confirm what was done.</summary>
+    protected IActionResult Success(string message) =>
+        Ok(ApiResponse.Ok(message, HttpContext.GetTraceId()));
 
-    protected IActionResult FromResult(Result result) =>
-        result.IsSuccess ? NoContent() : Problem(result.Error);
+    protected IActionResult FromResult<TValue>(Result<TValue> result, string? message = null) =>
+        result.IsSuccess ? Success(result.Value, message) : Failure(result.Error);
 
-    /// <summary>For endpoints whose clients expect a confirmation text rather than an empty response.</summary>
-    protected IActionResult FromResult(Result result, string successMessage) =>
-        result.IsSuccess ? Ok(successMessage) : Problem(result.Error);
+    /// <summary>For results whose value is shaped differently for the client.</summary>
+    protected IActionResult FromResult<TValue, TData>(
+        Result<TValue> result, Func<TValue, TData> toData, string? message = null) =>
+        result.IsSuccess ? Success(toData(result.Value), message) : Failure(result.Error);
 
-    /// <summary>For endpoints whose clients expect a body describing what was done.</summary>
-    protected IActionResult FromResult(Result result, Func<object> toBody) =>
-        result.IsSuccess ? Ok(toBody()) : Problem(result.Error);
+    protected IActionResult FromResult(Result result, string message) =>
+        result.IsSuccess ? Success(message) : Failure(result.Error);
 
-    protected IActionResult Problem(Error error)
-    {
-        var problem = ProblemDetailsFactory.CreateProblemDetails(
-            HttpContext, StatusCodeOf(error.Type), detail: error.Message);
-        problem.Extensions["code"] = error.Code;
-
-        return new ObjectResult(problem)
-        {
-            StatusCode = problem.Status,
-            ContentTypes = { "application/problem+json" }
-        };
-    }
+    protected IActionResult Failure(Error error) =>
+        StatusCode(StatusCodeOf(error.Type),
+            ApiResponse.Fail(new ApiError(error.Code), error.Message, HttpContext.GetTraceId()));
 
     private static int StatusCodeOf(ErrorType type) => type switch
     {

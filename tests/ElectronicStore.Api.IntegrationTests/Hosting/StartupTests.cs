@@ -27,7 +27,7 @@ public class StartupTests(ApiFactory factory) : IntegrationTest(factory)
     }
 
     [Fact]
-    public async Task Unhandled_errors_return_problem_details_without_internal_details()
+    public async Task Unhandled_errors_return_an_error_body_without_internal_details()
     {
         await Data.VoucherAsync("FIRST");
         await using var rejected = await Factory.RejectInsertsAsync("Voucher");
@@ -44,11 +44,9 @@ public class StartupTests(ApiFactory factory) : IntegrationTest(factory)
             endDate = DateTime.Now.AddDays(1),
             isActive = true
         });
-        var body = await response.Content.ReadAsStringAsync();
+        var error = await AssertErrorAsync(response, HttpStatusCode.InternalServerError, "Server.Error");
+        var body = error.ToString();
 
-        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        Assert.Contains("traceId", body);
         Assert.DoesNotContain("Voucher", body);
         Assert.DoesNotContain("duplicate key", body, StringComparison.OrdinalIgnoreCase);
     }

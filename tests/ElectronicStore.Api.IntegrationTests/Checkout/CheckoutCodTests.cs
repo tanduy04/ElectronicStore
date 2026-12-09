@@ -173,7 +173,7 @@ public class CheckoutCodTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.PostAsJsonAsync("api/Checkout/cod", Shipping("OLD"));
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Checkout.VoucherExpired");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Checkout.VoucherExpired");
     }
 
     [Fact]

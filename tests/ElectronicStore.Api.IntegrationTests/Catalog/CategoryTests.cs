@@ -17,8 +17,8 @@ public class CategoryTests(ApiFactory factory) : IntegrationTest(factory)
         var updated = await client.PutAsync($"api/Categories/{id}",
             Forms.Multipart(("categoryName", "Smart TV"), ("isActive", "false")));
 
-        Assert.Equal("Category created successfully.", await created.Content.ReadAsStringAsync());
-        Assert.Equal("Category updated successfully.", await updated.Content.ReadAsStringAsync());
+        Assert.Equal("Category created successfully.", await ReadMessageAsync(created));
+        Assert.Equal("Category updated successfully.", await ReadMessageAsync(updated));
         var category = await ReadJsonAsync(await Client.GetAsync($"api/Categories/{id}"));
         Assert.Equal("Smart TV", category.GetProperty("categoryName").GetString());
         Assert.False(category.GetProperty("isActive").GetBoolean());
@@ -44,7 +44,7 @@ public class CategoryTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.DeleteAsync($"api/Categories/{product.CategoryId}");
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Category.HasProducts");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Category.HasProducts");
     }
 
     [Fact]
@@ -55,8 +55,8 @@ public class CategoryTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.DeleteAsync($"api/Categories/{category.CategoryId}");
 
-        Assert.Equal("Category deleted successfully.", await response.Content.ReadAsStringAsync());
-        await AssertProblemAsync(
+        Assert.Equal("Category deleted successfully.", await ReadMessageAsync(response));
+        await AssertErrorAsync(
             await Client.GetAsync($"api/Categories/{category.CategoryId}"), HttpStatusCode.NotFound, "Category.NotFound");
     }
 }

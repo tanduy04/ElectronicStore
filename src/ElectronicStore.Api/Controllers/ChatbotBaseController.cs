@@ -13,7 +13,7 @@ public sealed class ChatbotBaseController(ISender sender) : ApiController(sender
 {
     [HttpGet("historyy")]
     public async Task<IActionResult> GetChatHistory(CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetChatHistoryQuery(), cancellationToken));
+        Success(await Sender.Send(new GetChatHistoryQuery(), cancellationToken));
 
     [HttpPost("send")]
     [EnableRateLimiting(RateLimitPolicies.Chatbot)]

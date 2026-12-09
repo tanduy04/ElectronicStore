@@ -14,13 +14,13 @@ public sealed class StatisticsController(ISender sender) : ApiController(sender)
 {
     [HttpGet("by-day")]
     public async Task<IActionResult> GetByDay([FromQuery] DateTime? date, CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetDailyStatisticsQuery(date), cancellationToken));
+        Success(await Sender.Send(new GetDailyStatisticsQuery(date), cancellationToken));
 
     [HttpGet("by-month")]
     public async Task<IActionResult> GetByMonth([FromQuery] int? month, [FromQuery] int? year, CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetMonthlyStatisticsQuery(month, year), cancellationToken));
+        Success(await Sender.Send(new GetMonthlyStatisticsQuery(month, year), cancellationToken));
 
     [HttpGet("by-year")]
     public async Task<IActionResult> GetByYear([FromQuery] int? year, CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetYearlyStatisticsQuery(year), cancellationToken));
+        Success(await Sender.Send(new GetYearlyStatisticsQuery(year), cancellationToken));
 }

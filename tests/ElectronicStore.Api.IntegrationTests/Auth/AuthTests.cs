@@ -140,7 +140,7 @@ public class AuthTests(ApiFactory factory) : IntegrationTest(factory)
             fullName = "Someone"
         });
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Account.UsernameTaken");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Account.UsernameTaken");
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public class AuthTests(ApiFactory factory) : IntegrationTest(factory)
             fullName = "Someone"
         });
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Account.PhoneTaken");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Account.PhoneTaken");
     }
 
     [Fact]
@@ -189,7 +189,7 @@ public class AuthTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await Client.PostAsJsonAsync("api/Auth/refresh-token", new { refreshToken });
 
-        await AssertProblemAsync(response, HttpStatusCode.Unauthorized, "Auth.AccountDeactivated");
+        await AssertErrorAsync(response, HttpStatusCode.Unauthorized, "Auth.AccountDeactivated");
     }
 
     [Fact]
@@ -203,7 +203,7 @@ public class AuthTests(ApiFactory factory) : IntegrationTest(factory)
             new { oldPassword = TestData.Password, newPassword = "NewSecret@1" });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Password changed successfully", await response.Content.ReadAsStringAsync());
+        Assert.Equal("Password changed successfully.", await ReadMessageAsync(response));
         await LoginAsync(account.Username, "NewSecret@1");
         var refreshed = await Client.PostAsJsonAsync("api/Auth/refresh-token", new { refreshToken });
         Assert.Equal(HttpStatusCode.Unauthorized, refreshed.StatusCode);
@@ -218,7 +218,7 @@ public class AuthTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await client.PostAsJsonAsync("api/Auth/change-password",
             new { oldPassword = "Wrong@123", newPassword = "NewSecret@1" });
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Auth.IncorrectOldPassword");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Auth.IncorrectOldPassword");
     }
 
     [Fact]
@@ -255,7 +255,7 @@ public class AuthTests(ApiFactory factory) : IntegrationTest(factory)
 
         var again = await Client.PostAsJsonAsync("api/Auth/reset-password", new { token, newPassword = "0ther@Password" });
 
-        await AssertProblemAsync(again, HttpStatusCode.BadRequest, "Auth.InvalidResetToken");
+        await AssertErrorAsync(again, HttpStatusCode.BadRequest, "Auth.InvalidResetToken");
     }
 
     [Fact]
@@ -270,7 +270,7 @@ public class AuthTests(ApiFactory factory) : IntegrationTest(factory)
 
         var reset = await Client.PostAsJsonAsync("api/Auth/reset-password", new { token, newPassword = "N3w@Password" });
 
-        await AssertProblemAsync(reset, HttpStatusCode.BadRequest, "Auth.InvalidResetToken");
+        await AssertErrorAsync(reset, HttpStatusCode.BadRequest, "Auth.InvalidResetToken");
         await LoginAsync(account.Username);
     }
 
@@ -292,7 +292,7 @@ public class AuthTests(ApiFactory factory) : IntegrationTest(factory)
         var unknown = await Client.PostAsJsonAsync("api/Auth/forgot-password", new { email = "nobody@test.local" });
 
         Assert.Equal(HttpStatusCode.OK, unknown.StatusCode);
-        Assert.Equal(await known.Content.ReadAsStringAsync(), await unknown.Content.ReadAsStringAsync());
+        Assert.Equal(await ReadMessageAsync(known), await ReadMessageAsync(unknown));
         Assert.Empty(Factory.Emails.Sent);
     }
 

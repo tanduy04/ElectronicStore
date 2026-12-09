@@ -18,7 +18,7 @@ public sealed class BrandsController(ISender sender) : ApiController(sender)
 {
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetBrandsQuery(), cancellationToken));
+        Success(await Sender.Send(new GetBrandsQuery(), cancellationToken));
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken) =>
@@ -27,7 +27,7 @@ public sealed class BrandsController(ISender sender) : ApiController(sender)
     /// <summary>Brands with products in the category; 0 returns every brand.</summary>
     [HttpGet("get-by-categoryId/{id}")]
     public async Task<IActionResult> GetByCategory(int id, CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetBrandsQuery(id == 0 ? null : id), cancellationToken));
+        Success(await Sender.Send(new GetBrandsQuery(id == 0 ? null : id), cancellationToken));
 
     [HttpGet("search")]
     public async Task<IActionResult> Search(string? name, CancellationToken cancellationToken) =>

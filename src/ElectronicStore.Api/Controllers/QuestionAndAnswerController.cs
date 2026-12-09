@@ -16,7 +16,7 @@ public sealed class QuestionAndAnswerController(ISender sender) : ApiController(
 {
     [HttpGet("GetAll")]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetQuestionAndAnswersQuery(), cancellationToken));
+        Success(await Sender.Send(new GetQuestionAndAnswersQuery(), cancellationToken));
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken) =>
@@ -27,17 +27,17 @@ public sealed class QuestionAndAnswerController(ISender sender) : ApiController(
     public async Task<IActionResult> Create([FromBody] QuestionAndAnswerDto dto, CancellationToken cancellationToken) =>
         FromResult(
             await Sender.Send(new CreateQuestionAndAnswerCommand(dto.Question, dto.Answer), cancellationToken),
-            "Created Success");
+            "Question created successfully.");
 
     [HttpPut("{id}")]
     [Authorize(Roles = RoleNames.Staff)]
     public async Task<IActionResult> Update(int id, [FromBody] QuestionAndAnswerDto dto, CancellationToken cancellationToken) =>
         FromResult(
             await Sender.Send(new UpdateQuestionAndAnswerCommand(id, dto.Question, dto.Answer), cancellationToken),
-            "Updated Success");
+            "Question updated successfully.");
 
     [HttpDelete("{id}")]
     [Authorize(Roles = RoleNames.Staff)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(new DeleteQuestionAndAnswerCommand(id), cancellationToken), "Deleted Success");
+        FromResult(await Sender.Send(new DeleteQuestionAndAnswerCommand(id), cancellationToken), "Question deleted successfully.");
 }

@@ -16,7 +16,7 @@ ElectronicStore.sln
 │   │                                    #   Features/<Module>/{Commands,Queries}/<UseCase>/
 │   ├── ElectronicStore.Infrastructure/  # EF Core (DbContext, cấu hình, migration), lưu ảnh,
 │   │                                    #   settings có validate
-│   └── ElectronicStore.Api/             # Controller, DTO, xử lý lỗi (ProblemDetails), JWT, Swagger
+│   └── ElectronicStore.Api/             # Controller, DTO, response chung (ApiResponse), JWT, Swagger
 ├── tests/
 │   ├── ElectronicStore.Domain.UnitTests/
 │   ├── ElectronicStore.Application.UnitTests/

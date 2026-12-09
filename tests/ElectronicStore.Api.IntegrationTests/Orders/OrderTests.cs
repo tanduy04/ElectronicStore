@@ -118,7 +118,7 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await staff.PostAsync($"api/Order/CancelOrder?OrderCode={order.OrderCode}", null);
 
-        await AssertProblemAsync(response, HttpStatusCode.Conflict, "Order.NotPending");
+        await AssertErrorAsync(response, HttpStatusCode.Conflict, "Order.NotPending");
     }
 
     [Fact]
@@ -152,8 +152,8 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
         Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
         Assert.Equal(HttpStatusCode.OK, refunded.StatusCode);
         Assert.Equal(PaymentStatus.Refunded, await WithDbAsync(db => db.Payments.Where(p => p.OrderCode == paid.OrderCode).Select(p => p.Status).SingleAsync()));
-        await AssertProblemAsync(notPaid, HttpStatusCode.Conflict, "Order.NotRefundable");
-        await AssertProblemAsync(notCancelled, HttpStatusCode.Conflict, "Order.NotRefundable");
+        await AssertErrorAsync(notPaid, HttpStatusCode.Conflict, "Order.NotRefundable");
+        await AssertErrorAsync(notCancelled, HttpStatusCode.Conflict, "Order.NotRefundable");
     }
 
     [Fact]
@@ -186,10 +186,10 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
         var shipping = await ReadJsonAsync(await staff.GetAsync("api/Order/filter?status=shipping"));
         var unknown = await ReadJsonAsync(await staff.GetAsync("api/Order/filter?status=nope"));
 
-        Assert.Equal((2, 2), (page.GetProperty("totalRecords").GetInt32(), page.GetProperty("totalPages").GetInt32()));
-        Assert.Equal(newest.OrderCode, page.GetProperty("data")[0].GetProperty("orderCode").GetString());
-        Assert.Equal(1, shipping.GetProperty("totalRecords").GetInt32());
-        Assert.Equal(0, unknown.GetProperty("totalRecords").GetInt32());
+        Assert.Equal((2, 2), (page.GetProperty("totalCount").GetInt32(), page.GetProperty("totalPages").GetInt32()));
+        Assert.Equal(newest.OrderCode, page.GetProperty("items")[0].GetProperty("orderCode").GetString());
+        Assert.Equal(1, shipping.GetProperty("totalCount").GetInt32());
+        Assert.Equal(0, unknown.GetProperty("totalCount").GetInt32());
     }
 
     [Fact]
@@ -197,6 +197,6 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
     {
         var staff = await StaffAsync();
 
-        await AssertProblemAsync(await staff.GetAsync("api/Order/getByOrderCode/NOPE"), HttpStatusCode.NotFound, "Order.NotFound");
+        await AssertErrorAsync(await staff.GetAsync("api/Order/getByOrderCode/NOPE"), HttpStatusCode.NotFound, "Order.NotFound");
     }
 }

@@ -43,9 +43,9 @@ public class EmployeeTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await client.PostAsJsonAsync("api/Employee", NewEmployee());
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = await ReadJsonAsync(response);
-        Assert.Equal("Add new employee success", body.GetProperty("message").GetString());
-        var employeeId = body.GetProperty("employeeID").GetInt32();
+        var body = await ReadBodyAsync(response);
+        Assert.Equal("Employee created successfully.", body.GetProperty("message").GetString());
+        var employeeId = body.GetProperty("data").GetInt32();
         Assert.True(await WithDbAsync(db => db.Employees.AnyAsync(e => e.EmployeeId == employeeId)));
 
         var email = Assert.Single(Factory.Emails.Sent);
@@ -62,7 +62,7 @@ public class EmployeeTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.PostAsJsonAsync("api/Employee", NewEmployee(username: admin.Username));
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Account.EmailTaken");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Account.EmailTaken");
         Assert.Empty(Factory.Emails.Sent);
     }
 
@@ -77,11 +77,11 @@ public class EmployeeTests(ApiFactory factory) : IntegrationTest(factory)
         var found = await ReadJsonAsync(await client.GetAsync($"api/Employee/search?phone={staff.Phone![2..]}"));
         var missing = await client.GetAsync("api/Employee/search?phone=1111111");
 
-        Assert.Equal(2, page.GetProperty("totalItems").GetInt32());
-        Assert.Equal(staff.EmployeeId, page.GetProperty("data")[0].GetProperty("employeeId").GetInt32());
-        Assert.Equal(adminEmployee.EmployeeId, page.GetProperty("data")[1].GetProperty("employeeId").GetInt32());
+        Assert.Equal(2, page.GetProperty("totalCount").GetInt32());
+        Assert.Equal(staff.EmployeeId, page.GetProperty("items")[0].GetProperty("employeeId").GetInt32());
+        Assert.Equal(adminEmployee.EmployeeId, page.GetProperty("items")[1].GetProperty("employeeId").GetInt32());
         Assert.Equal(staff.EmployeeId, Assert.Single(found.EnumerateArray()).GetProperty("employeeId").GetInt32());
-        await AssertProblemAsync(missing, HttpStatusCode.NotFound, "Employee.NoMatch");
+        await AssertErrorAsync(missing, HttpStatusCode.NotFound, "Employee.NoMatch");
     }
 
     [Fact]

@@ -17,9 +17,9 @@ public class SupplierTests(ApiFactory factory) : IntegrationTest(factory)
         var supplier = await ReadJsonAsync(await Client.GetAsync($"api/Supplier/{id}"));
         var deleted = await client.DeleteAsync($"api/Supplier/{id}");
 
-        Assert.Equal("Created Success", await created.Content.ReadAsStringAsync());
-        Assert.Equal("Updated Success", await updated.Content.ReadAsStringAsync());
-        Assert.Equal("Delete susscess", await deleted.Content.ReadAsStringAsync());
+        Assert.Equal("Supplier created successfully.", await ReadMessageAsync(created));
+        Assert.Equal("Supplier updated successfully.", await ReadMessageAsync(updated));
+        Assert.Equal("Supplier deleted successfully.", await ReadMessageAsync(deleted));
         Assert.Equal("Acme Group", supplier.GetProperty("supplierName").GetString());
         Assert.Equal("0287654321", supplier.GetProperty("supplierPhone").GetString());
         Assert.Equal("HCMC", supplier.GetProperty("supplierAddress").GetString());
@@ -70,7 +70,7 @@ public class SupplierTests(ApiFactory factory) : IntegrationTest(factory)
     {
         var response = await Client.GetAsync("api/Supplier/999");
 
-        await AssertProblemAsync(response, HttpStatusCode.NotFound, "Supplier.NotFound");
+        await AssertErrorAsync(response, HttpStatusCode.NotFound, "Supplier.NotFound");
     }
 
     private static FormUrlEncodedContent Form(string name, string phone) => new(new Dictionary<string, string>

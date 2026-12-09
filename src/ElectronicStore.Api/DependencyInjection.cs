@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using ElectronicStore.Api.Common;
 using ElectronicStore.Api.ExceptionHandling;
 using ElectronicStore.Api.Identity;
+using ElectronicStore.Api.Responses;
 using ElectronicStore.Api.Security;
 using ElectronicStore.Api.Chat;
 using ElectronicStore.Application.Abstractions.Auditing;
@@ -22,6 +23,7 @@ public static class DependencyInjection
 
     public static IServiceCollection AddPresentation(this IServiceCollection services)
     {
+        services.AddApiResponses();
         services.AddControllers().AddJsonOptions(options =>
         {
             options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
@@ -30,8 +32,6 @@ public static class DependencyInjection
         });
 
         services.AddExceptionHandler<GlobalExceptionHandler>();
-        services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
-            context.ProblemDetails.Extensions.TryAdd("traceId", context.HttpContext.GetTraceId()));
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();

@@ -49,7 +49,7 @@ public class SoftDeleteTests(ApiFactory factory) : IntegrationTest(factory)
         var restored = await admin.PostAsync($"api/recycle-bin/flash-sales/{flashSaleId}/restore", null);
 
         Assert.Equal(0, hiddenItems);
-        Assert.Equal(HttpStatusCode.NoContent, restored.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, restored.StatusCode);
         Assert.Equal(1, await WithDbAsync(db => db.FlashSaleItems.CountAsync()));
     }
 
@@ -62,7 +62,7 @@ public class SoftDeleteTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await client.DeleteAsync($"api/Supplier/{supplier.SupplierId}");
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "Supplier.HasProducts");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "Supplier.HasProducts");
         Assert.True(await WithDbAsync(db => db.Suppliers.AnyAsync()));
     }
 

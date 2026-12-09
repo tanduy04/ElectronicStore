@@ -15,7 +15,7 @@ public sealed class VoucherController(ISender sender) : ApiController(sender)
 {
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetVouchersQuery(), cancellationToken));
+        Success(await Sender.Send(new GetVouchersQuery(), cancellationToken));
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken) =>
@@ -23,13 +23,13 @@ public sealed class VoucherController(ISender sender) : ApiController(sender)
 
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] VoucherDto dto, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(dto.ToCreateCommand(), cancellationToken), "Created successfully");
+        FromResult(await Sender.Send(dto.ToCreateCommand(), cancellationToken), "Voucher created successfully.");
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromBody] VoucherDto dto, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(dto.ToUpdateCommand(id), cancellationToken));
+        FromResult(await Sender.Send(dto.ToUpdateCommand(id), cancellationToken), "Voucher updated successfully.");
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(new DeleteVoucherCommand(id), cancellationToken), "Delete susscess");
+        FromResult(await Sender.Send(new DeleteVoucherCommand(id), cancellationToken), "Voucher deleted successfully.");
 }

@@ -17,7 +17,7 @@ public class ProductReviewTests(ApiFactory factory) : IntegrationTest(factory)
             ("Rating", "4"), ("Content", "Tốt")));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Review created successfully.", await response.Content.ReadAsStringAsync());
+        Assert.Equal("Review created successfully.", await ReadMessageAsync(response));
         var review = await WithDbAsync(db => db.ProductReviews.SingleAsync());
         Assert.False(review.IsActive);
     }
@@ -40,7 +40,7 @@ public class ProductReviewTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await Client.PostAsync("api/ProductReview/create", Forms.Multipart(
             ("ProductId", "999"), ("FullName", "Lan"), ("Phone", "0911000111"), ("Rating", "4"), ("Content", "Tốt")));
 
-        await AssertProblemAsync(response, HttpStatusCode.NotFound, "ProductReview.ProductNotFound");
+        await AssertErrorAsync(response, HttpStatusCode.NotFound, "ProductReview.ProductNotFound");
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class ProductReviewTests(ApiFactory factory) : IntegrationTest(factory)
 
         var response = await Client.GetAsync($"api/ProductReview/ByProduct/{product.ProductId}");
 
-        await AssertProblemAsync(response, HttpStatusCode.NotFound, "ProductReview.NoneFound");
+        await AssertErrorAsync(response, HttpStatusCode.NotFound, "ProductReview.NoneFound");
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class ProductReviewTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await client.PostAsync("api/ProductReview/replyReview", Forms.Multipart(
             ("ParentID", reply.ReviewId.ToString()), ("Content", "Again")));
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "ProductReview.ReplyToReply");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "ProductReview.ReplyToReply");
     }
 
     [Fact]
@@ -131,8 +131,8 @@ public class ProductReviewTests(ApiFactory factory) : IntegrationTest(factory)
         var otherResponse = await client.PutAsync($"api/ProductReview/{other.ReviewId}", Forms.Multipart(("content", "Sửa")));
 
         Assert.Equal(HttpStatusCode.OK, ownResponse.StatusCode);
-        Assert.Equal("Update Success!", await ownResponse.Content.ReadAsStringAsync());
-        await AssertProblemAsync(otherResponse, HttpStatusCode.Forbidden, "ProductReview.Forbidden");
+        Assert.Equal("Review updated successfully.", await ReadMessageAsync(ownResponse));
+        await AssertErrorAsync(otherResponse, HttpStatusCode.Forbidden, "ProductReview.Forbidden");
     }
 
     [Fact]

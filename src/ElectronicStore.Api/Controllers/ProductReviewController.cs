@@ -24,7 +24,7 @@ public sealed class ProductReviewController(ISender sender) : ApiController(send
     [HttpDelete]
     [Authorize(Roles = RoleNames.Staff)]
     public async Task<IActionResult> DeleteReview(int reviewId, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(new DeleteReviewCommand(reviewId), cancellationToken), "Delete review successfully.");
+        FromResult(await Sender.Send(new DeleteReviewCommand(reviewId), cancellationToken), "Review deleted successfully.");
 
     [HttpPost("replyReview")]
     [Authorize(Roles = RoleNames.Staff)]
@@ -42,5 +42,5 @@ public sealed class ProductReviewController(ISender sender) : ApiController(send
     [HttpPut("{id}")]
     [Authorize]
     public async Task<IActionResult> Update(int id, [FromForm] string? content, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(new UpdateReviewCommand(id, content), cancellationToken), "Update Success!");
+        FromResult(await Sender.Send(new UpdateReviewCommand(id, content), cancellationToken), "Review updated successfully.");
 }

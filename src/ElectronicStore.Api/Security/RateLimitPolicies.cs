@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using ElectronicStore.Api.Responses;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 
@@ -58,7 +59,7 @@ public static class RateLimitPolicies
                 Status = StatusCodes.Status429TooManyRequests,
                 Title = "Too many requests",
                 Detail = "Too many requests, please try again later.",
-                Extensions = { ["code"] = "RateLimit.Exceeded" }
+                Extensions = { ["code"] = ApiErrorCodes.RateLimitExceeded }
             }
         });
     }

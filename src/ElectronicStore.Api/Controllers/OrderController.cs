@@ -32,7 +32,7 @@ public sealed class OrderController(ISender sender) : ApiController(sender)
         string? status, int pageNumber = 1, int pageSize = DefaultOrderPageSize, CancellationToken cancellationToken = default)
     {
         var page = await Sender.Send(new GetOrdersQuery(status, pageNumber, pageSize), cancellationToken);
-        return Ok(ToBody(page));
+        return Success(page);
     }
 
     [HttpGet("getByOrderCode/{orderCode}")]
@@ -53,27 +53,18 @@ public sealed class OrderController(ISender sender) : ApiController(sender)
     {
         OrderStatus? status = EnumName.TryParse<OrderStatus>(newStatus, out var parsed) ? parsed : null;
         return FromResult(await Sender.Send(new UpdateOrderStatusCommand(orderCode, status), cancellationToken),
-            () => new { Message = "Order status updated successfully", OrderCode = orderCode, NewStatus = newStatus });
+            "Order status updated successfully.");
     }
 
     [HttpPost("CancelOrder")]
     [Authorize]
     public async Task<IActionResult> CancelOrder(string orderCode, CancellationToken cancellationToken) =>
         FromResult(await Sender.Send(new CancelOrderCommand(orderCode), cancellationToken),
-            () => new { Message = "Order cancelled successfully", OrderCode = orderCode });
+            "Order cancelled successfully.");
 
     [HttpPut("Refund")]
     [Authorize(Roles = RoleNames.Staff)]
     public async Task<IActionResult> RefundOrder(string orderCode, CancellationToken cancellationToken) =>
         FromResult(await Sender.Send(new RefundOrderCommand(orderCode), cancellationToken),
-            () => new { Message = "Order refunded successfully", OrderCode = orderCode });
-
-    private static object ToBody(PagedList<OrderResponse> page) => new
-    {
-        PageNumber = page.Page,
-        PageSize = page.PageSize,
-        TotalRecords = page.TotalCount,
-        TotalPages = page.TotalPages,
-        Data = page.Items
-    };
+            "Order refunded successfully.");
 }

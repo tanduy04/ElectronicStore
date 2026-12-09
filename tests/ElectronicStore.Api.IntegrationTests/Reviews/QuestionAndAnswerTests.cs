@@ -22,10 +22,10 @@ public class QuestionAndAnswerTests(ApiFactory factory) : IntegrationTest(factor
         var detail = await ReadJsonAsync(await Client.GetAsync($"api/QuestionAndAnswer/{id}"));
         var deleted = await client.DeleteAsync($"api/QuestionAndAnswer/{id}");
 
-        Assert.Equal("Created Success", await created.Content.ReadAsStringAsync());
-        Assert.Equal("Updated Success", await updated.Content.ReadAsStringAsync());
+        Assert.Equal("Question created successfully.", await ReadMessageAsync(created));
+        Assert.Equal("Question updated successfully.", await ReadMessageAsync(updated));
         Assert.Equal("Giao hàng mất bao lâu?", detail.GetProperty("question").GetString());
-        Assert.Equal("Deleted Success", await deleted.Content.ReadAsStringAsync());
+        Assert.Equal("Question deleted successfully.", await ReadMessageAsync(deleted));
         var all = await ReadJsonAsync(await Client.GetAsync("api/QuestionAndAnswer/GetAll"));
         Assert.Equal(0, all.GetArrayLength());
     }
@@ -60,6 +60,6 @@ public class QuestionAndAnswerTests(ApiFactory factory) : IntegrationTest(factor
     {
         var response = await Client.GetAsync("api/QuestionAndAnswer/999");
 
-        await AssertProblemAsync(response, HttpStatusCode.NotFound, "QuestionAndAnswer.NotFound");
+        await AssertErrorAsync(response, HttpStatusCode.NotFound, "QuestionAndAnswer.NotFound");
     }
 }

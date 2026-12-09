@@ -16,7 +16,7 @@ public sealed class SupplierController(ISender sender) : ApiController(sender)
 {
     [HttpGet("GetAll")]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetSuppliersQuery(), cancellationToken));
+        Success(await Sender.Send(new GetSuppliersQuery(), cancellationToken));
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken) =>
@@ -27,7 +27,7 @@ public sealed class SupplierController(ISender sender) : ApiController(sender)
     public async Task<IActionResult> Create([FromForm] SupplierDto dto, CancellationToken cancellationToken)
     {
         var command = new CreateSupplierCommand(dto.SupplierName, dto.SupplierPhone, dto.SupplierAddress);
-        return FromResult(await Sender.Send(command, cancellationToken), "Created Success");
+        return FromResult(await Sender.Send(command, cancellationToken), "Supplier created successfully.");
     }
 
     [HttpPut("{id}")]
@@ -35,11 +35,11 @@ public sealed class SupplierController(ISender sender) : ApiController(sender)
     public async Task<IActionResult> Update(int id, [FromForm] SupplierDto dto, CancellationToken cancellationToken)
     {
         var command = new UpdateSupplierCommand(id, dto.SupplierName, dto.SupplierPhone, dto.SupplierAddress);
-        return FromResult(await Sender.Send(command, cancellationToken), "Updated Success");
+        return FromResult(await Sender.Send(command, cancellationToken), "Supplier updated successfully.");
     }
 
     [HttpDelete("{id}")]
     [Authorize(Roles = RoleNames.Staff)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(new DeleteSupplierCommand(id), cancellationToken), "Delete susscess");
+        FromResult(await Sender.Send(new DeleteSupplierCommand(id), cancellationToken), "Supplier deleted successfully.");
 }

@@ -11,4 +11,4 @@ public sealed record GetProductsQuery(
     string? SortBy,
     string? SortOrder,
     int Page,
-    int PageSize) : IRequest<PageResponse<ProductResponse>>, IPagedQuery;
+    int PageSize) : IRequest<PagedList<ProductResponse>>, IPagedQuery;

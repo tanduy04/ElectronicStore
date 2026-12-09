@@ -117,7 +117,7 @@ public class ChatbotTests(ApiFactory factory) : IntegrationTest(factory)
     {
         var response = await Client.PostAsJsonAsync("api/ChatbotBase/send", new { message = "Xin chào" });
 
-        await AssertProblemAsync(response, HttpStatusCode.ServiceUnavailable, "Chatbot.Unavailable");
+        await AssertErrorAsync(response, HttpStatusCode.ServiceUnavailable, "Chatbot.Unavailable");
         Assert.Equal(0, (await ReadJsonAsync(await Client.GetAsync("api/ChatbotBase/historyy"))).GetArrayLength());
     }
 }

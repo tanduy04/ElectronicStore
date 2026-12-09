@@ -20,7 +20,7 @@ public class SecurityTests(ApiFactory factory) : IntegrationTest(factory)
         await client.PostAsJsonAsync(url, body);
         var third = await client.PostAsJsonAsync(url, body);
 
-        await AssertProblemAsync(third, HttpStatusCode.TooManyRequests, "RateLimit.Exceeded");
+        await AssertErrorAsync(third, HttpStatusCode.TooManyRequests, "RateLimit.Exceeded");
         Assert.True(third.Headers.Contains("Retry-After"));
     }
 

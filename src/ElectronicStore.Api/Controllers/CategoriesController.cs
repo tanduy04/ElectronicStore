@@ -18,7 +18,7 @@ public sealed class CategoriesController(ISender sender) : ApiController(sender)
 {
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetCategoriesQuery(), cancellationToken));
+        Success(await Sender.Send(new GetCategoriesQuery(), cancellationToken));
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken) =>

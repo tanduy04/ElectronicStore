@@ -23,7 +23,7 @@ public class RecycleBinTests(ApiFactory factory) : IntegrationTest(factory)
         Assert.Equal(brand.BrandId, record.GetProperty("id").GetInt32());
         Assert.Equal("Deleted Brand", record.GetProperty("name").GetString());
         Assert.Equal(adminAccount.Username, record.GetProperty("deletedByUsername").GetString());
-        Assert.Equal(HttpStatusCode.NoContent, restore.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, restore.StatusCode);
         Assert.True(await WithDbAsync(db => db.Brands.AnyAsync(b => b.BrandId == brand.BrandId)));
         Assert.True(await WithDbAsync(db => db.AuditLogs.AnyAsync(l =>
             l.EntityName == nameof(Brand) && l.EntityId == brand.BrandId.ToString() && l.Action == AuditAction.Restore)));
@@ -39,13 +39,13 @@ public class RecycleBinTests(ApiFactory factory) : IntegrationTest(factory)
         await admin.DeleteAsync($"api/Categories/{category.CategoryId}");
 
         var blocked = await admin.PostAsync($"api/recycle-bin/products/{product.ProductId}/restore", null);
-        var problem = await ReadJsonAsync(blocked);
+        var problem = await ReadBodyAsync(blocked);
         await admin.PostAsync($"api/recycle-bin/categories/{category.CategoryId}/restore", null);
         var restored = await admin.PostAsync($"api/recycle-bin/products/{product.ProductId}/restore", null);
 
         Assert.Equal(HttpStatusCode.Conflict, blocked.StatusCode);
-        Assert.Equal("RecycleBin.ParentDeleted", problem.GetProperty("code").GetString());
-        Assert.Equal(HttpStatusCode.NoContent, restored.StatusCode);
+        Assert.Equal("RecycleBin.ParentDeleted", problem.GetProperty("error").GetProperty("code").GetString());
+        Assert.Equal(HttpStatusCode.OK, restored.StatusCode);
     }
 
     [Fact]
@@ -56,9 +56,8 @@ public class RecycleBinTests(ApiFactory factory) : IntegrationTest(factory)
         var unknownBin = await admin.GetAsync("api/recycle-bin/orders");
         var unknownRecord = await admin.PostAsync("api/recycle-bin/brands/999/restore", null);
 
-        Assert.Equal(HttpStatusCode.NotFound, unknownBin.StatusCode);
-        Assert.Equal("application/problem+json", unknownBin.Content.Headers.ContentType?.MediaType);
-        Assert.Equal(HttpStatusCode.NotFound, unknownRecord.StatusCode);
+        await AssertErrorAsync(unknownBin, HttpStatusCode.NotFound, "RecycleBin.UnknownBin");
+        await AssertErrorAsync(unknownRecord, HttpStatusCode.NotFound, "RecycleBin.RecordNotFound");
     }
 
     [Fact]

@@ -41,7 +41,7 @@ public class FlashSaleTests(ApiFactory factory) : IntegrationTest(factory)
             Sale("10:00:00", "12:00:00", new { productId = product.ProductId, sellPrice = 900_000, quantity = 3 }));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Create Success", await response.Content.ReadAsStringAsync());
+        Assert.Equal("Flash sale saved successfully.", await ReadMessageAsync(response));
         var upcoming = await ReadJsonAsync(await Client.GetAsync("api/FlashSale/get-flashsale-today-and-tomorrow"));
         var item = upcoming.GetProperty("tomorrow")[0].GetProperty("items")[0];
         Assert.Equal(product.ProductId, item.GetProperty("product").GetProperty("productId").GetInt32());
@@ -60,7 +60,7 @@ public class FlashSaleTests(ApiFactory factory) : IntegrationTest(factory)
         // Starts before the existing sale but runs into it, which the old check missed.
         var response = await client.PostAsJsonAsync("api/FlashSale", Sale("09:00:00", "10:30:00", item));
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "FlashSale.Overlaps");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "FlashSale.Overlaps");
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class FlashSaleTests(ApiFactory factory) : IntegrationTest(factory)
             new { productId = product.ProductId, sellPrice = 900_000, quantity = 3 },
             new { productId = 999, sellPrice = 900_000, quantity = 3 }));
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "FlashSale.MissingProduct");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "FlashSale.MissingProduct");
         Assert.False(await WithDbAsync(db => db.FlashSales.AnyAsync()));
     }
 
@@ -98,7 +98,7 @@ public class FlashSaleTests(ApiFactory factory) : IntegrationTest(factory)
         var response = await client.PostAsJsonAsync("api/FlashSale/add-flashsaleItem",
             new { flashSaleId, productId = product.ProductId, sellPrice = 400_000, quantity = 1 });
 
-        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "FlashSale.ProductAlreadyAdded");
+        await AssertErrorAsync(response, HttpStatusCode.BadRequest, "FlashSale.ProductAlreadyAdded");
         Assert.Equal(item.ItemId, await WithDbAsync(db => db.FlashSaleItems.Select(i => i.ItemId).SingleAsync()));
     }
 
@@ -114,7 +114,7 @@ public class FlashSaleTests(ApiFactory factory) : IntegrationTest(factory)
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var price = await Client.GetAsync($"api/FlashSale/get-price-flashsale?productId={product.ProductId}&quantity=1");
-        Assert.Equal(450_000m, decimal.Parse(await price.Content.ReadAsStringAsync()));
+        Assert.Equal(450_000m, (await ReadJsonAsync(price)).GetDecimal());
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public class FlashSaleTests(ApiFactory factory) : IntegrationTest(factory)
         var price = await Client.GetAsync($"api/FlashSale/get-price-flashsale?productId={product.ProductId}&quantity=2");
         var missing = await Client.GetAsync("api/FlashSale/get-price-flashsale?productId=999&quantity=1");
 
-        Assert.Equal(product.SellPrice, decimal.Parse(await price.Content.ReadAsStringAsync()));
-        await AssertProblemAsync(missing, HttpStatusCode.NotFound, "FlashSale.ProductNotFound");
+        Assert.Equal(product.SellPrice, (await ReadJsonAsync(price)).GetDecimal());
+        await AssertErrorAsync(missing, HttpStatusCode.NotFound, "FlashSale.ProductNotFound");
     }
 }

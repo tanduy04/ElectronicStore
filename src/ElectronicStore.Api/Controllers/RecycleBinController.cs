@@ -15,7 +15,7 @@ public sealed class RecycleBinController(ISender sender) : ApiController(sender)
     /// <summary>The bin names, one per kind of record that can be deleted.</summary>
     [HttpGet]
     public async Task<IActionResult> GetBins(CancellationToken cancellationToken) =>
-        Ok(await Sender.Send(new GetRecycleBinsQuery(), cancellationToken));
+        Success(await Sender.Send(new GetRecycleBinsQuery(), cancellationToken));
 
     [HttpGet("{bin}")]
     public async Task<IActionResult> GetDeleted(
@@ -24,5 +24,5 @@ public sealed class RecycleBinController(ISender sender) : ApiController(sender)
 
     [HttpPost("{bin}/{id:int}/restore")]
     public async Task<IActionResult> Restore(string bin, int id, CancellationToken cancellationToken) =>
-        FromResult(await Sender.Send(new RestoreDeletedRecordCommand(bin, id), cancellationToken));
+        FromResult(await Sender.Send(new RestoreDeletedRecordCommand(bin, id), cancellationToken), "Record restored successfully.");
 }
