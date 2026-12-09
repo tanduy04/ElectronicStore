@@ -130,6 +130,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // Tests run the outbox themselves, so they know when the side effects happened.
         builder.UseSetting("Outbox:Enabled", "false");
 
+        // A folder that exists in the SQL Server container.
+        builder.UseSetting("Backup:Directory", "/var/opt/mssql/data");
+
         // Every test logs in from the same address; the limits get their own tests.
         builder.UseSetting("RateLimiting:AuthPerMinute", "100000");
         builder.UseSetting("RateLimiting:PasswordResetPer15Minutes", "100000");

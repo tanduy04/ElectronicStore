@@ -455,6 +455,7 @@ TimestampUtc, IpAddress, TraceId
 - CORS chỉ cho các domain trong `Cors:AllowedOrigins` (trước đây mọi domain), có `AllowCredentials` để cookie session của chatbot đi được.
 - Forwarded headers: IP client và scheme lấy từ `X-Forwarded-For`/`X-Forwarded-Proto` của các proxy khai báo trong `ForwardedHeaders:KnownProxies`/`KnownNetworks` (mặc định chỉ loopback), nên `AuditLogs.IpAddress` và rate limit dùng IP thật mà client không giả được.
 - Bỏ mount `/var/run/docker.sock` vào container API (ai chiếm được API là điều khiển được cả máy).
+- `api/Backup/start` (Admin) không còn khởi động container `sqlserver_backup_runner` qua `docker.sock`: API chạy thẳng `BACKUP DATABASE ... WITH CHECKSUM` bằng kết nối sẵn có, ghi vào `Backup:Directory` trên máy SQL Server (mặc định `/var/opt/mssql/backup`, rclone đẩy lên Drive như cũ). Mỗi lần sao lưu là một file riêng `ElectronicStore-yyyyMMdd-HHmmss.bak`, không ghi đè file mà `init-from-bak.sh` dùng để khôi phục. Câu trả lời đổi thành "Backup '<tên file>' created successfully."; lỗi trả 500 ProblemDetails thay vì nội dung exception. Bỏ package `Docker.DotNet` và `SendGrid` (không dùng).
 - **Thay đổi API (có chủ ý):** frontend cần trang `reset-password` đọc `token` trên URL và gọi endpoint mới; câu trả lời của `forgot-password` đổi thành "If the email is registered, a password reset link has been sent to it.".
 
 **Chống bán vượt tồn kho**

@@ -2,11 +2,13 @@ using ElectronicStore.Application.Abstractions.Authentication;
 using ElectronicStore.Application.Abstractions.Chat;
 using ElectronicStore.Application.Abstractions.Data;
 using ElectronicStore.Application.Abstractions.Email;
+using ElectronicStore.Application.Abstractions.Maintenance;
 using ElectronicStore.Application.Abstractions.Payments;
 using ElectronicStore.Application.Abstractions.Storage;
 using ElectronicStore.Infrastructure.Authentication;
 using ElectronicStore.Infrastructure.Chat;
 using ElectronicStore.Infrastructure.Email;
+using ElectronicStore.Infrastructure.Maintenance;
 using ElectronicStore.Infrastructure.Options;
 using ElectronicStore.Infrastructure.Outbox;
 using ElectronicStore.Infrastructure.Payments;
@@ -38,6 +40,7 @@ public static class DependencyInjection
             .AddSingleton<ITokenProvider, JwtTokenProvider>()
             .AddSingleton<IEmailService, SmtpEmailService>()
             .AddSingleton<IPaymentGateway, VnPayGateway>()
+            .AddScoped<IDatabaseBackup, SqlServerDatabaseBackup>()
             .AddSingleton(TimeProvider.System);
 
         return services;
@@ -102,6 +105,7 @@ public static class DependencyInjection
         .AddValidatedOptions<GeminiSettings>(GeminiSettings.SectionName)
         .AddValidatedOptions<QdrantSettings>(QdrantSettings.SectionName)
         .AddValidatedOptions<OutboxSettings>(OutboxSettings.SectionName)
+        .AddValidatedOptions<BackupSettings>(BackupSettings.SectionName)
         .AddValidatedOptions<ImageSettings>(ImageSettings.SectionName);
 
     private static IServiceCollection AddValidatedOptions<TOptions>(this IServiceCollection services, string sectionName)
