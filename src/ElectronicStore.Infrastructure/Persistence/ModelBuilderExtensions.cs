@@ -9,6 +9,15 @@ internal static class ModelBuilderExtensions
 {
     private const string CurrentUtcTimeSql = "(sysutcdatetime())";
 
+    /// <summary>Events wait in memory until saved to the outbox; they are not columns.</summary>
+    public static ModelBuilder IgnoreDomainEvents(this ModelBuilder modelBuilder)
+    {
+        foreach (var entityType in EntityTypesOf<IHasDomainEvents>(modelBuilder).ToList())
+            modelBuilder.Entity(entityType.ClrType).Ignore(nameof(IHasDomainEvents.DomainEvents));
+
+        return modelBuilder;
+    }
+
     /// <summary>Hides soft-deleted rows from every query. Use <c>IgnoreQueryFilters()</c> to see them.</summary>
     public static ModelBuilder ApplySoftDeleteQueryFilters(this ModelBuilder modelBuilder)
     {

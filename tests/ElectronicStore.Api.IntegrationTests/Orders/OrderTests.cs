@@ -27,6 +27,7 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(to, await StatusOfAsync(order.OrderCode));
+        await Factory.ProcessOutboxAsync();
         Assert.Contains(Factory.Emails.Sent, e => e.Kind == "OrderStatus" && e.To == account.Email && e.Detail == $"{order.OrderCode}:{to}");
     }
 
@@ -90,6 +91,7 @@ public class OrderTests(ApiFactory factory) : IntegrationTest(factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("Cancelled", await StatusOfAsync(order.OrderCode));
         Assert.Equal(7, await WithDbAsync(async db => (await db.Products.FindAsync(product.ProductId))!.StockQuantity));
+        await Factory.ProcessOutboxAsync();
         Assert.Contains(Factory.Emails.Sent, e => e.Kind == "OrderStatus" && e.Detail == $"{order.OrderCode}:Cancelled");
     }
 

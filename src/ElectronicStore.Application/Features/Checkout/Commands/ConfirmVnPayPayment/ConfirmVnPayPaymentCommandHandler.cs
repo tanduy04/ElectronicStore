@@ -1,21 +1,17 @@
 using ElectronicStore.Application.Abstractions.Data;
-using ElectronicStore.Application.Abstractions.Email;
 using ElectronicStore.Application.Abstractions.Payments;
 using ElectronicStore.Application.Common.Results;
 using ElectronicStore.Application.Features.Orders;
 using ElectronicStore.Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace ElectronicStore.Application.Features.Checkout.Commands.ConfirmVnPayPayment;
 
 internal sealed class ConfirmVnPayPaymentCommandHandler(
     IAppDbContext db,
     IPaymentGateway gateway,
-    IEmailService emails,
-    TimeProvider clock,
-    ILogger<ConfirmVnPayPaymentCommandHandler> logger)
+    TimeProvider clock)
     : IRequestHandler<ConfirmVnPayPaymentCommand, Result<OnlinePaymentResponse>>
 {
     public async Task<Result<OnlinePaymentResponse>> Handle(
@@ -48,10 +44,7 @@ internal sealed class ConfirmVnPayPaymentCommandHandler(
             return CheckoutErrors.PaymentClosed;
 
         if (order.ConfirmOnlinePayment(callback.TransactionCode, clock.GetLocalNow().DateTime))
-        {
             await db.SaveChangesAsync(cancellationToken);
-            await emails.NotifyCreatedAsync(order, logger, cancellationToken);
-        }
 
         return order.ToOnlinePaymentResponse();
     }

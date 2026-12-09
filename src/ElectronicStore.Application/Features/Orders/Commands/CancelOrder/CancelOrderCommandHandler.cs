@@ -1,16 +1,14 @@
 using ElectronicStore.Application.Abstractions.Data;
-using ElectronicStore.Application.Abstractions.Email;
 using ElectronicStore.Application.Abstractions.Identity;
 using ElectronicStore.Application.Common.Results;
 using ElectronicStore.Domain.Constants;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace ElectronicStore.Application.Features.Orders.Commands.CancelOrder;
 
 internal sealed class CancelOrderCommandHandler(
-    IAppDbContext db, ICurrentUser user, IEmailService emails, ILogger<CancelOrderCommandHandler> logger)
+    IAppDbContext db, ICurrentUser user)
     : IRequestHandler<CancelOrderCommand, Result>
 {
     public async Task<Result> Handle(CancelOrderCommand request, CancellationToken cancellationToken)
@@ -32,8 +30,6 @@ internal sealed class CancelOrderCommandHandler(
 
         order.Cancel(await db.FindVoucherOfAsync(order, cancellationToken));
         await db.SaveChangesAsync(cancellationToken);
-
-        await emails.NotifyStatusAsync(order, logger, cancellationToken);
         return Result.Success();
     }
 }

@@ -19,7 +19,6 @@ internal static class CartCheckout
         CancellationToken cancellationToken)
     {
         var customer = await db.Customers
-            .Include(c => c.Account)
             .FirstOrDefaultAsync(c => c.AccountId == accountId, cancellationToken);
 
         if (customer is null)

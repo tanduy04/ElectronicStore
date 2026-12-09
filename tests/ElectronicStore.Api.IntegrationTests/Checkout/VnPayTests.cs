@@ -132,6 +132,7 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
             Assert.Equal("14000001", payment.TransactionCode);
             Assert.Equal(OrderStatus.Pending, (await db.Orders.SingleAsync(o => o.OrderCode == orderCode)).Status);
         });
+        await Factory.ProcessOutboxAsync();
         Assert.Contains(Factory.Emails.Sent, e => e.Kind == "OrderCreated" && e.Detail == orderCode);
     }
 
@@ -148,6 +149,7 @@ public class VnPayTests(ApiFactory factory) : IntegrationTest(factory)
 
         Assert.Equal(HttpStatusCode.OK, again.StatusCode);
         Assert.Equal(1, await WithDbAsync(db => db.Payments.CountAsync(p => p.OrderCode == orderCode)));
+        await Factory.ProcessOutboxAsync();
         Assert.Single(Factory.Emails.Sent, e => e.Kind == "OrderCreated");
     }
 

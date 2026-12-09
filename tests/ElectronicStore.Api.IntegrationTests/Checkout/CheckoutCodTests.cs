@@ -54,6 +54,7 @@ public class CheckoutCodTests(ApiFactory factory) : IntegrationTest(factory)
             Assert.False(await db.Carts.AnyAsync(c => c.CartId == account.AccountId));
         });
 
+        await Factory.ProcessOutboxAsync();
         Assert.Contains(Factory.Emails.Sent, e => e.Kind == "OrderCreated" && e.To == account.Email && e.Detail == orderCode);
     }
 

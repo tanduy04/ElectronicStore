@@ -38,6 +38,7 @@ public class GuestCheckoutTests(ApiFactory factory) : IntegrationTest(factory)
             Assert.Equal(PaymentStatus.UnPaid, (await db.Payments.SingleAsync(p => p.OrderCode == orderCode)).Status);
             Assert.Equal(1, (await db.Products.FindAsync(product.ProductId))!.StockQuantity);
         });
+        await Factory.ProcessOutboxAsync();
         Assert.Empty(Factory.Emails.Sent);
     }
 
@@ -53,6 +54,7 @@ public class GuestCheckoutTests(ApiFactory factory) : IntegrationTest(factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(1, await WithDbAsync(db => db.Customers.CountAsync(c => c.Phone == "0977000222")));
         Assert.Equal(customer.CustomerId, await WithDbAsync(db => db.Orders.Select(o => o.CustomerId).SingleAsync()));
+        await Factory.ProcessOutboxAsync();
         Assert.Contains(Factory.Emails.Sent, e => e.Kind == "OrderCreated" && e.To == account.Email);
     }
 

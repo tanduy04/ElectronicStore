@@ -1,22 +1,17 @@
 using ElectronicStore.Application.Abstractions.Data;
-using ElectronicStore.Application.Abstractions.Email;
 using ElectronicStore.Application.Abstractions.Payments;
 using ElectronicStore.Application.Common.Results;
-using ElectronicStore.Application.Features.Orders;
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace ElectronicStore.Application.Features.Checkout.Commands.PlaceGuestOrder;
 
 internal sealed class PlaceGuestOrderCommandHandler(
     IAppDbContext db,
     IPaymentGateway gateway,
-    IEmailService emails,
-    TimeProvider clock,
-    ILogger<PlaceGuestOrderCommandHandler> logger)
+    TimeProvider clock)
     : IRequestHandler<PlaceGuestOrderCommand, Result<GuestCheckoutResponse>>
 {
     public async Task<Result<GuestCheckoutResponse>> Handle(
@@ -43,15 +38,12 @@ internal sealed class PlaceGuestOrderCommandHandler(
             return new GuestCheckoutResponse(null, url);
         }
 
-        // A member who checks out without logging in still gets the confirmation.
-        await emails.NotifyCreatedAsync(order, logger, cancellationToken);
         return new GuestCheckoutResponse(order.ToPlacedResponse(), null);
     }
 
     private async Task<Customer> FindOrRecordBuyerAsync(PlaceGuestOrderCommand request, CancellationToken cancellationToken)
     {
         var customer = await db.Customers
-            .Include(c => c.Account)
             .FirstOrDefaultAsync(c => c.Phone == request.PhoneNumber, cancellationToken);
 
         if (customer is not null)

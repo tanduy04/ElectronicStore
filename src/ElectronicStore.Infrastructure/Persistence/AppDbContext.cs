@@ -1,5 +1,6 @@
 using ElectronicStore.Application.Abstractions.Data;
 using ElectronicStore.Domain.Entities;
+using ElectronicStore.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Infrastructure.Persistence;
@@ -23,6 +24,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ImportDetail> ImportDetails => Set<ImportDetail>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
@@ -34,6 +36,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder
         .ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly)
+        .IgnoreDomainEvents()
         .ApplySoftDeleteQueryFilters()
         .ApplyAuditableDefaults();
 }

@@ -13,7 +13,14 @@ public sealed class FakeEmailService : IEmailService
 
     public IReadOnlyCollection<SentEmail> Sent => _sent.ToArray();
 
-    public void Clear() => _sent.Clear();
+    /// <summary>Plays an SMTP server that is down: every send throws.</summary>
+    public bool Failing { get; set; }
+
+    public void Clear()
+    {
+        _sent.Clear();
+        Failing = false;
+    }
 
     public Task SendNewPasswordAsync(string email, string username, string newPassword, CancellationToken cancellationToken) =>
         Record(new SentEmail("NewPassword", email, newPassword));
@@ -26,6 +33,9 @@ public sealed class FakeEmailService : IEmailService
 
     private Task Record(SentEmail email)
     {
+        if (Failing)
+            throw new InvalidOperationException("SMTP server unavailable.");
+
         _sent.Enqueue(email);
         return Task.CompletedTask;
     }

@@ -1,5 +1,6 @@
 using ElectronicStore.Application.Abstractions.Chat;
 using ElectronicStore.Application.Abstractions.Email;
+using ElectronicStore.Infrastructure.Outbox;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -126,6 +127,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Qdrant:Host", "127.0.0.1");
         builder.UseSetting("Qdrant:Port", "1");
 
+        // Tests run the outbox themselves, so they know when the side effects happened.
+        builder.UseSetting("Outbox:Enabled", "false");
+
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IEmailService>();
@@ -143,6 +147,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     }
 
     public FakeEmailService Emails => Services.GetRequiredService<FakeEmailService>();
+
+    /// <summary>Handles every waiting outbox message, as the background service would.</summary>
+    public async Task ProcessOutboxAsync()
+    {
+        var processor = Services.GetRequiredService<OutboxProcessor>();
+        while (await processor.ProcessAsync(CancellationToken.None) > 0)
+        {
+        }
+    }
 
     public FakeChatModel ChatModel => Services.GetRequiredService<FakeChatModel>();
 

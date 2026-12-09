@@ -10,7 +10,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
 - [x] Phase 5: Chuyển từng module. Xong cả 11 module (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart, Import, Order, Checkout, Statistics, Chatbot), 312 test
-- [ ] Phase 6: Domain event + Outbox
+- [x] Phase 6: Domain event + Outbox: mail đơn hàng đi qua bảng `OutboxMessages`, xử lý nền có thử lại, 320 test
 - [ ] Phase 7: Hardening cho production
 
 ## Hiện trạng (12/2026)
@@ -105,7 +105,7 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 | 11 | ~~Checkout không đăng nhập không gửi mail xác nhận, kể cả khi số điện thoại thuộc khách có tài khoản~~ (đã sửa ở Phase 5) | Thấp | `GuestCheckoutTests.Guest_order_reuses_…` |
 | 12 | ~~Đăng ký bằng số điện thoại của khách vãng lai tạo ra 2 bản ghi Customer~~ (đã sửa ở Phase 5) | Thấp | `AuthTests.Register_with_guest_phone_links_the_guest_record` |
 | 13 | ~~Thêm vào giỏ không kiểm tra sản phẩm đã ẩn (`IsActive = false`)~~ (đã sửa ở Phase 5) | Thấp | `CartTests.Add_hidden_product_returns_400` |
-| 14 | ~~Checkout COD gửi mail sau khi commit; nếu SMTP lỗi thì trả 500 dù đơn đã tạo~~ (đã sửa ở Phase 5) | Thấp | (chưa có test: cần SMTP lỗi) |
+| 14 | ~~Checkout COD gửi mail sau khi commit; nếu SMTP lỗi thì trả 500 dù đơn đã tạo~~ (đã sửa ở Phase 5) | Thấp | `OutboxTests.A_mail_that_fails_is_retried_on_the_next_run` |
 | 15 | ~~Tạo nhân viên đặt mật khẩu mặc định bằng chính username~~ (đã sửa ở Phase 5) | Cao | `EmployeeTests.Admin_creates_an_employee_who_gets_a_random_password_by_email` |
 
 ### Chạy test
@@ -422,6 +422,17 @@ TimestampUtc, IpAddress, TraceId
 | `PaymentSucceeded` | Chuyển đơn sang Paid, gửi mail |
 | `ImportReceived` | Tăng tồn kho |
 | `ProductChanged` | Index lại vector Qdrant (outbox) |
+
+### Kết quả Phase 6
+
+- `Order` ghi lại domain event khi thay đổi: `OrderPlaced` (đơn COD được gửi), `OrderPaid` (thanh toán online thành công, chỉ một lần), `OrderStatusChanged` (nhân viên chuyển bước, khách huỷ). Thanh toán thất bại không sinh event (trước đây cũng không gửi mail).
+- `OutboxInterceptor` biến event thành dòng `OutboxMessages` trong cùng `SaveChanges`, nên đơn và event cùng được lưu hoặc cùng không. `OutboxProcessor` (chạy nền mỗi `Outbox:IntervalSeconds` giây, mặc định 10) đọc từng lô cũ trước, gọi `IDomainEventHandler<T>` ở Application, đánh dấu đã xử lý; lỗi thì tăng `Attempts`, lưu `Error` và thử lại ở lần sau, tối đa `Outbox:MaxAttempts` lần (mặc định 5).
+- Mail đơn hàng chuyển sang `OrderConfirmationEmailHandler`, `OrderStatusEmailHandler`; năm use case đặt hàng/đổi trạng thái không còn gọi `IEmailService`, bỏ `OrderNotifications` và các `Include(Account)` chỉ dùng cho mail.
+- Bảng việc ở trên, so với kết quả:
+  - Trừ/hoàn kho, điểm, voucher và cộng điểm khi giao đã nằm trong aggregate từ Phase 5, chạy trong transaction; `ImportReceived` cũng vậy (`Import.Deliver` tăng tồn kho). Không cần event.
+  - `ProductChanged` → index lại Qdrant: bỏ, vì Qdrant chỉ chứa Q&A trong `qa.txt`, sản phẩm được chatbot tìm bằng SQL.
+- **Thay đổi hành vi (có chủ ý):** mail đơn hàng đến chậm vài giây (sau lần chạy kế tiếp của outbox) thay vì trong request. SMTP lỗi thì mail được gửi lại thay vì mất hẳn.
+- **Còn để lại cho Phase 7:** dọn các dòng outbox đã xử lý (cleanup job); khi chạy nhiều instance cần khoá dòng (`UPDLOCK, READPAST`) để hai instance không gửi trùng.
 
 ## Phase 7: Hardening cho production (4–5 ngày)
 

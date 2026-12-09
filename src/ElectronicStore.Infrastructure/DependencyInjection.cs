@@ -8,6 +8,7 @@ using ElectronicStore.Infrastructure.Authentication;
 using ElectronicStore.Infrastructure.Chat;
 using ElectronicStore.Infrastructure.Email;
 using ElectronicStore.Infrastructure.Options;
+using ElectronicStore.Infrastructure.Outbox;
 using ElectronicStore.Infrastructure.Payments;
 using ElectronicStore.Infrastructure.Persistence;
 using ElectronicStore.Infrastructure.Persistence.Interceptors;
@@ -31,12 +32,22 @@ public static class DependencyInjection
             .AddSettings()
             .AddPersistence(configuration)
             .AddChatbot()
+            .AddOutbox()
             .AddSingleton<IImageStorage, LocalImageStorage>()
             .AddSingleton<IPasswordHasher, BCryptPasswordHasher>()
             .AddSingleton<ITokenProvider, JwtTokenProvider>()
             .AddSingleton<IEmailService, SmtpEmailService>()
             .AddSingleton<IPaymentGateway, VnPayGateway>()
             .AddSingleton(TimeProvider.System);
+
+        return services;
+    }
+
+    /// <summary>Domain events are saved with the change and handled in the background.</summary>
+    private static IServiceCollection AddOutbox(this IServiceCollection services)
+    {
+        services.AddSingleton<OutboxProcessor>();
+        services.AddHostedService<OutboxBackgroundService>();
 
         return services;
     }
@@ -65,7 +76,8 @@ public static class DependencyInjection
 
     private static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
     {
-        // Run in this order: soft deletes become updates, then get stamped, then get logged.
+        // Run in this order: events go to the outbox, soft deletes become updates, then get stamped, then get logged.
+        services.AddScoped<ISaveChangesInterceptor, OutboxInterceptor>();
         services.AddScoped<ISaveChangesInterceptor, SoftDeleteInterceptor>();
         services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
         services.AddScoped<ISaveChangesInterceptor, AuditLogInterceptor>();
@@ -89,6 +101,7 @@ public static class DependencyInjection
         .AddValidatedOptions<VnPaySettings>(VnPaySettings.SectionName)
         .AddValidatedOptions<GeminiSettings>(GeminiSettings.SectionName)
         .AddValidatedOptions<QdrantSettings>(QdrantSettings.SectionName)
+        .AddValidatedOptions<OutboxSettings>(OutboxSettings.SectionName)
         .AddValidatedOptions<ImageSettings>(ImageSettings.SectionName);
 
     private static IServiceCollection AddValidatedOptions<TOptions>(this IServiceCollection services, string sectionName)

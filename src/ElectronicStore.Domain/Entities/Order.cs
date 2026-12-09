@@ -1,5 +1,6 @@
 using ElectronicStore.Domain.Common;
 using ElectronicStore.Domain.Enums;
+using ElectronicStore.Domain.Events;
 
 namespace ElectronicStore.Domain.Entities;
 
@@ -11,7 +12,7 @@ public sealed record OrderRecipient(string FullName, string PhoneNumber, string 
 /// then staff move it one step at a time along Pending → Processing → Shipping → Delivered.
 /// A pending order can be cancelled, an online payment can fail; both give the goods, points and voucher back.
 /// </summary>
-public class Order : AuditableEntity
+public class Order : AuditableEntity, IHasDomainEvents
 {
     /// <summary>Money paid for each loyalty point earned on delivery.</summary>
     public const decimal AmountPerEarnedPoint = 1_000_000;
@@ -21,6 +22,8 @@ public class Order : AuditableEntity
 
     private static readonly OrderStatus[] Fulfilment =
         [OrderStatus.Pending, OrderStatus.Processing, OrderStatus.Shipping, OrderStatus.Delivered];
+
+    private readonly List<IDomainEvent> _domainEvents = [];
 
     private Order()
     {
@@ -76,6 +79,10 @@ public class Order : AuditableEntity
     public int PointsEarned => (int)(TotalAmount / AmountPerEarnedPoint);
 
     public bool CanBeRefunded => Status == OrderStatus.Cancelled && IsPaid;
+
+    public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents;
+
+    public void ClearDomainEvents() => _domainEvents.Clear();
 
     public static Order Place(
         string orderCode, Customer customer, OrderRecipient recipient, PaymentMethod method, DateTime orderDate) => new()
@@ -137,14 +144,17 @@ public class Order : AuditableEntity
         Recalculate();
     }
 
-    /// <summary>Ends checkout: cash on delivery is owed from now on.</summary>
+    /// <summary>Ends checkout: a cash on delivery order is owed and confirmed from now on, an online one waits for its payment.</summary>
     public void Submit()
     {
         if (OrderDetails.Count == 0)
             throw new InvalidOperationException("An order needs at least one line.");
 
-        if (PaymentMethod == PaymentMethod.COD)
-            Payments.Add(Payment.CashOnDelivery(this));
+        if (PaymentMethod != PaymentMethod.COD)
+            return;
+
+        Payments.Add(Payment.CashOnDelivery(this));
+        _domainEvents.Add(new OrderPlaced(OrderCode));
     }
 
     /// <summary>
@@ -160,6 +170,7 @@ public class Order : AuditableEntity
             throw new InvalidOperationException($"An order that is {Status} cannot be paid.");
 
         Payments.Add(Payment.Online(this, transactionCode, paidAt));
+        _domainEvents.Add(new OrderPaid(OrderCode));
         return true;
     }
 
@@ -195,6 +206,8 @@ public class Order : AuditableEntity
             throw new InvalidOperationException($"Cannot change status from {Status} to {next} directly.");
 
         Status = next;
+        _domainEvents.Add(new OrderStatusChanged(OrderCode, next));
+
         if (next != OrderStatus.Delivered)
             return;
 
@@ -217,6 +230,7 @@ public class Order : AuditableEntity
             throw new InvalidOperationException("Only orders with 'Pending' status can be cancelled.");
 
         Status = OrderStatus.Cancelled;
+        _domainEvents.Add(new OrderStatusChanged(OrderCode, Status));
         GiveBackReservations(voucher);
     }
 

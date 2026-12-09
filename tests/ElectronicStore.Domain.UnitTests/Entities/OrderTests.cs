@@ -1,5 +1,6 @@
 using ElectronicStore.Domain.Entities;
 using ElectronicStore.Domain.Enums;
+using ElectronicStore.Domain.Events;
 
 namespace ElectronicStore.Domain.UnitTests.Entities;
 
@@ -128,5 +129,59 @@ public class OrderTests
 
         Assert.Equal(PaymentStatus.Refunded, order.Payments.Single().Status);
         Assert.Throws<InvalidOperationException>(() => order.Cancel(voucher: null));
+    }
+
+    [Fact]
+    public void Submitting_a_cash_on_delivery_order_confirms_it()
+    {
+        var order = NewOrder();
+
+        order.Submit();
+
+        Assert.Equal([new OrderPlaced("OD1")], order.DomainEvents);
+    }
+
+    [Fact]
+    public void An_online_order_is_confirmed_by_its_payment_only_once()
+    {
+        var order = NewOrder(method: PaymentMethod.VNPay);
+        order.Submit();
+        Assert.Empty(order.DomainEvents);
+
+        order.ConfirmOnlinePayment("TXN1", Now);
+        order.ConfirmOnlinePayment("TXN1", Now);
+
+        Assert.Equal([new OrderPaid("OD1")], order.DomainEvents);
+    }
+
+    [Fact]
+    public void Moving_along_and_cancelling_announce_the_new_status()
+    {
+        var shipped = NewOrder();
+        shipped.Submit();
+        shipped.ClearDomainEvents();
+        shipped.MoveTo(OrderStatus.Processing);
+        shipped.MoveTo(OrderStatus.Shipping);
+
+        var cancelled = NewOrder();
+        cancelled.Submit();
+        cancelled.ClearDomainEvents();
+        cancelled.Cancel(voucher: null);
+
+        Assert.Equal(
+            [new OrderStatusChanged("OD1", OrderStatus.Processing), new OrderStatusChanged("OD1", OrderStatus.Shipping)],
+            shipped.DomainEvents);
+        Assert.Equal([new OrderStatusChanged("OD1", OrderStatus.Cancelled)], cancelled.DomainEvents);
+    }
+
+    [Fact]
+    public void A_failed_payment_announces_nothing()
+    {
+        var order = NewOrder(method: PaymentMethod.VNPay);
+        order.Submit();
+
+        order.MarkPaymentFailed(voucher: null);
+
+        Assert.Empty(order.DomainEvents);
     }
 }
