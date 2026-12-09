@@ -1,4 +1,6 @@
+using ElectronicStore.Application.Abstractions.Caching;
 using ElectronicStore.Application.Abstractions.Storage;
+using ElectronicStore.Application.Common.Caching;
 using ElectronicStore.Application.Common.Results;
 using MediatR;
 
@@ -18,4 +20,7 @@ public sealed record CreateProductCommand(
     int ManufactureYear,
     bool IsActive,
     ImageUpload? MainImage,
-    IReadOnlyList<ImageUpload> SubImages) : IRequest<Result<int>>, IProductInput;
+    IReadOnlyList<ImageUpload> SubImages) : IRequest<Result<int>>, IProductInput, ICacheInvalidatingCommand
+{
+    IReadOnlyCollection<string> ICacheInvalidatingCommand.CacheTagsToInvalidate => [CacheTags.Products, CacheTags.Brands];
+}

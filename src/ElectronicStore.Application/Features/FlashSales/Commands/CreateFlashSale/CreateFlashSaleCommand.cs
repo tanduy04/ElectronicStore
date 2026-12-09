@@ -1,3 +1,5 @@
+using ElectronicStore.Application.Abstractions.Caching;
+using ElectronicStore.Application.Common.Caching;
 using ElectronicStore.Application.Common.Results;
 using MediatR;
 
@@ -10,4 +12,7 @@ public sealed record CreateFlashSaleCommand(
     DateOnly Date,
     TimeOnly StartTime,
     TimeOnly EndTime,
-    IReadOnlyList<FlashSaleItemInput>? Items) : IRequest<Result>, IFlashSaleScheduleInput;
+    IReadOnlyList<FlashSaleItemInput>? Items) : IRequest<Result>, IFlashSaleScheduleInput, ICacheInvalidatingCommand
+{
+    IReadOnlyCollection<string> ICacheInvalidatingCommand.CacheTagsToInvalidate => [CacheTags.Products];
+}

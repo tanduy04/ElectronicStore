@@ -1,5 +1,7 @@
+using ElectronicStore.Application.Abstractions.Caching;
 using ElectronicStore.Application.Abstractions.Chat;
 using ElectronicStore.Application.Abstractions.Email;
+using ElectronicStore.Application.Common.Caching;
 using ElectronicStore.Infrastructure.Maintenance;
 using ElectronicStore.Infrastructure.Outbox;
 using ElectronicStore.Infrastructure.Persistence;
@@ -65,6 +67,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Emails.Clear();
         ChatModel.Reset();
         await KnowledgeBase.ClearAsync(CancellationToken.None);
+        await ClearCacheAsync();
 
         foreach (var file in Directory.EnumerateFiles(WebRoot))
             File.Delete(file);
@@ -156,6 +159,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IVectorStore>(sp => sp.GetRequiredService<FakeVectorStore>());
         });
     }
+
+    /// <summary>Forgets every cached read, as needed after data changed behind the API's back.</summary>
+    public Task ClearCacheAsync() =>
+        Services.GetRequiredService<ICacheService>().RemoveByTagsAsync(CacheTags.All, CancellationToken.None);
 
     public FakeEmailService Emails => Services.GetRequiredService<FakeEmailService>();
 

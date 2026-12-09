@@ -517,6 +517,18 @@ Những endpoint đổi thêm ngoài việc bọc khung:
 - `PUT api/Voucher/{id}` và `POST api/recycle-bin/{bin}/{id}/restore` trả 200 kèm `message` thay vì 204.
 - Sửa câu thông báo cho đúng chính tả và đồng nhất (`"Delete susscess"`, `"Created Success"`, `"Update Success!"`... thành `"<Đối tượng> created/updated/deleted successfully."`).
 
+### Cache (sau Phase 7)
+
+- **Đọc:** query nào cache được thì khai báo `ICacheableQuery` (key, tag, thời gian sống). `CachingBehavior` của MediatR đọc hoặc ghi cache, handler không đổi. Chỉ cache kết quả thành công; lỗi (ví dụ không tìm thấy) luôn tính lại.
+- **Đang cache:** danh sách thương hiệu, danh mục, banner, nhà cung cấp, Q&A (30 phút, xoá ngay khi sửa); danh sách sản phẩm (5 trang đầu) và chi tiết sản phẩm (1 phút).
+- **Không cache:** tìm kiếm sản phẩm (mỗi từ khoá một key, ít khi trúng), tồn kho, giỏ hàng, đơn hàng, giá lúc thanh toán, mọi dữ liệu theo người dùng.
+- **Xoá cache:** command khai báo `ICacheInvalidatingCommand` với các tag bị ảnh hưởng; `CacheInvalidationBehavior` xoá sau khi command thành công. Ví dụ sửa thương hiệu xoá `brands` và `products` (sản phẩm hiện tên thương hiệu); flash sale, đánh giá, nhập hàng đã giao xoá `products`; khôi phục từ thùng rác xoá tất cả.
+- **Có thể cũ tối đa 1 phút:** tồn kho, số đã bán (đổi theo từng đơn hàng) và giá flash sale lúc bắt đầu/kết thúc (đổi theo giờ, không qua command) trên danh sách và chi tiết sản phẩm. Thanh toán luôn đọc tồn kho và giá thật từ database.
+- **Nhân viên và khách có cache riêng** cho sản phẩm (nhân viên thấy giá nhập). Sắp xếp được chuẩn hoá trước khi làm key, trang sâu không cache, nên request lạ không làm phình cache.
+- **Hạ tầng:** `HybridCache` (Microsoft.Extensions.Caching.Hybrid 9.10): RAM của từng instance, cộng Redis khi đặt `ConnectionStrings:Redis`. Nhiều request cùng lúc cho một key chỉ chạy một truy vấn. Không có Redis thì chỉ dùng RAM (chạy local, test). Docker có service `redis` (không mở cổng ra ngoài, có mật khẩu `REDIS_PASSWORD`, tối đa 256 MB, không ghi đĩa). Khi có Redis, session của chatbot cũng nằm trong Redis.
+- **Redis gặp sự cố:** API vẫn chạy, `/health` báo `Degraded`, request không chờ Redis (`FailFast`). Trong lúc đó thay đổi có thể mất tới `Cache:LocalExpirationSeconds` (60 giây) mới hiện, vì không xoá được cache theo tag.
+- Cache lưu JSON riêng, giữ nguyên mọi field (kể cả field mà response ẩn với khách), và factory chạy trong ngữ cảnh của request gọi (HybridCache có thể chạy nó ở luồng khác, làm mất thông tin người dùng hiện tại).
+
 ---
 
 ## Quy tắc mỗi PR

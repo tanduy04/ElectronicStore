@@ -29,6 +29,9 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
+      # Optional for the API: without Redis it caches in memory only and /health reports Degraded.
+      redis:
+        condition: service_started
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -41,8 +44,29 @@ services:
       Gemini__ApiKey: "${GEMINI_API_KEY:?GEMINI_API_KEY is required}"
       VNPay__TmnCode: "${VNPAY_TMN_CODE:?VNPAY_TMN_CODE is required}"
       VNPay__HashSecret: "${VNPAY_HASH_SECRET:?VNPAY_HASH_SECRET is required}"
+      ConnectionStrings__Redis: "redis:6379,password=${REDIS_PASSWORD:?REDIS_PASSWORD is required}"
     volumes:
       - ./src/ElectronicStore.Api/wwwroot:/app/wwwroot
+
+  # Shared cache. No published port: only containers on this network reach it.
+  redis:
+    container_name: electronicstore_redis
+    image: redis:7-alpine
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      # Cache only: when full, drop the least used keys instead of refusing writes.
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+      # Cached data is rebuilt from the database, so nothing is written to disk.
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+    restart: unless-stopped
 
   # Optional: replaces the database with docker-assets/restore/data.bak (or RESTORE_FILE). DROPS the current database.
   # docker compose --profile restore run --rm sqlserver-init

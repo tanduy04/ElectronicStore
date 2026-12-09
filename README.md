@@ -1,4 +1,3 @@
-| `Maintenance:*` | Job dọn dẹp hằng ngày: số ngày giữ audit log, mail outbox đã gửi, ảnh của bản ghi đã xoá mềm |
 # ElectronicStore API
 
 Backend cho website bán đồ điện máy: ASP.NET Core 8 Web API, SQL Server, JWT, thanh toán VNPay và chatbot RAG (Gemini + Qdrant).
@@ -40,6 +39,7 @@ Secrets **không** nằm trong `appsettings.json`. Các giá trị trong file đ
 | `GEMINI_API_KEY` | `Gemini:ApiKey` |
 | `VNPAY_TMN_CODE` | `VNPay:TmnCode` |
 | `VNPAY_HASH_SECRET` | `VNPay:HashSecret` |
+| `REDIS_PASSWORD` | Mật khẩu Redis (dùng để ghép `ConnectionStrings:Redis`) |
 
 Các mục không bí mật có giá trị mặc định trong `appsettings.json`, đổi khi deploy nơi khác:
 
@@ -51,6 +51,9 @@ Các mục không bí mật có giá trị mặc định trong `appsettings.json
 | `ForwardedHeaders:KnownProxies`, `ForwardedHeaders:KnownNetworks` | IP hoặc dải mạng (CIDR) của reverse proxy đứng trước API; chỉ khai báo proxy của mình, nếu không client có thể giả IP. Để trống thì chỉ tin proxy chạy trên cùng máy (loopback) |
 | `RateLimiting:*` | Số request mỗi IP cho đăng nhập, quên mật khẩu, chatbot |
 | `Outbox:*` | Chu kỳ gửi mail đơn hàng chạy nền và số lần thử lại |
+| `Maintenance:*` | Job dọn dẹp hằng ngày: số ngày giữ audit log, mail outbox đã gửi, ảnh của bản ghi đã xoá mềm |
+| `ConnectionStrings:Redis` | Redis dùng chung cho cache (và session chatbot) khi chạy nhiều instance. Để trống thì mỗi instance chỉ cache trong RAM của nó; Redis ngắt kết nối chỉ làm `/health` báo `Degraded` |
+| `Cache:LocalExpirationSeconds` | Số giây mỗi instance giữ cache trong RAM (mặc định 60). Khi có Redis, thay đổi từ instance khác tới RAM của instance này chậm nhất sau thời gian này |
 
 ## Chạy local
 
