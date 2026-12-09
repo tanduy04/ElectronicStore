@@ -1,15 +1,9 @@
 #!/bin/sh
 set -eu
-# Restore `ElectronicStore` from /var/opt/mssql/backup/data.bak
-DBNAME="ElectronicStore"
-# prefer explicit data.bak, otherwise fallback to ElectronicStore.bak
-if [ -f "/var/opt/mssql/backup/data.bak" ]; then
-  BAK="/var/opt/mssql/backup/data.bak"
-elif [ -f "/var/opt/mssql/backup/ElectronicStore.bak" ]; then
-  BAK="/var/opt/mssql/backup/ElectronicStore.bak"
-else
-  BAK="/var/opt/mssql/backup/data.bak"
-fi
+# Replaces DBNAME with /var/opt/mssql/restore/RESTORE_FILE (docker-assets/restore on the host).
+# Kept apart from the backup folder, so a new backup never overwrites the file being restored.
+DBNAME=${DBNAME:-ElectronicStore}
+BAK="/var/opt/mssql/restore/${RESTORE_FILE:-data.bak}"
 
 echo "Init-from-bak: waiting for SQL Server to accept connections..."
 until /opt/mssql-tools/bin/sqlcmd -S sqlserver -U sa -P "$SA_PASSWORD" -Q "SELECT 1" >/dev/null 2>&1; do sleep 2; done

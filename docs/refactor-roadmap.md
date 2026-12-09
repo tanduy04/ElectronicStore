@@ -11,7 +11,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
 - [x] Phase 5: Chuyển từng module. Xong cả 11 module (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart, Import, Order, Checkout, Statistics, Chatbot), 312 test
 - [x] Phase 6: Domain event + Outbox: mail đơn hàng đi qua bảng `OutboxMessages`, xử lý nền có thử lại, 320 test
-- [ ] Phase 7: Hardening cho production
+- [x] Phase 7: Hardening cho production
 
 ## Hiện trạng (12/2026)
 
@@ -483,6 +483,12 @@ TimestampUtc, IpAddress, TraceId
 
 - `TreatWarningsAsErrors` bật cho mọi project, build hiện 0 warning.
 - Nâng các package có lỗ hổng đã công bố: EF Core 8.0.11 (kéo `Microsoft.Data.SqlClient`, `Azure.Identity`, `Microsoft.Extensions.Caching.Memory` bản đã vá), `System.IdentityModel.Tokens.Jwt` 7.1.2, `JwtBearer` 8.0.11. Bỏ `Microsoft.AspNetCore.Session` 2.3.0 và `Microsoft.Extensions.Http` vì đã có sẵn trong ASP.NET Core 8. `dotnet list package --vulnerable --include-transitive` không còn gì.
+
+**Docker**
+
+- File để khôi phục chuyển sang thư mục riêng `docker-assets/restore` (mount vào SQL Server, nơi lệnh `RESTORE` thực sự đọc file). Trước đây `data.bak` được mount thẳng như một file vào thư mục backup: thiếu file thì Docker tạo ra một thư mục tên `data.bak`, và `init-from-bak.sh` còn có thể lấy nhầm `ElectronicStore.bak` mà job backup vừa ghi đè.
+- `backup-db.sh` không còn ghi đè `ElectronicStore.bak`: mỗi lần một file `ElectronicStore_<giờ UTC>.bak`, ghi tạm rồi đổi tên để uploader không đẩy file dở, thêm `CHECKSUM`, báo lỗi đúng khi `BACKUP` thất bại. `backup-scheduler.sh` gọi lại `backup-db.sh` thay vì chép logic. `sqlserver-backup` chỉ chạy khi gọi (`--profile backup`), không chạy mỗi lần `up`.
+- `.gitattributes` giữ LF cho `*.sh`, nên clone trên Windows vẫn chạy được trong container Linux.
 
 ---
 

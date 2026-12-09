@@ -11,7 +11,8 @@ services:
     volumes:
       - sql_data:/var/opt/mssql
       - ./docker-assets/backups:/var/opt/mssql/backup
-      - ./docker-assets/data.bak:/var/opt/mssql/backup/data.bak:ro
+      # Files to restore from; RESTORE reads them on this server, not in the runner.
+      - ./docker-assets/restore:/var/opt/mssql/restore:ro
     healthcheck:
       test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
       interval: 5s
@@ -41,7 +42,7 @@ services:
     volumes:
       - ./src/ElectronicStore.Api/wwwroot:/app/wwwroot
 
-  # Optional: replaces the database with docker-assets/data.bak. DROPS the current database.
+  # Optional: replaces the database with docker-assets/restore/data.bak (or RESTORE_FILE). DROPS the current database.
   # docker compose --profile restore run --rm sqlserver-init
   sqlserver-init:
     image: mcr.microsoft.com/mssql-tools
@@ -51,27 +52,30 @@ services:
       sqlserver:
         condition: service_healthy
     volumes:
-      - ./docker-assets/data.bak:/var/opt/mssql/backup/data.bak:ro
+      - ./docker-assets/restore:/var/opt/mssql/restore:ro
       - ./docker-assets/init-from-bak.sh:/scripts/init-from-bak.sh:ro
     environment:
       SA_PASSWORD: "${SA_PASSWORD}"
-    entrypoint: ["/bin/bash","/scripts/init-from-bak.sh"]
+      DBNAME: "${DBNAME:-ElectronicStore}"
+      RESTORE_FILE: "${RESTORE_FILE:-data.bak}"
+    entrypoint: ["/bin/sh","/scripts/init-from-bak.sh"]
     restart: "no"
 
+  # One backup on demand: docker compose --profile backup run --rm sqlserver-backup
   sqlserver-backup:
     image: mcr.microsoft.com/mssql-tools
     container_name: sqlserver_backup_runner
+    profiles: ["backup"]
     depends_on:
       sqlserver:
-        condition: service_started
+        condition: service_healthy
     volumes:
       - ./docker-assets/backup-db.sh:/scripts/backup-db.sh:ro
       - ./docker-assets/backups:/var/opt/mssql/backup
     environment:
       SA_PASSWORD: "${SA_PASSWORD}"
-    entrypoint: ["/bin/bash", "-c"]
-    command:
-      - "echo 'Waiting for SQL Server...'; until /opt/mssql-tools/bin/sqlcmd -S sqlserver -U sa -P \"$SA_PASSWORD\" -Q \"SELECT 1\" > /dev/null 2>&1; do sleep 2; done; echo 'Invoking backup script...'; /bin/bash /scripts/backup-db.sh"
+      DBNAME: "${DBNAME:-ElectronicStore}"
+    entrypoint: ["/bin/sh", "/scripts/backup-db.sh"]
     restart: "no"
 
   sqlserver-backup-scheduler:
@@ -82,6 +86,7 @@ services:
         condition: service_started
     volumes:
       - ./docker-assets/backups:/var/opt/mssql/backup
+      - ./docker-assets/backup-db.sh:/scripts/backup-db.sh:ro
       - ./docker-assets/backup-scheduler.sh:/scripts/backup-scheduler.sh:ro
     environment:
       SA_PASSWORD: "${SA_PASSWORD}"

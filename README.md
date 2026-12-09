@@ -97,11 +97,11 @@ docker compose up -d --build
 ```
 
 - Khi khởi động, `api` tự chạy EF Core migration nên SQL Server trống cũng có đủ schema. Database khôi phục từ bản sao lưu cũ (chưa có bảng `__EFMigrationsHistory`) được đánh dấu là đã có migration `InitialCreate`.
-- Khôi phục dữ liệu từ `docker-assets/data.bak` (không nằm trong git) là tuỳ chọn và **xoá database hiện tại**: `docker compose --profile restore run --rm sqlserver-init`, rồi `docker compose restart api`.
-- `sqlserver-backup-scheduler` sao lưu định kỳ, `uploader-rclone` đẩy bản sao lưu lên Google Drive (cần `rclone.conf`, cũng không nằm trong git).
+- Khôi phục dữ liệu từ `docker-assets/restore/data.bak` (không nằm trong git; file khác thì đặt `RESTORE_FILE`) là tuỳ chọn và **xoá database hiện tại**: `docker compose --profile restore run --rm sqlserver-init`, rồi `docker compose restart api`.
+- Bản sao lưu nằm ở `docker-assets/backups`, mỗi lần một file có giờ UTC trong tên, không ghi đè file đang dùng để khôi phục. `sqlserver-backup-scheduler` sao lưu định kỳ (`BACKUP_INTERVAL_SECONDS`), `docker compose --profile backup run --rm sqlserver-backup` sao lưu một lần, `uploader-rclone` đẩy bản sao lưu lên Google Drive (cần `rclone.conf`, cũng không nằm trong git).
 
 ## Deploy
 
 Push lên branch `production` sẽ kích hoạt GitHub Actions (`.github/workflows/deploy.yml`): SSH vào VPS, `git pull` rồi `docker compose up -d --build --no-deps api`.
 
-`.env`, `rclone.conf` và `docker-assets/data.bak` phải có sẵn trên VPS.
+`.env` và `rclone.conf` phải có sẵn trên VPS; `docker-assets/restore/data.bak` chỉ cần khi khôi phục.
