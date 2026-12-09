@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ElectronicStore.Api.ExceptionHandling;
 
@@ -19,6 +20,7 @@ public sealed class GlobalExceptionHandler(
         var problem = exception switch
         {
             ValidationException validation => CreateValidationProblem(validation),
+            DbUpdateConcurrencyException => CreateConflictProblem(),
             _ => new ProblemDetails
             {
                 Status = StatusCodes.Status500InternalServerError,
@@ -40,6 +42,15 @@ public sealed class GlobalExceptionHandler(
             Exception = exception
         });
     }
+
+    /// <summary>Someone else changed the same stock first (two buyers of the last unit); trying again sees the new state.</summary>
+    private static ProblemDetails CreateConflictProblem() => new()
+    {
+        Status = StatusCodes.Status409Conflict,
+        Title = "The data was changed by another request.",
+        Detail = "Someone else changed this data at the same time, please try again.",
+        Extensions = { ["code"] = "Concurrency.Conflict" }
+    };
 
     private static ValidationProblemDetails CreateValidationProblem(ValidationException exception)
     {

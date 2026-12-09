@@ -24,6 +24,10 @@ public class Product : SoftDeletableEntity
 
     public decimal SellPrice { get; private set; }
 
+    /// <summary>Changes on every save; a save based on an older copy fails instead of overwriting stock.</summary>
+    [AuditIgnore]
+    public byte[] RowVersion { get; private set; } = [];
+
     public int StockQuantity { get; private set; }
 
     public int CategoryId { get; private set; }

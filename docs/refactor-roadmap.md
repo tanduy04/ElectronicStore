@@ -457,6 +457,11 @@ TimestampUtc, IpAddress, TraceId
 - Bỏ mount `/var/run/docker.sock` vào container API (ai chiếm được API là điều khiển được cả máy).
 - **Thay đổi API (có chủ ý):** frontend cần trang `reset-password` đọc `token` trên URL và gọi endpoint mới; câu trả lời của `forgot-password` đổi thành "If the email is registered, a password reset link has been sent to it.".
 
+**Chống bán vượt tồn kho**
+
+- `Product` và `FlashSaleItem` có cột `rowversion`. Hai request cùng trừ kho một sản phẩm (hai người mua món cuối, flash sale) thì request lưu sau bị từ chối thay vì ghi đè số tồn của request trước; cả đơn hàng của request đó không được lưu.
+- `DbUpdateConcurrencyException` trả 409 `Concurrency.Conflict` ("please try again") thay vì 500. Sửa sản phẩm từ trang quản trị dựa trên dữ liệu cũ cũng nhận 409 như vậy.
+
 ---
 
 ## Quy tắc mỗi PR

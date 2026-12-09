@@ -20,6 +20,7 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(e => e.OriginalPrice).HasColumnType("decimal(18, 2)");
         builder.Property(e => e.ProductName).HasMaxLength(300);
         builder.Property(e => e.SellPrice).HasColumnType("decimal(18, 2)");
+        builder.Property(e => e.RowVersion).IsRowVersion();
         builder.Property(e => e.SupplierId).HasColumnName("SupplierID");
 
         builder.HasOne(d => d.Brand).WithMany(p => p.Products)

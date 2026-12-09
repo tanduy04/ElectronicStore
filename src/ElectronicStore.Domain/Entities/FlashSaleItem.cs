@@ -1,3 +1,5 @@
+using ElectronicStore.Domain.Common;
+
 namespace ElectronicStore.Domain.Entities;
 
 /// <summary>A product in a flash sale, with its sale price and the units left at that price.</summary>
@@ -14,6 +16,10 @@ public class FlashSaleItem
     public int ProductId { get; private set; }
 
     public decimal SellPrice { get; private set; }
+
+    /// <summary>Changes on every save; a save based on an older copy fails instead of overwriting stock.</summary>
+    [AuditIgnore]
+    public byte[] RowVersion { get; private set; } = [];
 
     public int Quantity { get; private set; }
 

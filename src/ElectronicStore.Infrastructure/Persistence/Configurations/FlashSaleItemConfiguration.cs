@@ -19,6 +19,7 @@ public class FlashSaleItemConfiguration : IEntityTypeConfiguration<FlashSaleItem
         builder.Property(e => e.FlashSaleId).HasColumnName("FlashSaleID");
         builder.Property(e => e.ProductId).HasColumnName("ProductID");
         builder.Property(e => e.SellPrice).HasColumnType("decimal(18, 0)");
+        builder.Property(e => e.RowVersion).IsRowVersion();
 
         builder.HasOne(d => d.FlashSale).WithMany(p => p.FlashSaleItems)
             .HasForeignKey(d => d.FlashSaleId)
