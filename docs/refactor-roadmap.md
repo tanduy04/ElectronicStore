@@ -9,7 +9,7 @@ Mục tiêu: chuyển ElectronicStore API sang Clean Architecture, có xoá mề
 - [x] Phase 2: Code-first + enum: migration `InitialCreate`, enum cho trạng thái, 95 test
 - [x] Phase 3: Dựng khung solution 4 layer: Domain, Application, Infrastructure, Api trong `src/`
 - [x] Phase 4: Xoá mềm + audit log: 9 bảng xoá mềm, bảng `AuditLogs`, API thùng rác và lịch sử thay đổi cho Admin, 129 test
-- [ ] Phase 5: Chuyển từng module. Xong module 1–10 (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart, Import, Order, Checkout, Statistics), 290 test
+- [x] Phase 5: Chuyển từng module. Xong cả 11 module (Brand, Category, Banner, Supplier, Product, Auth, Customer, Employee, ProductReview, QuestionAndAnswer, Voucher, FlashSale, Cart, Import, Order, Checkout, Statistics, Chatbot), 312 test
 - [ ] Phase 6: Domain event + Outbox
 - [ ] Phase 7: Hardening cho production
 
@@ -92,7 +92,7 @@ Các test dưới đây ghi lại **hành vi hiện tại, kể cả khi sai**. 
 
 | # | Bug | Mức độ | Test |
 |---|---|---|---|
-| 1 | Endpoint quản trị không cần đăng nhập: ~~CRUD Supplier~~, ~~tạo Employee~~, ~~xoá FlashSale và FlashSaleItem~~, ~~hoàn tiền đơn (`Order/Refund`)~~ (đã sửa ở Phase 5), AdminController (Qdrant) | Cao | `UnprotectedEndpointTests`, `OrderTests.Refund_…` |
+| 1 | ~~Endpoint quản trị không cần đăng nhập: CRUD Supplier, tạo Employee, xoá FlashSale và FlashSaleItem, hoàn tiền đơn (`Order/Refund`), AdminController (Qdrant)~~ (đã sửa ở Phase 5) | Cao | `KnowledgeBaseTests.Knowledge_base_endpoints_are_for_admins_only`, `OrderTests.Refund_…` |
 | 2 | ~~Chi tiết và danh sách sản phẩm trả về `CostPrice` (giá vốn) cho khách không đăng nhập~~ (đã sửa ở Phase 5) | Cao | `ProductTests.Cost_price_is_shown_to_staff_only` |
 | 3 | ~~Callback VNPay không idempotent: gọi lại thì tạo thêm Payment~~ (đã sửa ở Phase 5) | Cao | `VnPayTests.Repeated_callback_records_one_payment_and_one_email` |
 | 4 | ~~Quy đổi điểm không thống nhất: COD 1 điểm = 10.000đ, VNPay 1 điểm = 1.000đ~~ (đã sửa ở Phase 5) | Trung bình | `CheckoutCodTests`, `VnPayTests` |
@@ -254,7 +254,7 @@ TimestampUtc, IpAddress, TraceId
 | 8 ✅ | Order | State machine: `order.Ship()`, `order.Cancel()` tự kiểm tra trạng thái hợp lệ |
 | 9 ✅ | Checkout + VNPay | `IPaymentGateway`, callback idempotent |
 | 10 ✅ | Statistics | Query chỉ đọc, `AsNoTracking` + projection |
-| 11 | Chatbot | Gemini, Qdrant sau `IChatModel`, `IVectorStore` |
+| 11 ✅ | Chatbot | Gemini, Qdrant sau `IChatModel`, `IVectorStore` |
 
 **Mỗi PR xong khi:** controller chỉ gọi MediatR, có validator, test Phase 1 vẫn xanh, thêm unit test cho Domain, route không đổi.
 
@@ -394,6 +394,20 @@ TimestampUtc, IpAddress, TraceId
 
 - Ba query `GetDailyStatistics`, `GetMonthlyStatistics`, `GetYearlyStatistics` dùng chung `StatisticsCalculator`: lọc theo khoảng `[from, to)` thay vì `.Date`/`.Month`/`.Year` nên SQL dùng được index. Ngày mặc định lấy từ `TimeProvider`. Bỏ `StatisticsResultDto`; controller chỉ gửi query.
 - **Thay đổi hành vi (có chủ ý):** tháng ngoài 1–12 hoặc năm ngoài 1–9998 trả 400 ValidationProblemDetails (trước đây trả về 0 như thể kỳ đó không có doanh thu).
+
+### Kết quả module 11 (Chatbot)
+
+- Gemini và Qdrant chuyển sang Infrastructure sau `IChatModel` và `IVectorStore` (`GeminiClient`, `QdrantVectorStore`); file `qa.txt` đọc qua `IKnowledgeSource`, lịch sử hội thoại qua `IChatHistory` (Api lưu trong session). Model, URL, collection, kích thước vector lấy từ cấu hình `Gemini`/`Qdrant` thay vì viết cứng. API key gửi bằng header `x-goog-api-key` thay vì nằm trong URL.
+- Hai chatbot (`api/Chatbot/send` không nhớ hội thoại, `api/ChatbotBase/send` + `historyy` có nhớ) dùng chung prompt (`ChatPrompts`), cách đọc ý định (`ChatIntent`) và tìm sản phẩm (`ChatProductSearch`: một query kèm ảnh chính, `Contains` thay `LIKE` tự ghép nên ký tự `%`/`_` của khách không còn là wildcard). Bỏ `GeminiService`, `QdrantService`, `HybridRagChatbotService`, `QADataService`, `VectorSearchService` (không dùng), `CosineSimilarity`, `SessionExtensions`, các DTO chatbot. Api không còn dùng `AppDbContext` trực tiếp.
+- Index Q&A nhúng theo lô (`batchEmbedContents`, 100 câu một request) thay vì mỗi câu một request; id điểm lấy từ hash câu hỏi nên index lại thay thế chứ không nhân đôi dữ liệu.
+- Thêm `ErrorType.Unavailable` → 503.
+- **Thay đổi hành vi (có chủ ý):**
+  - **Bảo mật:** `api/Admin/index`, `clear`, `search` chỉ cho Admin (sửa nốt bug #1; trước đây ai cũng xoá được toàn bộ dữ liệu chatbot). Lỗi không còn trả `ex.Message` cho client.
+  - Tin nhắn rỗng hoặc dài hơn 1000 ký tự trả 400 ValidationProblemDetails trước khi gọi Gemini.
+  - `ChatbotBase/send` khi Gemini lỗi trả 503 `Chatbot.Unavailable` (trước đây 400 kèm nguyên body lỗi của Google hoặc 500 kèm chi tiết exception); câu hỏi không được lưu vào lịch sử.
+  - Số sản phẩm gợi ý: 1 khi hỏi rẻ nhất/đắt nhất, còn lại theo `limit` model trả về (mặc định 3, tối đa 10; trước đây một chatbot bỏ qua `limit`, chatbot kia không giới hạn). Không tìm thấy sản phẩm thì trả lời ngay, không gọi Gemini lần hai. Kết quả không sắp xếp theo giá thì ưu tiên sản phẩm mới.
+  - Lịch sử chỉ giữ 50 tin gần nhất để session không phình. Sản phẩm trong `historyy` lưu dạng có cấu trúc thay vì chuỗi `|||` + JSON.
+  - Bỏ model `gemini-robotics-er-1.5-preview` khỏi danh sách dự phòng; sản phẩm trong `api/Chatbot/send` không còn trường `description` (trước đây luôn `null`).
 
 ## Phase 6: Domain event + Outbox (3–4 ngày)
 

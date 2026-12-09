@@ -1,3 +1,4 @@
+using ElectronicStore.Application.Abstractions.Chat;
 using ElectronicStore.Application.Abstractions.Email;
 using ElectronicStore.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -54,13 +55,18 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         });
     }
 
-    /// <summary>Gives the next test an empty database, outbox and upload folder.</summary>
+    /// <summary>Gives the next test an empty database, outbox, chatbot and upload folder.</summary>
     public async Task ResetAsync()
     {
         await using var connection = new SqlConnection(ConnectionString);
         await connection.OpenAsync();
         await _respawner.ResetAsync(connection);
         Emails.Clear();
+        ChatModel.Reset();
+        await KnowledgeBase.ClearAsync(CancellationToken.None);
+
+        foreach (var file in Directory.EnumerateFiles(WebRoot))
+            File.Delete(file);
 
         foreach (var directory in Directory.EnumerateDirectories(WebRoot))
             Directory.Delete(directory, recursive: true);
@@ -125,10 +131,22 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.RemoveAll<IEmailService>();
             services.AddSingleton<FakeEmailService>();
             services.AddSingleton<IEmailService>(sp => sp.GetRequiredService<FakeEmailService>());
+
+            services.RemoveAll<IChatModel>();
+            services.AddSingleton<FakeChatModel>();
+            services.AddSingleton<IChatModel>(sp => sp.GetRequiredService<FakeChatModel>());
+
+            services.RemoveAll<IVectorStore>();
+            services.AddSingleton<FakeVectorStore>();
+            services.AddSingleton<IVectorStore>(sp => sp.GetRequiredService<FakeVectorStore>());
         });
     }
 
     public FakeEmailService Emails => Services.GetRequiredService<FakeEmailService>();
+
+    public FakeChatModel ChatModel => Services.GetRequiredService<FakeChatModel>();
+
+    public FakeVectorStore KnowledgeBase => Services.GetRequiredService<FakeVectorStore>();
 
     public new async Task DisposeAsync()
     {

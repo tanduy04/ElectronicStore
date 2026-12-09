@@ -1,4 +1,4 @@
-using ElectronicStore.Api.Services;
+using ElectronicStore.Application.Abstractions.Chat;
 using Microsoft.Extensions.Options;
 
 namespace ElectronicStore.Api;
@@ -37,11 +37,11 @@ public static class WebApplicationExtensions
     public static async Task InitializeChatbotAsync(this WebApplication app)
     {
         using var scope = app.Services.CreateScope();
-        var qdrant = scope.ServiceProvider.GetRequiredService<QdrantService>();
+        var knowledgeBase = scope.ServiceProvider.GetRequiredService<IVectorStore>();
 
         try
         {
-            await qdrant.InitializeCollectionAsync();
+            await knowledgeBase.EnsureCreatedAsync(app.Lifetime.ApplicationStopping);
             app.Logger.LogInformation("Qdrant collection is ready");
         }
         catch (Exception exception)

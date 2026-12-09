@@ -3,9 +3,9 @@ using System.Text.Json.Serialization;
 using ElectronicStore.Api.Common;
 using ElectronicStore.Api.ExceptionHandling;
 using ElectronicStore.Api.Identity;
-using ElectronicStore.Api.Service;
-using ElectronicStore.Api.Services;
+using ElectronicStore.Api.Chat;
 using ElectronicStore.Application.Abstractions.Auditing;
+using ElectronicStore.Application.Abstractions.Chat;
 using ElectronicStore.Application.Abstractions.Identity;
 using ElectronicStore.Infrastructure.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -20,7 +20,6 @@ public static class DependencyInjection
     public const string CorsPolicy = "OpenCorsPolicy";
 
     private const string BearerScheme = "Bearer";
-    private const string GeminiBaseAddress = "https://generativelanguage.googleapis.com/v1/";
 
     public static IServiceCollection AddPresentation(this IServiceCollection services)
     {
@@ -38,12 +37,12 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<IAuditContext, HttpAuditContext>();
+        services.AddScoped<IChatHistory, SessionChatHistory>();
 
         return services
             .AddSwagger()
             .AddJwtAuthentication()
-            .AddSessionAndCors()
-            .AddFeatureServices();
+            .AddSessionAndCors();
     }
 
     private static IServiceCollection AddSwagger(this IServiceCollection services)
@@ -116,23 +115,6 @@ public static class DependencyInjection
             .AllowAnyOrigin()
             .AllowAnyHeader()
             .AllowAnyMethod()));
-
-        return services;
-    }
-
-    /// <summary>
-    /// Services that still live in the API project. Each one moves to Infrastructure, behind an
-    /// Application interface, when its module is migrated.
-    /// </summary>
-    private static IServiceCollection AddFeatureServices(this IServiceCollection services)
-    {
-        services.AddSingleton<GeminiService>();
-        services.AddSingleton<QdrantService>();
-        services.AddSingleton<QADataService>();
-        services.AddScoped<HybridRagChatbotService>();
-        services.AddScoped<IVectorSearchService, VectorSearchService>();
-
-        services.AddHttpClient("Gemini", client => client.BaseAddress = new Uri(GeminiBaseAddress));
 
         return services;
     }

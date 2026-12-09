@@ -1,9 +1,11 @@
 using ElectronicStore.Application.Abstractions.Authentication;
+using ElectronicStore.Application.Abstractions.Chat;
 using ElectronicStore.Application.Abstractions.Data;
 using ElectronicStore.Application.Abstractions.Email;
 using ElectronicStore.Application.Abstractions.Payments;
 using ElectronicStore.Application.Abstractions.Storage;
 using ElectronicStore.Infrastructure.Authentication;
+using ElectronicStore.Infrastructure.Chat;
 using ElectronicStore.Infrastructure.Email;
 using ElectronicStore.Infrastructure.Options;
 using ElectronicStore.Infrastructure.Payments;
@@ -14,6 +16,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Qdrant.Client;
 
 namespace ElectronicStore.Infrastructure;
 
@@ -26,12 +30,35 @@ public static class DependencyInjection
         services
             .AddSettings()
             .AddPersistence(configuration)
+            .AddChatbot()
             .AddSingleton<IImageStorage, LocalImageStorage>()
             .AddSingleton<IPasswordHasher, BCryptPasswordHasher>()
             .AddSingleton<ITokenProvider, JwtTokenProvider>()
             .AddSingleton<IEmailService, SmtpEmailService>()
             .AddSingleton<IPaymentGateway, VnPayGateway>()
             .AddSingleton(TimeProvider.System);
+
+        return services;
+    }
+
+    /// <summary>Gemini answers and embeds; Qdrant stores the knowledge base.</summary>
+    private static IServiceCollection AddChatbot(this IServiceCollection services)
+    {
+        services.AddHttpClient<GeminiClient>((provider, client) =>
+        {
+            client.BaseAddress = new Uri(provider.GetRequiredService<IOptions<GeminiSettings>>().Value.BaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+        services.AddTransient<IChatModel>(provider => provider.GetRequiredService<GeminiClient>());
+        services.AddTransient<ITextEmbedder>(provider => provider.GetRequiredService<GeminiClient>());
+
+        services.AddSingleton(provider =>
+        {
+            var qdrant = provider.GetRequiredService<IOptions<QdrantSettings>>().Value;
+            return new QdrantClient(qdrant.Host, qdrant.Port);
+        });
+        services.AddScoped<IVectorStore, QdrantVectorStore>();
+        services.AddSingleton<IKnowledgeSource, QaFileKnowledgeSource>();
 
         return services;
     }

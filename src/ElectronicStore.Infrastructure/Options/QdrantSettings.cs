@@ -11,4 +11,11 @@ public sealed class QdrantSettings
 
     [Range(1, 65535)]
     public int Port { get; init; }
+
+    [Required]
+    public string Collection { get; init; } = "qa_collection";
+
+    /// <summary>Must match the embedding model: gemini-embedding-001 returns 3072 values.</summary>
+    [Range(1, 65536)]
+    public int VectorSize { get; init; } = 3072;
 }
