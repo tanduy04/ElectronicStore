@@ -120,6 +120,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("VNPay:TmnCode", VnPayTmnCode);
         builder.UseSetting("VNPay:HashSecret", VnPayHashSecret);
         builder.UseSetting("AppSettings:BaseUrl", "http://test/");
+        // Tests compare business dates with DateTime.Now, so the store runs in the machine's time zone.
+        builder.UseSetting("AppSettings:TimeZone", TimeZoneInfo.Local.Id);
 
         // Nothing listens here, so outgoing calls fail fast instead of reaching real services.
         builder.UseSetting("EmailSettings:SmtpServer", "127.0.0.1");

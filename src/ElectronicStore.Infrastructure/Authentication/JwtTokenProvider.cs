@@ -55,8 +55,7 @@ internal sealed class JwtTokenProvider : ITokenProvider
     public IssuedToken CreateRefreshToken()
     {
         var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(RefreshTokenBytes));
-        // Expiry stays in server local time like the rest of the data until the move to UTC.
-        var expiresAt = _timeProvider.GetLocalNow().DateTime.AddDays(_settings.RefreshTokenExpirationDays);
+        var expiresAt = _timeProvider.GetUtcNow().UtcDateTime.AddDays(_settings.RefreshTokenExpirationDays);
 
         return new IssuedToken(token, HashToken(token), expiresAt);
     }
@@ -64,7 +63,7 @@ internal sealed class JwtTokenProvider : ITokenProvider
     public IssuedToken CreatePasswordResetToken()
     {
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(PasswordResetTokenBytes)).ToLowerInvariant();
-        var expiresAt = _timeProvider.GetLocalNow().DateTime.AddMinutes(_settings.PasswordResetTokenMinutes);
+        var expiresAt = _timeProvider.GetUtcNow().UtcDateTime.AddMinutes(_settings.PasswordResetTokenMinutes);
 
         return new IssuedToken(token, HashToken(token), expiresAt);
     }

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace ElectronicStore.Infrastructure.Persistence.Interceptors;
 
 /// <summary>Stamps who created and last changed an <see cref="IAuditable"/> record.</summary>
-/// <remarks>Uses local time like the rest of the stored dates; the audit log itself is in UTC.</remarks>
+/// <remarks>Stamps are UTC; business dates such as order dates stay in store time.</remarks>
 internal sealed class AuditableEntityInterceptor(IAuditContext auditContext, TimeProvider timeProvider)
     : SaveChangesInterceptor
 {
@@ -29,7 +29,7 @@ internal sealed class AuditableEntityInterceptor(IAuditContext auditContext, Tim
             return;
 
         context.ChangeTracker.DetectChanges();
-        var now = timeProvider.GetLocalNow().DateTime;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         var userId = auditContext.UserId;
 
         foreach (var entry in context.ChangeTracker.Entries<IAuditable>())

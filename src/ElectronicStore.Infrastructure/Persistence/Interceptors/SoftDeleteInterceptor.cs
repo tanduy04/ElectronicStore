@@ -31,7 +31,7 @@ internal sealed class SoftDeleteInterceptor(IAuditContext auditContext, TimeProv
             return;
 
         context.ChangeTracker.DetectChanges();
-        var deletedAt = timeProvider.GetLocalNow().DateTime;
+        var deletedAt = timeProvider.GetUtcNow().UtcDateTime;
 
         foreach (var entry in context.ChangeTracker.Entries<ISoftDeletable>().Where(e => e.State == EntityState.Deleted))
         {

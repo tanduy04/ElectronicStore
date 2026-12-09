@@ -8,6 +8,7 @@ public interface ISoftDeletable
 {
     bool IsDeleted { get; }
 
+    /// <summary>When it was deleted, in UTC.</summary>
     DateTime? DeletedAt { get; }
 
     int? DeletedBy { get; }

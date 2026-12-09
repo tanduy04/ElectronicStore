@@ -16,6 +16,7 @@ using ElectronicStore.Infrastructure.Payments;
 using ElectronicStore.Infrastructure.Persistence;
 using ElectronicStore.Infrastructure.Persistence.Interceptors;
 using ElectronicStore.Infrastructure.Storage;
+using ElectronicStore.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
@@ -44,7 +45,8 @@ public static class DependencyInjection
             .AddSingleton<IEmailService, SmtpEmailService>()
             .AddSingleton<IPaymentGateway, VnPayGateway>()
             .AddScoped<IDatabaseBackup, SqlServerDatabaseBackup>()
-            .AddSingleton(TimeProvider.System);
+            .AddSingleton<TimeProvider>(provider => new StoreTimeProvider(
+                TimeZoneInfo.FindSystemTimeZoneById(provider.GetRequiredService<IOptions<AppSettings>>().Value.TimeZone)));
 
         return services;
     }

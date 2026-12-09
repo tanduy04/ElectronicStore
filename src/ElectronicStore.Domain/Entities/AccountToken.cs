@@ -21,6 +21,7 @@ public class AccountToken
 
     public DateTime CreatedAt { get; private set; }
 
+    /// <summary>In UTC.</summary>
     public DateTime ExpiryDate { get; private set; }
 
     public virtual Account Account { get; private set; } = null!;

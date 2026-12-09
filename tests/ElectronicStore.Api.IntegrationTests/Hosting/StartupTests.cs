@@ -14,6 +14,7 @@ public class StartupTests(ApiFactory factory) : IntegrationTest(factory)
     [InlineData("VNPay:HashSecret", "")]
     [InlineData("AppSettings:BaseUrl", "not-a-url")]
     [InlineData("AppSettings:FrontendUrl", "not-a-url")]
+    [InlineData("AppSettings:TimeZone", "Mars/Olympus")]
     [InlineData("ForwardedHeaders:KnownNetworks:0", "not-a-network")]
     [InlineData("ForwardedHeaders:KnownProxies:0", "not-an-ip")]
     public void Startup_fails_fast_on_invalid_settings(string key, string value)

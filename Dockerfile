@@ -16,10 +16,6 @@ RUN dotnet publish src/ElectronicStore.Api/ElectronicStore.Api.csproj -c Release
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
 
-# The app still stores local Vietnam time (DateTime.Now).
-ENV TZ=Asia/Ho_Chi_Minh
-RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
-
 EXPOSE 8080
 COPY --from=build /app/publish .
 

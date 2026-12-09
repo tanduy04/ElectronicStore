@@ -45,6 +45,7 @@ Các mục không bí mật có giá trị mặc định trong `appsettings.json
 | Key cấu hình | Ý nghĩa |
 |---|---|
 | `AppSettings:FrontendUrl` | Địa chỉ website, dùng trong link đặt lại mật khẩu gửi qua mail |
+| `AppSettings:TimeZone` | Múi giờ của cửa hàng (mặc định `Asia/Ho_Chi_Minh`): ngày đặt đơn, mã đơn theo ngày, khung giờ khuyến mãi và thống kê theo giờ này, không phụ thuộc múi giờ của server |
 | `Cors:AllowedOrigins` | Các domain frontend được gọi API từ trình duyệt |
 | `ForwardedHeaders:KnownProxies`, `ForwardedHeaders:KnownNetworks` | IP hoặc dải mạng (CIDR) của reverse proxy đứng trước API; chỉ khai báo proxy của mình, nếu không client có thể giả IP. Để trống thì chỉ tin proxy chạy trên cùng máy (loopback) |
 | `RateLimiting:*` | Số request mỗi IP cho đăng nhập, quên mật khẩu, chatbot |

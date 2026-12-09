@@ -35,6 +35,7 @@ public class Account : AuditableEntity
     [AuditIgnore]
     public string? PasswordResetTokenHash { get; private set; }
 
+    /// <summary>In UTC.</summary>
     public DateTime? PasswordResetExpiresAt { get; private set; }
 
     public virtual ICollection<AccountLoginProvider> AccountLoginProviders { get; private set; } = new List<AccountLoginProvider>();

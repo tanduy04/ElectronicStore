@@ -8,7 +8,8 @@ using Microsoft.Extensions.Options;
 
 namespace ElectronicStore.Infrastructure.Email;
 
-internal sealed class SmtpEmailService(IOptions<EmailSettings> settings, IOptions<AppSettings> appSettings) : IEmailService
+internal sealed class SmtpEmailService(IOptions<EmailSettings> settings, IOptions<AppSettings> appSettings, TimeProvider clock)
+    : IEmailService
 {
     private const string ResetPasswordPath = "reset-password";
 
@@ -22,7 +23,8 @@ internal sealed class SmtpEmailService(IOptions<EmailSettings> settings, IOption
         string email, string username, string resetToken, DateTime expiresAt, CancellationToken cancellationToken)
     {
         var link = new Uri(_frontend, $"{ResetPasswordPath}?token={Uri.EscapeDataString(resetToken)}");
-        return SendAsync(email, EmailTemplates.PasswordReset(username, link.AbsoluteUri, expiresAt), cancellationToken);
+        var storeExpiry = TimeZoneInfo.ConvertTimeFromUtc(expiresAt, clock.LocalTimeZone);
+        return SendAsync(email, EmailTemplates.PasswordReset(username, link.AbsoluteUri, storeExpiry), cancellationToken);
     }
 
     public Task SendOrderStatusAsync(string email, string orderCode, OrderStatus status, CancellationToken cancellationToken) =>

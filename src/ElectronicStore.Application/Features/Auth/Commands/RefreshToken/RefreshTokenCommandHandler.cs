@@ -17,7 +17,7 @@ internal sealed class RefreshTokenCommandHandler(IAppDbContext db, ITokenProvide
             .Include(t => t.Account).ThenInclude(a => a.Role)
             .FirstOrDefaultAsync(t => t.RefreshToken == tokenHash, cancellationToken);
 
-        if (session is null || session.IsExpired(clock.GetLocalNow().DateTime))
+        if (session is null || session.IsExpired(clock.GetUtcNow().UtcDateTime))
             return AccountErrors.InvalidRefreshToken;
 
         var account = session.Account;

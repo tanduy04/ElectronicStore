@@ -468,6 +468,12 @@ TimestampUtc, IpAddress, TraceId
 - Serilog thay logger mặc định, cấu hình ở mục `Serilog`: production ghi JSON có cấu trúc (mỗi dòng kèm `@tr` là TraceId, đúng TraceId trả về trong ProblemDetails lỗi), Development ghi dạng dễ đọc. Mỗi request có một dòng log tóm tắt (method, path, status, thời gian).
 - `GET /health/live`: tiến trình còn chạy. `GET /health`: `{status, checks: {database, qdrant}}`; database hỏng thì 503, Qdrant không tới được chỉ `Degraded` (200) vì chỉ chatbot cần nó. Không lộ chi tiết lỗi hay địa chỉ máy chủ.
 
+**Thời gian**
+
+- Thời gian kỹ thuật lưu UTC: `CreatedAt`/`UpdatedAt`/`DeletedAt` (trước đây interceptor ghi giờ server, còn giá trị mặc định của cột lại là `sysutcdatetime()`, hai loại lẫn nhau), hạn refresh token, hạn link đặt lại mật khẩu, outbox, `AuditLogs.TimestampUtc`.
+- Thời gian nghiệp vụ vẫn là giờ cửa hàng (ngày đặt đơn, ngày nhập, khung giờ flash sale/voucher, mã đơn `ddMMyyyy…`, thống kê theo ngày/tháng/năm), vì frontend gửi và hiển thị chúng như giờ Việt Nam không kèm múi giờ; đổi sang UTC sẽ phải đổi API. Giờ cửa hàng lấy từ `AppSettings:TimeZone` (mặc định `Asia/Ho_Chi_Minh`) qua `StoreTimeProvider`, không còn phụ thuộc `TZ` của container, nên bỏ đoạn đặt `TZ` trong `Dockerfile`.
+- Không có migration chuyển dữ liệu: database production chưa từng chạy code Phase 4 trở đi (các dòng cũ chỉ có `CreatedAt` mặc định, vốn đã là UTC). Database dev đã chạy Phase 4–6 có thể lệch 7 giờ ở các cột trên với những dòng tạo trước thay đổi này.
+
 ---
 
 ## Quy tắc mỗi PR

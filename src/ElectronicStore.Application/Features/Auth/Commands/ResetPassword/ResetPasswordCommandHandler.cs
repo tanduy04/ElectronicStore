@@ -16,7 +16,7 @@ internal sealed class ResetPasswordCommandHandler(
         var tokenHash = tokens.HashToken(request.Token!);
         var account = await db.Accounts.FirstOrDefaultAsync(a => a.PasswordResetTokenHash == tokenHash, cancellationToken);
 
-        if (account is null || !account.IsActive || !account.CanResetPassword(clock.GetLocalNow().DateTime))
+        if (account is null || !account.IsActive || !account.CanResetPassword(clock.GetUtcNow().UtcDateTime))
             return AccountErrors.InvalidResetToken;
 
         account.ChangePassword(passwordHasher.Hash(request.NewPassword!));

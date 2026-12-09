@@ -266,7 +266,7 @@ public class AuthTests(ApiFactory factory) : IntegrationTest(factory)
         var token = Assert.Single(Factory.Emails.Sent).Detail;
         await WithDbAsync(db => db.Accounts
             .Where(a => a.AccountId == account.AccountId)
-            .ExecuteUpdateAsync(s => s.SetProperty(a => a.PasswordResetExpiresAt, DateTime.Now.AddMinutes(-1))));
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.PasswordResetExpiresAt, DateTime.UtcNow.AddMinutes(-1))));
 
         var reset = await Client.PostAsJsonAsync("api/Auth/reset-password", new { token, newPassword = "N3w@Password" });
 
