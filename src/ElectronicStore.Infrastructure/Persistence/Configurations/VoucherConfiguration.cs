@@ -18,9 +18,9 @@ public class VoucherConfiguration : IEntityTypeConfiguration<Voucher>
         builder.Property(e => e.VoucherId).HasColumnName("VoucherID");
         builder.Property(e => e.DiscountType)
             .HasMaxLength(50)
-            // Existing rows hold "percent" and "amount".
+            // Existing rows hold "percent" and "amount"; EF never hands a null to the converter.
             .HasConversion(
-                v => v.ToString().ToLowerInvariant(),
+                v => v!.Value.ToString().ToLowerInvariant(),
                 v => Enum.Parse<DiscountType>(v, true));
         builder.Property(e => e.DiscountValue).HasColumnType("decimal(18, 2)");
         builder.Property(e => e.EndDate).HasColumnType("datetime");

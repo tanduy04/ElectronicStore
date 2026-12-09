@@ -479,6 +479,11 @@ TimestampUtc, IpAddress, TraceId
 - Job chạy nền mỗi `Maintenance:IntervalHours` (mặc định 24 giờ): xoá mail outbox đã gửi quá `ProcessedOutboxRetentionDays` (7 ngày), audit log quá `AuditLogRetentionDays` (365 ngày), và file ảnh của thương hiệu, danh mục, banner, sản phẩm đã xoá mềm quá `DeletedImageRetentionDays` (90 ngày). Bản ghi vẫn giữ (đơn hàng và lịch sử còn trỏ tới), khôi phục được nhưng không còn ảnh.
 - Outbox khoá dòng khi lấy (`UPDLOCK, READPAST, ROWLOCK` trong transaction): chạy nhiều instance API thì mỗi mail vẫn chỉ gửi một lần.
 
+**Build**
+
+- `TreatWarningsAsErrors` bật cho mọi project, build hiện 0 warning.
+- Nâng các package có lỗ hổng đã công bố: EF Core 8.0.11 (kéo `Microsoft.Data.SqlClient`, `Azure.Identity`, `Microsoft.Extensions.Caching.Memory` bản đã vá), `System.IdentityModel.Tokens.Jwt` 7.1.2, `JwtBearer` 8.0.11. Bỏ `Microsoft.AspNetCore.Session` 2.3.0 và `Microsoft.Extensions.Http` vì đã có sẵn trong ASP.NET Core 8. `dotnet list package --vulnerable --include-transitive` không còn gì.
+
 ---
 
 ## Quy tắc mỗi PR

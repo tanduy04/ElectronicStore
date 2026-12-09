@@ -14,7 +14,7 @@ public sealed record ImportResponse(
     decimal TotalAmount,
     ImportStatus? Status,
     PaymentStatus? PaymentStatus,
-    string EmployeeName,
+    string? EmployeeName,
     string? Note,
     IReadOnlyList<ImportDetailResponse> ImportDetails);
 

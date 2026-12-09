@@ -22,9 +22,8 @@ internal sealed class SqlServerDatabaseBackup(AppDbContext db, IOptions<BackupSe
 
         db.Database.SetCommandTimeout(Timeout);
         // BACKUP takes no parameters for its names; both come from configuration, not from the caller.
-        await db.Database.ExecuteSqlRawAsync(
-            $"BACKUP DATABASE [{database.Replace("]", "]]")}] TO DISK = N'{path.Replace("'", "''")}' WITH INIT, CHECKSUM",
-            cancellationToken);
+        var sql = $"BACKUP DATABASE [{database.Replace("]", "]]")}] TO DISK = N'{path.Replace("'", "''")}' WITH INIT, CHECKSUM";
+        await db.Database.ExecuteSqlRawAsync(sql, cancellationToken);
 
         return fileName;
     }

@@ -24,8 +24,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string VnPayHashSecret = "INTEGRATIONTESTSHASHSECRET000000";
     public const string VnPayTmnCode = "TESTTMN1";
 
-    private readonly MsSqlContainer _sql = new MsSqlBuilder()
-        .WithImage("mcr.microsoft.com/mssql/server:2022-latest")
+    private readonly MsSqlContainer _sql = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
         .Build();
 
     private Respawner _respawner = null!;
